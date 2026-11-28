@@ -1,3 +1,6 @@
+// Internal model used by the UI. Agent run files (flat schema, see data/runs) are converted
+// to this shape by src/lib/normalize.ts.
+
 export type ConfidenceLabel = "high" | "medium" | "low";
 
 export interface SourceRecord {
@@ -13,6 +16,7 @@ export interface SourceRecord {
 export interface RadarEvent {
   stable_event_id: string;
   event_status: string;
+  change_status: string | null;
   event_name: string;
   normalized_event_name: string | null;
   edition: string | null;
@@ -27,9 +31,11 @@ export interface RadarEvent {
     event_types: string[];
     intended_audiences: string[];
   };
+  /** physical | online | hybrid | unknown */
   format: string;
   schedule: {
-    start_date: string;
+    /** Null for open calls/programs whose only confirmed date is a deadline. */
+    start_date: string | null;
     end_date: string | null;
     start_time: string | null;
     end_time: string | null;
@@ -46,6 +52,7 @@ export interface RadarEvent {
     city: string | null;
     state_name: string | null;
     state_abbreviation: string | null;
+    /** North | Northeast | Central-West | Southeast | South | National */
     brazilian_region: string | null;
     country: string | null;
     postal_code: string | null;
@@ -85,12 +92,13 @@ export interface RadarEvent {
     image_type: string | null;
     image_width: number | null;
     image_height: number | null;
+    image_format: string | null;
     image_alternative_text: string | null;
     image_rights_notes: string | null;
   };
   source_records: SourceRecord[];
   discovery_geography: string | null;
-  discovery_theme: string | null;
+  discovery_themes: string[];
   first_discovered_date: string | null;
   last_verified_date: string | null;
   confidence_score: number | null;
@@ -106,26 +114,46 @@ export interface PublishedEvent extends RadarEvent {
 
 export interface CoverageGeography {
   geography: string;
+  /** national | region | state | microregion | city */
+  level: string;
+  state_abbreviation: string | null;
   search_completed: boolean;
   themes_searched: string[];
   languages_used: string[];
   qualifying_publishable_results_found: boolean;
+  queries_run: number | null;
+  published_events: number | null;
+  notes: string | null;
 }
 
-export interface RejectedCandidate {
-  candidate_name: string;
+export interface Candidate {
+  name: string;
   location: string | null;
   reason: string;
   details: string | null;
   source_url: string | null;
 }
 
+export interface CoverageFlag {
+  label: string;
+  done: boolean;
+  detail: string | null;
+}
+
+export interface Stat {
+  label: string;
+  value: number;
+  total?: number;
+}
+
 export interface RadarRun {
   run_metadata: {
     execution_date: string;
+    execution_datetime: string | null;
     coverage_start_date: string;
     coverage_end_date: string;
     language: string;
+    search_languages: string[];
     country: string;
     total_events: number;
     new_events: number;
@@ -133,26 +161,28 @@ export interface RadarRun {
     canceled_events: number;
     postponed_events: number;
     duplicate_records_merged: number;
-    previous_run_data_available?: boolean;
+    review_candidates: number;
+    rejected_candidates: number;
+    approximate_queries_run: number | null;
+    previous_run_data_available: boolean | null;
   };
-  searched_geographies: Record<string, boolean | string[]>;
+  coverage_flags: CoverageFlag[];
   search_coverage: {
     theme_catalog: string[];
     geographies: CoverageGeography[];
   };
   events: RadarEvent[];
-  rejected_candidates_summary: {
-    total: number;
-    candidates: RejectedCandidate[];
-  };
-  data_quality_summary: {
+  review_candidates: Candidate[];
+  rejected_candidates: Candidate[];
+  rejected_by_reason: Record<string, number>;
+  data_quality: {
+    stats: Stat[];
     events_by_region: Record<string, number>;
     events_by_primary_category: Record<string, number>;
-    high_confidence_events: number;
-    medium_confidence_events: number;
-    events_with_official_or_institutional_primary_source: number;
-    events_with_verified_event_image: number;
+    events_by_status: Record<string, number>;
+    events_by_format: Record<string, number>;
     missing_field_counts: Record<string, number>;
+    inferred_values_removed: Record<string, number>;
     quality_checks: Record<string, boolean>;
     limitations: string[];
   };
@@ -162,16 +192,17 @@ export interface RadarRun {
 export interface EventSummary {
   slug: string;
   name: string;
-  edition: string | null;
   shortDescription: string | null;
   status: string;
-  startDate: string;
-  endDate: string;
+  changeStatus: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  /** Date used to sort, group and show in the date tile. */
+  anchorDate: string;
   startTime: string | null;
   city: string | null;
   stateAbbreviation: string | null;
   region: string | null;
-  venue: string | null;
   format: string;
   category: string;
   categories: string[];
@@ -182,6 +213,7 @@ export interface EventSummary {
   imageUrl: string | null;
   imageAlt: string | null;
   openDeadline: { kind: "registration" | "submission"; date: string } | null;
+  isLive: boolean;
   isCamposGerais: boolean;
   searchText: string;
 }

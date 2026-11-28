@@ -149,16 +149,26 @@ function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function googleCalendarUrl(event: RadarEvent, pageUrl?: string): string {
-  const { start_date, end_date, start_time, end_time, official_time_zone } = event.schedule;
-  const end = end_date ?? start_date;
+/**
+ * Calendar link. Open calls without a start date become an all-day reminder on their
+ * deadline; returns null when there is no usable date.
+ */
+export function googleCalendarUrl(event: RadarEvent, pageUrl?: string): string | null {
+  const { end_date, end_time, official_time_zone } = event.schedule;
+  const deadline =
+    event.schedule.registration_closing_date ?? event.schedule.call_for_papers_or_submission_deadline;
+  const start = event.schedule.start_date ?? deadline;
+  if (!start) return null;
+  const start_time = event.schedule.start_date ? event.schedule.start_time : null;
+  const end = event.schedule.start_date ? (end_date ?? start) : start;
+  const title = event.schedule.start_date ? event.event_name : `Prazo: ${event.event_name}`;
   let dates: string;
   if (start_time) {
-    const startStamp = `${compactDate(start_date)}T${start_time.replace(/:/g, "").padEnd(6, "0")}`;
+    const startStamp = `${compactDate(start)}T${start_time.replace(/:/g, "").padEnd(6, "0")}`;
     const endStamp = `${compactDate(end)}T${(end_time ?? start_time).replace(/:/g, "").padEnd(6, "0")}`;
     dates = `${startStamp}/${endStamp}`;
   } else {
-    dates = `${compactDate(start_date)}/${compactDate(addDays(end, 1))}`;
+    dates = `${compactDate(start)}/${compactDate(addDays(end, 1))}`;
   }
   const details = [
     event.descriptions.short_pt_br,
@@ -170,8 +180,28 @@ export function googleCalendarUrl(event: RadarEvent, pageUrl?: string): string {
   const location = [event.location.venue_name, event.location.full_address, locationLine(event)]
     .filter(Boolean)
     .join(", ");
-  const params = new URLSearchParams({ action: "TEMPLATE", text: event.event_name, dates, details });
+  const params = new URLSearchParams({ action: "TEMPLATE", text: title, dates, details });
   if (location) params.set("location", location);
   if (start_time) params.set("ctz", official_time_zone ?? "America/Sao_Paulo");
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+/** UTC offset such as "-03:00" for an IANA time zone on a given date. */
+export function utcOffset(timeZone: string | null, isoDate: string): string {
+  try {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone: timeZone ?? "America/Sao_Paulo", timeZoneName: "longOffset" })
+      .formatToParts(toUtcDate(isoDate))
+      .find((item) => item.type === "timeZoneName")?.value;
+    const match = part?.match(/GMT([+-]\d{2}:\d{2})/);
+    return match ? match[1] : "-03:00";
+  } catch {
+    return "-03:00";
+  }
+}
+
+/** Human label for the event's time zone: Brasília time or the local UTC offset. */
+export function timeZoneLabel(timeZone: string | null, isoDate: string | null): string {
+  const offset = utcOffset(timeZone, isoDate ?? "2027-01-01");
+  if (offset === "-03:00") return "Horário de Brasília";
+  return `Horário local (UTC${offset.replace(":00", "").replace(/^([+-])0/, "$1")})`;
 }

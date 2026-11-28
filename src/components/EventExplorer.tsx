@@ -18,6 +18,7 @@ interface Filters {
   camposGerais: boolean;
   parana: boolean;
   openCalls: boolean;
+  live: boolean;
 }
 
 const EMPTY: Filters = {
@@ -32,9 +33,11 @@ const EMPTY: Filters = {
   camposGerais: false,
   parana: false,
   openCalls: false,
+  live: false,
 };
 
 const UNKNOWN_PRICE = "unknown";
+const PAGE_SIZE = 36;
 
 function normalize(text: string): string {
   return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -46,8 +49,15 @@ function unique<T>(values: T[]): T[] {
 
 export function EventExplorer({ events }: { events: EventSummary[] }) {
   const [filters, setFilters] = useState<Filters>(EMPTY);
-  const update = <K extends keyof Filters>(key: K, value: Filters[K]) =>
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const update = <K extends keyof Filters>(key: K, value: Filters[K]) => {
+    setVisible(PAGE_SIZE);
     setFilters((current) => ({ ...current, [key]: value, ...(key === "region" ? { state: "" } : {}) }));
+  };
+  const reset = () => {
+    setVisible(PAGE_SIZE);
+    setFilters(EMPTY);
+  };
 
   const options = useMemo(() => {
     const regions = REGION_ORDER.filter((region) => events.some((event) => event.region === region));
@@ -63,7 +73,7 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
     const types = unique(events.flatMap((event) => event.typeLabels)).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const formats = unique(events.map((event) => event.format));
     const prices = unique(events.map((event) => event.priceStatus ?? UNKNOWN_PRICE));
-    const months = unique(events.map((event) => monthKey(event.startDate))).sort();
+    const months = unique(events.map((event) => monthKey(event.anchorDate))).sort();
     return { regions, states, categories, types, formats, prices, months };
   }, [events, filters.region]);
 
@@ -77,21 +87,31 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
       if (filters.type && !event.typeLabels.includes(filters.type)) return false;
       if (filters.format && event.format !== filters.format) return false;
       if (filters.price && (event.priceStatus ?? UNKNOWN_PRICE) !== filters.price) return false;
-      if (filters.month && monthKey(event.startDate) !== filters.month) return false;
+      if (filters.month && monthKey(event.anchorDate) !== filters.month) return false;
       if (filters.camposGerais && !event.isCamposGerais) return false;
       if (filters.parana && event.stateAbbreviation !== "PR") return false;
       if (filters.openCalls && !event.openDeadline) return false;
+      if (filters.live && !event.isLive) return false;
       return true;
     });
   }, [events, filters]);
 
   const groups = useMemo(() => {
+    const ordered = [...filtered].sort(
+      (a, b) => a.anchorDate.localeCompare(b.anchorDate) || a.name.localeCompare(b.name, "pt-BR"),
+    );
     const byMonth = new Map<string, EventSummary[]>();
-    for (const event of filtered) {
-      const key = monthKey(event.startDate);
+    for (const event of ordered.slice(0, visible)) {
+      const key = monthKey(event.anchorDate);
       byMonth.set(key, [...(byMonth.get(key) ?? []), event]);
     }
     return [...byMonth.entries()];
+  }, [filtered, visible]);
+
+  const monthTotals = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const event of filtered) totals.set(monthKey(event.anchorDate), (totals.get(monthKey(event.anchorDate)) ?? 0) + 1);
+    return totals;
   }, [filtered]);
 
   const activeCount = Object.entries(filters).filter(([, value]) => Boolean(value)).length;
@@ -133,6 +153,14 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
             onClick={() => update("openCalls", !filters.openCalls)}
           >
             Inscrições e chamadas com prazo
+          </button>
+          <button
+            type="button"
+            className={`toggle${filters.live ? " is-active" : ""}`}
+            aria-pressed={filters.live}
+            onClick={() => update("live", !filters.live)}
+          >
+            Acontecendo agora
           </button>
           <button
             type="button"
@@ -199,7 +227,7 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
         <div className="filters__status" aria-live="polite">
           <strong>{filtered.length}</strong> {filtered.length === 1 ? "evento encontrado" : "eventos encontrados"}
           {activeCount > 0 && (
-            <button type="button" className="link-button" onClick={() => setFilters(EMPTY)}>
+            <button type="button" className="link-button" onClick={reset}>
               Limpar filtros
             </button>
           )}
@@ -209,7 +237,7 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
       {groups.length === 0 ? (
         <div className="empty-state">
           <p>Nenhum evento corresponde aos filtros selecionados.</p>
-          <button type="button" className="button button--ghost" onClick={() => setFilters(EMPTY)}>
+          <button type="button" className="button button--ghost" onClick={reset}>
             Ver todos os eventos
           </button>
         </div>
@@ -218,7 +246,7 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
           <section key={month} className="month-group" aria-labelledby={`month-${month}`}>
             <h3 id={`month-${month}`} className="month-group__title">
               {formatMonth(month)}
-              <span>{monthEvents.length}</span>
+              <span>{monthTotals.get(month) ?? monthEvents.length}</span>
             </h3>
             <div className="event-grid">
               {monthEvents.map((event) => (
@@ -227,6 +255,17 @@ export function EventExplorer({ events }: { events: EventSummary[] }) {
             </div>
           </section>
         ))
+      )}
+
+      {filtered.length > visible && (
+        <div className="load-more">
+          <p>
+            Mostrando {visible} de {filtered.length} eventos
+          </p>
+          <button type="button" className="button" onClick={() => setVisible((count) => count + PAGE_SIZE * 2)}>
+            Mostrar mais eventos
+          </button>
+        </div>
       )}
     </div>
   );

@@ -4,12 +4,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { EventCard, EventVisual } from "@/components/EventCard";
-import { endDateOf, events, getEventBySlug, getToday, hasEnded, isHappeningNow, toSummary } from "@/lib/data";
+import {
+  anchorDateOf,
+  endDateOf,
+  events,
+  getEventBySlug,
+  getToday,
+  hasEnded,
+  isHappeningNow,
+  openDeadline,
+  toSummary,
+} from "@/lib/data";
 import {
   formatDate,
   formatDateRange,
   formatPriceRange,
   formatScore,
+  formatShortDate,
   formatTimeRange,
   formatWeekday,
   googleCalendarUrl,
@@ -17,21 +28,26 @@ import {
   locationLine,
   mapsUrl,
   relativeDays,
+  timeZoneLabel,
+  utcOffset,
 } from "@/lib/format";
 import {
+  audienceLabel,
   availabilityLabel,
   categoryColor,
   categoryLabel,
+  changeStatusLabel,
   confidenceLabel,
   eventTypeLabel,
+  factLabel,
   formatLabel,
-  geographyNameLabel,
   imageTypeLabel,
   isDisruptedStatus,
   languageLabel,
   missingFieldLabel,
   organizerTypeLabel,
   priceLabel,
+  recurrenceLabel,
   regionLabel,
   sourceTypeLabel,
   statusLabel,
@@ -48,9 +64,10 @@ export async function generateMetadata({ params }: PageProps<"/eventos/[slug]">)
   const event = getEventBySlug(slug);
   if (!event) return { title: "Evento não encontrado" };
   const where = locationLine(event);
-  const description =
-    event.descriptions.short_pt_br ??
-    `${event.event_name} · ${formatDateRange(event.schedule.start_date, event.schedule.end_date)}${where ? ` · ${where}` : ""}`;
+  const when = event.schedule.start_date
+    ? formatDateRange(event.schedule.start_date, event.schedule.end_date)
+    : `prazo ${formatDate(anchorDateOf(event))}`;
+  const description = event.descriptions.short_pt_br ?? `${event.event_name} · ${when}${where ? ` · ${where}` : ""}`;
   const image = event.media.primary_event_image_url ?? event.media.official_logo_url;
   return {
     title: event.event_name,
@@ -67,7 +84,10 @@ export async function generateMetadata({ params }: PageProps<"/eventos/[slug]">)
 
 function jsonLd(event: PublishedEvent) {
   const { schedule, location, links, organizer, commercial } = event;
-  const withTime = (date: string, time: string | null) => (time ? `${date}T${time}-03:00` : date);
+  // Open calls without a start date are not events in the schema.org sense.
+  if (!schedule.start_date) return null;
+  const withTime = (date: string, time: string | null) =>
+    time ? `${date}T${time.length === 5 ? `${time}:00` : time}${utcOffset(schedule.official_time_zone, date)}` : date;
   const attendanceMode = {
     physical: "https://schema.org/OfflineEventAttendanceMode",
     online: "https://schema.org/OnlineEventAttendanceMode",
@@ -180,8 +200,12 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
   const where = locationLine(event);
   const map = mapsUrl(event);
   const pageUrl = `${SITE_URL}/eventos/${event.slug}`;
+  const calendar = googleCalendarUrl(event, pageUrl);
+  const anchor = anchorDateOf(event);
+  const deadline = openDeadline(event, today);
+  const structuredData = jsonLd(event);
   const price = formatPriceRange(event);
-  const time = formatTimeRange(schedule.start_time, schedule.end_time);
+  const time = schedule.start_date ? formatTimeRange(schedule.start_time, schedule.end_time) : null;
   const image = media.primary_event_image_url ?? media.official_logo_url;
   const hasPeople = event.speakers.length + event.sponsors.length + event.partners.length > 0;
   const related = events
@@ -189,18 +213,20 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
       (other) =>
         other.slug !== event.slug &&
         !hasEnded(other, today) &&
-        (other.classification.primary_category === classification.primary_category ||
-          other.location.state_abbreviation === location.state_abbreviation),
+        other.classification.primary_category === classification.primary_category &&
+        (other.location.state_abbreviation === location.state_abbreviation || !location.state_abbreviation),
     )
     .slice(0, 3)
     .map((other) => toSummary(other, today));
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(event)).replace(/</g, "\\u003c") }}
-      />
+      {structuredData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        />
+      )}
       <article className="event-page">
         <header className="event-hero" style={{ "--category": categoryColor(classification.primary_category) } as CSSProperties}>
           <div className="event-hero__inner">
@@ -225,17 +251,28 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
             )}
             {event.descriptions.short_pt_br && <p className="event-hero__lead">{event.descriptions.short_pt_br}</p>}
             <ul className="event-hero__facts">
-              <li>
-                <strong>{formatDateRange(schedule.start_date, schedule.end_date)}</strong>
-                <span>
-                  {formatWeekday(schedule.start_date)}
-                  {!ended && !live ? ` · ${relativeDays(today, schedule.start_date)}` : ""}
-                </span>
-              </li>
+              {schedule.start_date ? (
+                <li>
+                  <strong>{formatDateRange(schedule.start_date, schedule.end_date)}</strong>
+                  <span>
+                    {formatWeekday(schedule.start_date)}
+                    {!ended && !live ? ` · ${relativeDays(today, schedule.start_date)}` : ""}
+                  </span>
+                </li>
+              ) : (
+                <li>
+                  <strong>Prazo: {formatShortDate(deadline?.date ?? anchor)}</strong>
+                  <span>
+                    {deadline
+                      ? `${deadline.kind === "registration" ? "Inscrições" : "Submissões"} encerram ${relativeDays(today, deadline.date)}`
+                      : "Prazo encerrado"}
+                  </span>
+                </li>
+              )}
               {time && (
                 <li>
                   <strong>{time}</strong>
-                  <span>Horário de Brasília</span>
+                  <span>{timeZoneLabel(schedule.official_time_zone, schedule.start_date)}</span>
                 </li>
               )}
               {where && (
@@ -260,8 +297,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               {links.official_event_website && (
                 <ExternalLink href={links.official_event_website} className="button button--outline-light">Site oficial</ExternalLink>
               )}
-              {!ended && (
-                <ExternalLink href={googleCalendarUrl(event, pageUrl)} className="button button--outline-light">Adicionar à agenda</ExternalLink>
+              {!ended && calendar && (
+                <ExternalLink href={calendar} className="button button--outline-light">Adicionar à agenda</ExternalLink>
               )}
               {map && (
                 <ExternalLink href={map} className="button button--outline-light">Ver no mapa</ExternalLink>
@@ -271,7 +308,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
           <div className="event-hero__visual">
             <EventVisual
               category={classification.primary_category}
-              startDate={schedule.start_date}
+              date={anchor}
+              caption={schedule.start_date ? undefined : "prazo"}
               imageUrl={image}
               imageAlt={media.image_alternative_text}
               name={event.event_name}
@@ -298,11 +336,14 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
 
             <Panel title="Datas e prazos" id="datas">
               <dl className="facts">
-                <Fact label="Início">{formatDate(schedule.start_date)}</Fact>
+                <Fact label="Início">{formatDate(schedule.start_date) ?? "Não se aplica (chamada ou programa)"}</Fact>
                 <Fact label="Término">{formatDate(schedule.end_date ?? schedule.start_date)}</Fact>
-                <Fact label="Horário">{time ?? "A confirmar"}</Fact>
-                <Fact label="Fuso horário oficial">{schedule.official_time_zone}</Fact>
-                <Fact label="Recorrência">{schedule.recurrence_information}</Fact>
+                <Fact label="Horário">{schedule.start_date ? (time ?? "A confirmar") : null}</Fact>
+                <Fact label="Fuso horário oficial">
+                  {schedule.official_time_zone &&
+                    `${schedule.official_time_zone} · ${timeZoneLabel(schedule.official_time_zone, schedule.start_date)}`}
+                </Fact>
+                <Fact label="Recorrência">{recurrenceLabel(schedule.recurrence_information)}</Fact>
                 <Fact label="Abertura das inscrições">{formatDate(schedule.registration_opening_date)}</Fact>
                 <Fact label="Encerramento das inscrições">
                   {schedule.registration_closing_date && (
@@ -375,7 +416,9 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
             <Panel title="Para quem é" id="publico">
               <dl className="facts">
                 <Fact label="Público">
-                  {classification.intended_audiences.length > 0 && <TagList items={classification.intended_audiences} />}
+                  {classification.intended_audiences.length > 0 && (
+                    <TagList items={classification.intended_audiences.map(audienceLabel)} />
+                  )}
                 </Fact>
                 <Fact label="Idiomas">{event.event_language.map(languageLabel).join(", ")}</Fact>
                 <Fact label="Acessibilidade">{event.accessibility_details ?? "Não informada pela organização"}</Fact>
@@ -444,10 +487,12 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               <dl className="facts facts--compact">
                 <Fact label="Descoberto em">{formatDate(event.first_discovered_date)}</Fact>
                 <Fact label="Última verificação">{formatDate(event.last_verified_date)}</Fact>
-                <Fact label="Busca de origem">
-                  {event.discovery_geography?.split(" / ").map(geographyNameLabel).join(" / ")}
+                <Fact label="Busca de origem">{event.discovery_geography}</Fact>
+                <Fact label="Tema da busca">
+                  {event.discovery_themes.length > 0 &&
+                    event.discovery_themes.map((theme) => categoryLabel(theme)).join(", ")}
                 </Fact>
-                <Fact label="Tema da busca">{categoryLabel(event.discovery_theme)}</Fact>
+                <Fact label="Nesta atualização">{changeStatusLabel(event.change_status)}</Fact>
                 <Fact label="Identificador">
                   <code>{event.stable_event_id}</code>
                 </Fact>
@@ -483,7 +528,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
                     </span>
                     {source.specific_facts_verified.length > 0 && (
                       <span className="sources__facts">
-                        Confirma: {source.specific_facts_verified.join(", ")}
+                        Confirma: {source.specific_facts_verified.map(factLabel).join(", ")}
                       </span>
                     )}
                   </li>
@@ -506,6 +551,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
                 )}
                 <dl className="facts facts--compact">
                   <Fact label="Tipo">{imageTypeLabel(media.image_type)}</Fact>
+                  <Fact label="Formato">{media.image_format}</Fact>
                   <Fact label="Dimensões">
                     {media.image_width && media.image_height && `${media.image_width} × ${media.image_height} px`}
                   </Fact>

@@ -12,33 +12,33 @@ function lookup(map: Record<string, string>, value: string | null | undefined): 
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  ai_ml_responsible_ai: "Inteligência artificial",
-  software_development_devops: "Software e DevOps",
-  data_analytics_hpc_quantum: "Dados, HPC e quântica",
-  cloud_networks_telecom_infrastructure: "Nuvem, redes e telecom",
-  cybersecurity_privacy_identity: "Cibersegurança e privacidade",
-  hardware_robotics_iot_makers: "Hardware, robótica e IoT",
-  startups_entrepreneurship_venture: "Startups e empreendedorismo",
-  government_technology_smart_cities: "Governo digital e cidades inteligentes",
-  universities_research_transfer: "Universidades e pesquisa",
-  open_source_communities: "Código aberto e comunidades",
-  vertical_technologies_industry_4_0: "Tecnologias setoriais e Indústria 4.0",
-  technology_careers_training_inclusion: "Carreiras, formação e inclusão",
+  ai: "Inteligência artificial",
+  software: "Software e DevOps",
+  data: "Dados, HPC e quântica",
+  cloud_infra: "Nuvem, redes e telecom",
+  security: "Cibersegurança e privacidade",
+  hardware: "Hardware, robótica e IoT",
+  startups: "Startups e empreendedorismo",
+  govtech: "Governo digital e cidades inteligentes",
+  academic: "Universidades e pesquisa",
+  community: "Código aberto e comunidades",
+  verticals: "Tecnologias setoriais e Indústria 4.0",
+  careers: "Carreiras, formação e inclusão",
 };
 
 export const CATEGORY_COLORS: Record<string, string> = {
-  ai_ml_responsible_ai: "#6D28D9",
-  software_development_devops: "#0D72C7",
-  data_analytics_hpc_quantum: "#0E7490",
-  cloud_networks_telecom_infrastructure: "#2563EB",
-  cybersecurity_privacy_identity: "#B91C1C",
-  hardware_robotics_iot_makers: "#C2410C",
-  startups_entrepreneurship_venture: "#2EA343",
-  government_technology_smart_cities: "#07306F",
-  universities_research_transfer: "#7C3AED",
-  open_source_communities: "#15803D",
-  vertical_technologies_industry_4_0: "#A16207",
-  technology_careers_training_inclusion: "#DB2777",
+  ai: "#6D28D9",
+  software: "#0D72C7",
+  data: "#0E7490",
+  cloud_infra: "#2563EB",
+  security: "#B91C1C",
+  hardware: "#C2410C",
+  startups: "#2EA343",
+  govtech: "#07306F",
+  academic: "#7C3AED",
+  community: "#15803D",
+  verticals: "#A16207",
+  careers: "#DB2777",
 };
 
 export const categoryLabel = (value: string | null | undefined) => lookup(CATEGORY_LABELS, value);
@@ -48,40 +48,34 @@ export const categoryColor = (value: string | null | undefined) =>
 // Several raw values intentionally share a label so near-duplicates group together.
 const EVENT_TYPE_LABELS: Record<string, string> = {
   conference: "Conferência",
-  academic_conference: "Conferência acadêmica",
-  academic_event: "Evento acadêmico",
-  research_presentation: "Evento acadêmico",
   congress: "Congresso",
   symposium: "Simpósio",
   summit: "Summit",
   forum: "Fórum",
+  academic_event: "Evento acadêmico",
+  research_presentation: "Apresentação de pesquisa",
   expo: "Feira e exposição",
   fair: "Feira e exposição",
-  trade_fair: "Feira e exposição",
   festival: "Festival",
   meetup: "Meetup e comunidade",
-  community_meetup: "Meetup e comunidade",
-  community_event: "Meetup e comunidade",
-  networking: "Networking",
   lecture: "Palestra e painel",
   panel: "Palestra e painel",
   seminar: "Seminário",
   workshop: "Workshop",
-  immersive_workshop: "Workshop",
   course: "Curso e formação",
   bootcamp: "Curso e formação",
-  summer_school: "Curso e formação",
   hackathon: "Hackathon",
   competition: "Competição e desafio",
   challenge: "Competição e desafio",
-  award: "Premiação",
   demo_day: "Demo day e pitch",
-  startup_pitch: "Demo day e pitch",
+  pitch: "Demo day e pitch",
   launch: "Lançamento",
   webinar: "Webinar",
-  hybrid_event: "Evento híbrido",
-  call_for_papers: "Chamada aberta",
-  call_for_participation: "Chamada aberta",
+  call_for_papers: "Chamada de trabalhos",
+  call_for_speakers: "Chamada de palestrantes",
+  call_for_startups: "Chamada para startups",
+  call_for_projects: "Chamada de projetos",
+  call_for_participants: "Chamada de participantes",
   government_program: "Programa público",
   public_consultation: "Consulta pública",
 };
@@ -91,12 +85,14 @@ const FORMAT_LABELS: Record<string, string> = {
   physical: "Presencial",
   online: "Online",
   hybrid: "Híbrido",
+  unknown: "Formato a confirmar",
 };
 export const formatLabel = (value: string | null | undefined) => lookup(FORMAT_LABELS, value);
 
 const STATUS_LABELS: Record<string, string> = {
   scheduled: "Agendado",
   ongoing: "Em andamento",
+  call_open: "Chamada aberta",
   canceled: "Cancelado",
   cancelled: "Cancelado",
   postponed: "Adiado",
@@ -108,14 +104,25 @@ export const statusLabel = (value: string | null | undefined) => lookup(STATUS_L
 export const isDisruptedStatus = (value: string) =>
   ["canceled", "cancelled", "postponed", "under_review"].includes(value);
 
+const CHANGE_STATUS_LABELS: Record<string, string> = {
+  new: "Novo nesta atualização",
+  updated: "Atualizado",
+  unchanged: "Sem alterações",
+  rescheduled: "Remarcado",
+  canceled: "Cancelado",
+  postponed: "Adiado",
+};
+export const changeStatusLabel = (value: string | null | undefined) => lookup(CHANGE_STATUS_LABELS, value);
+
 const REGION_LABELS: Record<string, string> = {
   North: "Norte",
   Northeast: "Nordeste",
   "Central-West": "Centro-Oeste",
   Southeast: "Sudeste",
   South: "Sul",
+  National: "Nacional / online",
 };
-export const REGION_ORDER = ["North", "Northeast", "Central-West", "Southeast", "South"];
+export const REGION_ORDER = ["North", "Northeast", "Central-West", "Southeast", "South", "National"];
 export const regionLabel = (value: string | null | undefined) => lookup(REGION_LABELS, value);
 
 const PRICE_LABELS: Record<string, string> = {
@@ -125,74 +132,92 @@ const PRICE_LABELS: Record<string, string> = {
 };
 export const priceLabel = (value: string | null | undefined) => lookup(PRICE_LABELS, value);
 
-const AVAILABILITY_LABELS: Record<string, string> = {
-  registration_open: "Inscrições abertas",
-  registration_open_limited_capacity: "Inscrições abertas · vagas limitadas",
-  registration_announced: "Inscrições anunciadas",
-  registration_page_published: "Página de inscrição publicada",
-  registration_closed: "Inscrições encerradas",
-  pre_registration_open: "Pré-inscrição aberta",
-  pre_sale_registration: "Pré-venda",
-  preload_sales_open: "Pré-venda aberta",
-  interest_list: "Lista de interesse",
-  waitlist_open: "Lista de espera",
-  sold_out: "Esgotado",
-};
+// The agent writes availability as free Portuguese text; only capitalize it.
 export const availabilityLabel = (value: string | null | undefined) =>
-  lookup(AVAILABILITY_LABELS, value);
+  value ? value.charAt(0).toUpperCase() + value.slice(1) : null;
 
 const CONFIDENCE_LABELS: Record<string, string> = {
   high: "Confiança alta",
   medium: "Confiança média",
   low: "Confiança baixa",
 };
-export const confidenceLabel = (value: string | null | undefined) =>
-  lookup(CONFIDENCE_LABELS, value);
+export const confidenceLabel = (value: string | null | undefined) => lookup(CONFIDENCE_LABELS, value);
 
 const ORGANIZER_TYPE_LABELS: Record<string, string> = {
   company: "Empresa",
-  companies: "Empresas",
-  event_organizer: "Organizadora de eventos",
-  scientific_community: "Comunidade científica",
-  community: "Comunidade",
-  technology_community: "Comunidade de tecnologia",
-  community_event_organizer: "Comunidade organizadora",
-  community_and_university: "Comunidade e universidade",
-  industry_innovation_hub: "Hub de inovação industrial",
-  university_and_professional_association: "Universidade e associação profissional",
-  professional_association_and_university: "Associação profissional e universidade",
-  university_research_group: "Grupo de pesquisa universitário",
-  universities_and_research_institutions: "Universidades e instituições de pesquisa",
-  business_support_organization: "Entidade de apoio empresarial",
-  business_support_and_event_organizer: "Apoio empresarial e organização de eventos",
-  academic_association_and_federal_institute: "Associação acadêmica e instituto federal",
-  companies_and_innovation_hub: "Empresas e hub de inovação",
-  cooperative: "Cooperativa",
-  innovation_hub_and_business_support: "Hub de inovação e apoio empresarial",
-  government_universities_and_associations: "Governo, universidades e associações",
-  international_innovation_association: "Associação internacional de inovação",
-  professional_network: "Rede profissional",
-  government: "Governo",
+  association: "Associação",
   university: "Universidade",
+  government: "Governo",
+  community: "Comunidade",
+  s_system: "Sistema S",
+  research_institute: "Instituto de pesquisa",
+  nonprofit: "Organização sem fins lucrativos",
+  innovation_hub: "Hub de inovação",
+  tech_park: "Parque tecnológico",
+  cooperative: "Cooperativa",
+  media: "Veículo de mídia",
+  other: "Outro",
 };
-export const organizerTypeLabel = (value: string | null | undefined) =>
-  lookup(ORGANIZER_TYPE_LABELS, value);
+export const organizerTypeLabel = (value: string | null | undefined) => lookup(ORGANIZER_TYPE_LABELS, value);
 
 const SOURCE_TYPE_LABELS: Record<string, string> = {
-  official_event_website: "Site oficial do evento",
-  official_organizer_website: "Site oficial do organizador",
-  official_registration_page: "Página oficial de inscrição",
-  official_association_website: "Site oficial de associação",
-  university_website: "Site de universidade",
-  government_website: "Site governamental",
-  municipal_government_website: "Site da prefeitura",
-  government_research_institution_website: "Instituição pública de pesquisa",
-  official_social_media: "Rede social oficial",
+  official_event_site: "Site oficial do evento",
+  organizer_site: "Site do organizador",
+  registration_platform: "Plataforma de inscrição",
   event_platform: "Plataforma de eventos",
-  reliable_news_coverage: "Cobertura jornalística",
+  government: "Site governamental",
+  university: "Site de universidade",
+  research_institution: "Instituição de pesquisa",
+  association: "Site de associação",
+  tech_park: "Parque tecnológico",
+  social_media: "Rede social oficial",
+  news: "Cobertura jornalística",
 };
-export const sourceTypeLabel = (value: string | null | undefined) =>
-  lookup(SOURCE_TYPE_LABELS, value);
+export const sourceTypeLabel = (value: string | null | undefined) => lookup(SOURCE_TYPE_LABELS, value);
+
+const FACT_LABELS: Record<string, string> = {
+  name: "nome",
+  dates: "datas",
+  times: "horários",
+  venue: "local",
+  address: "endereço",
+  city: "cidade",
+  organizer: "organização",
+  price: "preço",
+  edition: "edição",
+  registration: "inscrição",
+  deadline: "prazo",
+  speakers: "palestrantes",
+  format: "formato",
+};
+export const factLabel = (value: string) => FACT_LABELS[value] ?? value.replace(/_/g, " ");
+
+const AUDIENCE_LABELS: Record<string, string> = {
+  professionals: "Profissionais",
+  students: "Estudantes",
+  researchers: "Pesquisadores",
+  entrepreneurs: "Empreendedores",
+  public_sector: "Setor público",
+  executives: "Executivos",
+  industry: "Indústria",
+  developers: "Desenvolvedores",
+  general_public: "Público geral",
+  educators: "Educadores",
+  investors: "Investidores",
+  youth: "Jovens",
+  women_in_tech: "Mulheres na tecnologia",
+  producers_agribusiness: "Produtores e agronegócio",
+};
+export const audienceLabel = (value: string) => lookup(AUDIENCE_LABELS, value) as string;
+
+const RECURRENCE_LABELS: Record<string, string> = {
+  annual: "Anual",
+  biannual: "Semestral",
+  one_time: "Edição única",
+  weekly: "Semanal",
+  monthly: "Mensal",
+};
+export const recurrenceLabel = (value: string | null | undefined) => lookup(RECURRENCE_LABELS, value);
 
 const LANGUAGE_LABELS: Record<string, string> = {
   "pt-BR": "Português",
@@ -203,84 +228,94 @@ const LANGUAGE_LABELS: Record<string, string> = {
 export const languageLabel = (value: string) => LANGUAGE_LABELS[value] ?? value;
 
 const MISSING_FIELD_LABELS: Record<string, string> = {
+  start_date: "Data de início",
+  end_date: "Data de término",
   start_time: "Horário de início",
   end_time: "Horário de término",
-  registration_opening_date: "Abertura das inscrições",
-  registration_closing_date: "Encerramento das inscrições",
+  registration_opens: "Abertura das inscrições",
+  registration_closes: "Encerramento das inscrições",
   submission_deadline: "Prazo de submissão",
   venue_name: "Local",
   full_address: "Endereço completo",
   neighborhood: "Bairro",
+  city: "Cidade",
+  state_abbreviation: "Estado",
   postal_code: "CEP",
   latitude: "Latitude",
   longitude: "Longitude",
+  format: "Formato",
   online_event_url: "Link online",
   streaming_url: "Transmissão",
+  official_website: "Site oficial",
   registration_url: "Link de inscrição",
+  organizer_name: "Organizador",
+  organizer_type: "Tipo de organizador",
   organizer_website: "Site do organizador",
   contact_email: "E-mail de contato",
   contact_phone: "Telefone de contato",
-  free_or_paid_status: "Gratuito ou pago",
-  minimum_ticket_price: "Preço mínimo",
-  maximum_ticket_price: "Preço máximo",
+  pricing_status: "Gratuito ou pago",
+  price_min: "Preço mínimo",
+  price_max: "Preço máximo",
   currency: "Moeda",
-  student_or_community_discounts: "Descontos",
-  accessibility_details: "Acessibilidade",
-  capacity_or_availability_status: "Disponibilidade",
+  discounts: "Descontos",
+  accessibility: "Acessibilidade",
+  availability_status: "Disponibilidade",
   official_logo_url: "Logo oficial",
-  primary_event_image_url: "Imagem do evento",
+  primary_image_url: "Imagem do evento",
+  image_source_page: "Fonte da imagem",
+  image_type: "Tipo de imagem",
+  image_width: "Largura da imagem",
+  image_height: "Altura da imagem",
+  image_alt_text: "Texto alternativo da imagem",
   speakers: "Palestrantes",
   sponsors: "Patrocinadores",
 };
 export const missingFieldLabel = (value: string) => lookup(MISSING_FIELD_LABELS, value) as string;
 
 const QUALITY_CHECK_LABELS: Record<string, string> = {
-  all_published_events_have_future_or_active_dates: "Todos os eventos publicados têm data futura ou ativa",
-  all_published_events_have_reliable_sources: "Todos os eventos publicados têm fonte confiável",
-  all_source_urls_match_event_edition: "Os links correspondem à edição correta",
+  all_five_regions_searched: "As cinco regiões foram pesquisadas",
+  all_27_ufs_searched: "Os 26 estados e o DF foram pesquisados",
+  south_extra_coverage: "O Sul recebeu cobertura adicional",
+  parana_city_coverage: "Paraná pesquisado por cidade",
+  campos_gerais_dedicated: "Busca dedicada aos Campos Gerais",
+  ponta_grossa_dedicated: "Busca dedicada a Ponta Grossa",
+  all_12_themes_at_national_regional_state_level: "Os 12 temas pesquisados nos níveis nacional, regional e estadual",
+  pt_and_en_queries: "Buscas em português e inglês",
+  every_event_has_source: "Todo evento publicado tem fonte",
+  every_event_active_or_future: "Todo evento publicado está ativo ou é futuro",
   duplicates_merged: "Registros duplicados foram unificados",
-  images_verified_or_null: "Imagens verificadas ou deixadas em branco",
-  unsupported_values_invented: "Valores sem evidência foram inventados",
-  portuguese_and_english_search_terms_used: "Buscas em português e inglês",
-  all_required_themes_investigated: "Todos os temas obrigatórios investigados",
-  small_academic_government_and_community_events_considered:
-    "Eventos pequenos, acadêmicos, públicos e comunitários considerados",
+  low_confidence_excluded: "Candidatos de confiança baixa foram excluídos",
+  no_empty_strings: "Nenhum campo com texto vazio",
 };
 export const qualityCheckLabel = (value: string) => lookup(QUALITY_CHECK_LABELS, value) as string;
-// For these checks `false` is the desirable outcome.
-export const NEGATIVE_QUALITY_CHECKS = new Set(["unsupported_values_invented"]);
-
-const GEOGRAPHY_FLAG_LABELS: Record<string, string> = {
-  nationwide_completed: "Busca nacional",
-  all_five_regions_completed: "As cinco regiões",
-  all_states_and_federal_district_completed: "Todos os estados e o DF",
-  south_additional_coverage_completed: "Cobertura adicional do Sul",
-  parana_state_and_city_coverage_completed: "Paraná: estado e cidades",
-  campos_gerais_dedicated_search_completed: "Campos Gerais (busca dedicada)",
-  ponta_grossa_dedicated_search_completed: "Ponta Grossa (busca dedicada)",
-};
-export const geographyFlagLabel = (value: string) => lookup(GEOGRAPHY_FLAG_LABELS, value) as string;
-
-const GEOGRAPHY_NAME_LABELS: Record<string, string> = {
-  "Brazil nationwide": "Brasil (nacional)",
-  "North Region": "Região Norte",
-  "Northeast Region": "Região Nordeste",
-  "Central-West Region": "Região Centro-Oeste",
-  "Southeast Region": "Região Sudeste",
-  "South Region": "Região Sul",
-};
-export const geographyNameLabel = (value: string) => GEOGRAPHY_NAME_LABELS[value] ?? value;
 
 const REJECTION_REASON_LABELS: Record<string, string> = {
   review: "Em análise",
-  rejected_conflict: "Rejeitado · fontes conflitantes",
-  rejected_unverifiable: "Rejeitado · não verificável",
-  rejected_past: "Rejeitado · já encerrado",
-  rejected_out_of_scope: "Rejeitado · fora do escopo",
+  ended: "Já encerrado",
+  not_tech: "Fora do tema tecnologia",
+  no_date: "Sem data confirmada",
+  old_edition: "Edição antiga",
+  unverifiable: "Não verificável",
+  generic_course: "Curso sem turma definida",
+  duplicate: "Duplicado",
+  out_of_scope: "Fora do escopo",
   low_confidence: "Confiança baixa",
 };
-export const rejectionReasonLabel = (value: string) =>
-  lookup(REJECTION_REASON_LABELS, value) as string;
+export const rejectionReasonLabel = (value: string) => lookup(REJECTION_REASON_LABELS, value) as string;
+
+const INFERRED_LABELS: Record<string, string> = {
+  sd_to_regopen: "Data de início trocada por abertura de inscrições",
+  sd_null: "Datas de início não confirmadas",
+  format: "Formato",
+  tz: "Fuso horário",
+  recur: "Recorrência",
+  price: "Preço",
+  org: "Organizador",
+  lang: "Idioma",
+  city: "Cidade",
+  edition: "Edição",
+};
+export const inferredValueLabel = (value: string) => lookup(INFERRED_LABELS, value) as string;
 
 const IMAGE_TYPE_LABELS: Record<string, string> = {
   event_logo: "Logo do evento",
@@ -289,5 +324,14 @@ const IMAGE_TYPE_LABELS: Record<string, string> = {
   venue_photo: "Foto do local",
   organizer_logo: "Logo do organizador",
 };
-export const imageTypeLabel = (value: string | null | undefined) =>
-  lookup(IMAGE_TYPE_LABELS, value);
+export const imageTypeLabel = (value: string | null | undefined) => lookup(IMAGE_TYPE_LABELS, value);
+
+const LEVEL_LABELS: Record<string, string> = {
+  national: "Brasil",
+  region: "Regiões",
+  state: "Estados e Distrito Federal",
+  microregion: "Microrregiões",
+  city: "Cidades",
+};
+export const LEVEL_ORDER = ["national", "region", "state", "microregion", "city"];
+export const levelLabel = (value: string) => lookup(LEVEL_LABELS, value) as string;

@@ -1,14 +1,16 @@
-import { events, run } from "@/lib/data";
+import { events, run, runFile } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
 // Open data endpoint with the cleaned dataset currently published on the site.
 export function GET() {
   return Response.json({
+    source_file: runFile,
     run_metadata: run.run_metadata,
-    searched_geographies: run.searched_geographies,
+    coverage_flags: run.coverage_flags,
     search_coverage: run.search_coverage,
-    data_quality_summary: run.data_quality_summary,
-    rejected_candidates_summary: run.rejected_candidates_summary,
+    data_quality: run.data_quality,
+    review_candidates: run.review_candidates,
+    rejected_by_reason: run.rejected_by_reason,
     events: events.map(({ slug, ...event }) => ({ ...event, page_url: `${SITE_URL}/eventos/${slug}` })),
   });
 }

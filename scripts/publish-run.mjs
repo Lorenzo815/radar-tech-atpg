@@ -43,22 +43,24 @@ if (!isoDate.test(run.run_metadata?.execution_date ?? "")) {
 }
 
 const ids = new Set();
+const dateFields = ["start_date", "end_date", "registration_opens", "registration_closes", "submission_deadline"];
 for (const [index, event] of (run.events ?? []).entries()) {
   const label = event?.event_name ?? `events[${index}]`;
-  if (!event?.stable_event_id) errors.push(`${label}: stable_event_id ausente`);
-  else if (ids.has(event.stable_event_id)) errors.push(`${label}: stable_event_id duplicado`);
-  else ids.add(event.stable_event_id);
+  if (!event?.event_id) errors.push(`${label}: event_id ausente`);
+  else if (ids.has(event.event_id)) errors.push(`${label}: event_id duplicado`);
+  else ids.add(event.event_id);
   if (!event?.event_name) errors.push(`${label}: event_name ausente`);
-  if (!isoDate.test(event?.schedule?.start_date ?? "")) errors.push(`${label}: schedule.start_date inválido`);
-  if (event?.schedule?.end_date && !isoDate.test(event.schedule.end_date)) {
-    errors.push(`${label}: schedule.end_date inválido`);
+  for (const field of dateFields) {
+    if (event?.[field] && !isoDate.test(event[field])) errors.push(`${label}: ${field} inválido (${event[field]})`);
   }
-  if (!event?.location?.city && event?.format !== "online") errors.push(`${label}: cidade ausente`);
-  if (!Array.isArray(event?.source_records) || event.source_records.length === 0) {
+  if (!event?.start_date && !event?.end_date && !event?.registration_closes && !event?.submission_deadline) {
+    errors.push(`${label}: nenhuma data ou prazo`);
+  }
+  if (!Array.isArray(event?.sources) || event.sources.length === 0) {
     errors.push(`${label}: nenhuma fonte registrada`);
   }
-  if (event?.confidence_label === "low") warnings.push(`${label}: confiança baixa (não deveria ser publicado)`);
-  const end = event?.schedule?.end_date ?? event?.schedule?.start_date;
+  if (event?.confidence_label === "low") warnings.push(`${label}: confiança baixa (não será publicado)`);
+  const end = event?.end_date ?? event?.start_date ?? [event?.registration_closes, event?.submission_deadline].filter(Boolean).sort().at(-1);
   if (end && end < run.run_metadata?.execution_date) warnings.push(`${label}: já encerrado na data da execução`);
 }
 

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import {
   availabilityLabel,
   categoryColor,
@@ -7,28 +8,30 @@ import {
   formatLabel,
   isDisruptedStatus,
   priceLabel,
+  regionLabel,
   statusLabel,
 } from "@/lib/labels";
 import { dateParts, formatDateRange, formatShortDate, formatTime } from "@/lib/format";
 import type { EventSummary } from "@/lib/types";
-import type { CSSProperties } from "react";
 
 export function EventVisual({
   category,
-  startDate,
+  date,
   imageUrl,
   imageAlt,
   name,
+  caption,
   size = "card",
 }: {
   category: string;
-  startDate: string;
+  date: string;
   imageUrl: string | null;
   imageAlt: string | null;
   name: string;
+  caption?: string;
   size?: "card" | "hero";
 }) {
-  const { day, month, year } = dateParts(startDate);
+  const { day, month, year } = dateParts(date);
   const style = { "--category": categoryColor(category) } as CSSProperties;
   return (
     <div className={`event-visual event-visual--${size}`} style={style}>
@@ -47,6 +50,7 @@ export function EventVisual({
         </span>
       )}
       <span className="date-tile" aria-hidden="true">
+        {caption && <span className="date-tile__caption">{caption}</span>}
         <span className="date-tile__day">{day}</span>
         <span className="date-tile__month">{month}</span>
         <span className="date-tile__year">{year}</span>
@@ -55,15 +59,25 @@ export function EventVisual({
   );
 }
 
+export function eventWhen(event: Pick<EventSummary, "startDate" | "endDate" | "openDeadline" | "anchorDate">) {
+  if (event.startDate) return formatDateRange(event.startDate, event.endDate);
+  return `Prazo: ${formatShortDate(event.openDeadline?.date ?? event.anchorDate)}`;
+}
+
 export function EventCard({ event }: { event: EventSummary }) {
-  const time = formatTime(event.startTime);
+  const time = event.startDate ? formatTime(event.startTime) : null;
   const disrupted = isDisruptedStatus(event.status);
+  const place =
+    [event.city, event.stateAbbreviation].filter(Boolean).join(", ") ||
+    (event.region === "National" ? regionLabel(event.region) : formatLabel(event.format));
+  const showStatus = disrupted || event.status === "call_open";
   return (
     <article className={`event-card${disrupted ? " event-card--disrupted" : ""}`}>
       <Link href={`/eventos/${event.slug}`} className="event-card__link">
         <EventVisual
           category={event.category}
-          startDate={event.startDate}
+          date={event.anchorDate}
+          caption={!event.startDate ? "prazo" : event.isLive ? "agora" : undefined}
           imageUrl={event.imageUrl}
           imageAlt={event.imageAlt}
           name={event.name}
@@ -73,18 +87,21 @@ export function EventCard({ event }: { event: EventSummary }) {
             <span className="chip chip--category" style={{ "--category": categoryColor(event.category) } as CSSProperties}>
               {categoryLabel(event.category)}
             </span>
-            {disrupted && <span className="chip chip--alert">{statusLabel(event.status)}</span>}
+            {showStatus && (
+              <span className={`chip ${disrupted ? "chip--alert" : "chip--deadline"}`}>{statusLabel(event.status)}</span>
+            )}
+            {event.isLive && <span className="chip chip--live">Acontecendo agora</span>}
             {event.isCamposGerais && <span className="chip chip--local">Campos Gerais</span>}
           </div>
           <h3 className="event-card__title">{event.name}</h3>
           <p className="event-card__meta">
             <span>
-              {formatDateRange(event.startDate, event.endDate)}
+              {eventWhen(event)}
               {time ? ` · ${time}` : ""}
             </span>
             <span>
-              {[event.city, event.stateAbbreviation].filter(Boolean).join(", ") || formatLabel(event.format)}
-              {event.format !== "physical" ? ` · ${formatLabel(event.format)}` : ""}
+              {place}
+              {event.format !== "physical" && place !== formatLabel(event.format) ? ` · ${formatLabel(event.format)}` : ""}
             </span>
           </p>
           {event.shortDescription && <p className="event-card__summary">{event.shortDescription}</p>}
@@ -100,7 +117,7 @@ export function EventCard({ event }: { event: EventSummary }) {
               </span>
             )}
             {event.availability && <span className="chip chip--info">{availabilityLabel(event.availability)}</span>}
-            {event.openDeadline && (
+            {event.openDeadline && event.startDate && (
               <span className="chip chip--deadline">
                 {event.openDeadline.kind === "registration" ? "Inscrições até" : "Submissões até"}{" "}
                 {formatShortDate(event.openDeadline.date)}

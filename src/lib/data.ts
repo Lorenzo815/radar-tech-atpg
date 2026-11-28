@@ -3,15 +3,14 @@ import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { eventTypeLabel } from "./labels";
 import { isoDateInSaoPaulo } from "./format";
+import { assertRawRun, normalizeRun, type RawRun } from "./normalize";
 import type { EventSummary, PublishedEvent, RadarEvent, RadarRun } from "./types";
 
 const RUNS_DIR = join(process.cwd(), "data", "runs");
-
 const CITE_TOKEN = /<cite>[\s\S]*?<\/cite>/g;
-const INTERNAL_KEYS = new Set(["citation"]);
 
-// Strips research-tool artifacts (e.g. "<cite>turn1search601</cite>") and internal keys,
-// and turns empty strings into null so the UI only deals with real values.
+// Strips research-tool artifacts (e.g. "<cite>turn1search601</cite>") and turns empty
+// strings into null so the UI only deals with real values.
 function sanitize(value: unknown): unknown {
   if (typeof value === "string") {
     const cleaned = value.replace(CITE_TOKEN, "").replace(/\s{2,}/g, " ").trim();
@@ -23,46 +22,32 @@ function sanitize(value: unknown): unknown {
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value)
-        .filter(([key]) => !INTERNAL_KEYS.has(key))
+        .filter(([key]) => key !== "citation")
         .map(([key, item]) => [key, sanitize(item)]),
     );
   }
   return value;
 }
 
-function assertValidRun(run: RadarRun, file: string): void {
-  const problems: string[] = [];
-  if (!run.run_metadata?.execution_date) problems.push("run_metadata.execution_date");
-  if (!Array.isArray(run.events)) problems.push("events");
-  if (!Array.isArray(run.search_coverage?.geographies)) problems.push("search_coverage.geographies");
-  for (const event of run.events ?? []) {
-    if (!event.stable_event_id || !event.event_name || !event.schedule?.start_date) {
-      problems.push(`evento inválido: ${event.event_name ?? event.stable_event_id ?? "sem nome"}`);
-    }
-  }
-  if (problems.length > 0) {
-    throw new Error(`data/runs/${file} inválido: ${problems.join(", ")}`);
-  }
-}
-
 /**
- * Picks the most recent run in data/runs by its run_metadata.execution_date,
- * regardless of file name. Ties are broken by file name so the choice is deterministic.
+ * Picks the most recent run in data/runs by its run_metadata.execution_date (then
+ * execution_datetime), regardless of file name. Ties fall back to the file name.
  */
-function loadLatestRun(): { run: RadarRun; file: string } {
+function loadLatestRun(): { raw: RawRun; file: string } {
   const files = readdirSync(RUNS_DIR).filter((file) => file.toLowerCase().endsWith(".json"));
-  let latest: { run: RadarRun; file: string; date: string } | null = null;
+  let latest: { raw: RawRun; file: string; key: string } | null = null;
   for (const file of files) {
-    let parsed: RadarRun;
+    let parsed: RawRun;
     try {
-      parsed = JSON.parse(readFileSync(join(RUNS_DIR, file), "utf8")) as RadarRun;
+      parsed = JSON.parse(readFileSync(join(RUNS_DIR, file), "utf8")) as RawRun;
     } catch (error) {
       throw new Error(`data/runs/${file} não é um JSON válido: ${(error as Error).message}`);
     }
-    const date = parsed.run_metadata?.execution_date ?? "";
-    if (!latest || date > latest.date || (date === latest.date && file > latest.file)) {
-      latest = { run: parsed, file, date };
-    }
+    const meta = parsed.run_metadata;
+    // Runs without a timestamp count as midnight of their execution date.
+    const stamp = meta?.execution_datetime ?? `${meta?.execution_date ?? ""}T00:00:00`;
+    const key = `${meta?.execution_date ?? ""}|${stamp}|${file}`;
+    if (!latest || key > latest.key) latest = { raw: parsed, file, key };
   }
   if (!latest) throw new Error("Nenhuma execução encontrada em data/runs");
   return latest;
@@ -77,14 +62,30 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function deadlinesOf(event: RadarEvent): string[] {
+  const { registration_closing_date: registration, call_for_papers_or_submission_deadline: submission } =
+    event.schedule;
+  return [registration, submission].filter((date): date is string => Boolean(date)).sort();
+}
+
+/** Date that represents the event in lists: its start, or its deadline for open calls. */
+export function anchorDateOf(event: RadarEvent): string {
+  return (event.schedule.start_date ?? deadlinesOf(event)[0] ?? event.schedule.end_date) as string;
+}
+
+/** Last day the event (or its call) is still relevant. */
+export function endDateOf(event: RadarEvent): string {
+  const { start_date, end_date } = event.schedule;
+  return (end_date ?? start_date ?? deadlinesOf(event).at(-1)) as string;
+}
+
 function buildEvents(source: RadarEvent[]): PublishedEvent[] {
   const used = new Map<string, number>();
   return [...source]
     .filter((event) => event.confidence_label !== "low")
     .sort(
       (a, b) =>
-        a.schedule.start_date.localeCompare(b.schedule.start_date) ||
-        a.event_name.localeCompare(b.event_name, "pt-BR"),
+        anchorDateOf(a).localeCompare(anchorDateOf(b)) || a.event_name.localeCompare(b.event_name, "pt-BR"),
     )
     .map((event) => {
       const base = slugify(event.stable_event_id) || slugify(event.event_name);
@@ -95,11 +96,12 @@ function buildEvents(source: RadarEvent[]): PublishedEvent[] {
 }
 
 const latest = loadLatestRun();
+const sanitized = sanitize(latest.raw) as RawRun;
+assertRawRun(sanitized, latest.file);
 
-export const run = sanitize(latest.run) as RadarRun;
-assertValidRun(run, latest.file);
+export const run: RadarRun = normalizeRun(sanitized);
 
-/** File name of the run currently published, e.g. for display or debugging. */
+/** File name of the run currently published. */
 export const runFile = latest.file;
 
 export const events: PublishedEvent[] = buildEvents(run.events);
@@ -115,16 +117,13 @@ export async function getToday(): Promise<string> {
   return isoDateInSaoPaulo(new Date());
 }
 
-export function endDateOf(event: RadarEvent): string {
-  return event.schedule.end_date ?? event.schedule.start_date;
-}
-
 export function hasEnded(event: RadarEvent, today: string): boolean {
   return endDateOf(event) < today;
 }
 
 export function isHappeningNow(event: RadarEvent, today: string): boolean {
-  return event.schedule.start_date <= today && endDateOf(event) >= today;
+  const start = event.schedule.start_date;
+  return Boolean(start && start <= today && endDateOf(event) >= today) && event.event_status !== "canceled";
 }
 
 export function upcomingEvents(today: string): PublishedEvent[] {
@@ -145,17 +144,18 @@ const CAMPOS_GERAIS_CITIES = new Set(
     "Sengés",
     "Ipiranga",
     "Imbaú",
+    "Imbituva",
     "Ortigueira",
     "Reserva",
     "Ventania",
     "Porto Amazonas",
+    "Teixeira Soares",
   ].map((city) => city.toLowerCase()),
 );
 
 export function isCamposGerais(event: RadarEvent): boolean {
   const city = event.location.city?.toLowerCase();
-  if (city && CAMPOS_GERAIS_CITIES.has(city)) return true;
-  return /campos gerais|ponta grossa/i.test(event.discovery_geography ?? "");
+  return Boolean(city && CAMPOS_GERAIS_CITIES.has(city));
 }
 
 export function openDeadline(event: RadarEvent, today: string): EventSummary["openDeadline"] {
@@ -167,42 +167,46 @@ export function openDeadline(event: RadarEvent, today: string): EventSummary["op
   return candidates.sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
 }
 
+function normalizeText(text: string): string {
+  return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 export function toSummary(event: PublishedEvent, today: string): EventSummary {
   const typeLabels = [...new Set(event.classification.event_types.map(eventTypeLabel))];
-  const searchText = [
-    event.event_name,
-    event.edition,
-    event.descriptions.short_pt_br,
-    event.descriptions.detailed_pt_br,
-    event.location.venue_name,
-    event.location.city,
-    event.location.state_name,
-    event.location.state_abbreviation,
-    event.organizer.name,
-    ...event.classification.keywords_and_tags,
-    ...event.classification.intended_audiences,
-    ...event.partners,
-    ...typeLabels,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+  const isLive = isHappeningNow(event, today);
+  const anchor = anchorDateOf(event);
+  const searchText = normalizeText(
+    [
+      event.event_name,
+      event.descriptions.short_pt_br,
+      event.location.venue_name,
+      event.location.city,
+      event.location.state_name,
+      event.location.state_abbreviation,
+      event.organizer.name,
+      ...event.classification.keywords_and_tags,
+      ...event.partners,
+      ...event.speakers,
+      ...typeLabels,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
 
   return {
     slug: event.slug,
     name: event.event_name,
-    edition: event.edition,
     shortDescription: event.descriptions.short_pt_br,
     status: event.event_status,
+    changeStatus: event.change_status,
     startDate: event.schedule.start_date,
-    endDate: endDateOf(event),
+    endDate: event.schedule.end_date,
+    // Ongoing events are listed under the current month rather than their past start.
+    anchorDate: isLive && anchor < today ? today : anchor,
     startTime: event.schedule.start_time,
     city: event.location.city,
     stateAbbreviation: event.location.state_abbreviation,
     region: event.location.brazilian_region,
-    venue: event.location.venue_name,
     format: event.format,
     category: event.classification.primary_category,
     categories: [event.classification.primary_category, ...event.classification.secondary_categories],
@@ -213,6 +217,7 @@ export function toSummary(event: PublishedEvent, today: string): EventSummary {
     imageUrl: event.media.primary_event_image_url ?? event.media.official_logo_url,
     imageAlt: event.media.image_alternative_text,
     openDeadline: openDeadline(event, today),
+    isLive,
     isCamposGerais: isCamposGerais(event),
     searchText,
   };

@@ -3,13 +3,17 @@ import { run, runFile } from "@/lib/data";
 import { formatDate, hostname } from "@/lib/format";
 import {
   categoryLabel,
+  formatLabel,
+  inferredValueLabel,
+  languageLabel,
   missingFieldLabel,
-  NEGATIVE_QUALITY_CHECKS,
   qualityCheckLabel,
   REGION_ORDER,
   regionLabel,
   rejectionReasonLabel,
+  statusLabel,
 } from "@/lib/labels";
+import type { Candidate } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Qualidade dos dados",
@@ -17,14 +21,17 @@ export const metadata: Metadata = {
     "Verificações de qualidade, campos pendentes e eventos em análise na atualização semanal do Radar Tech ATPG.",
 };
 
-function Bars({ items, total }: { items: { label: string; value: number }[]; total: number }) {
+type BarItem = { label: string; value: number };
+
+function Bars({ items, total }: { items: BarItem[]; total?: number }) {
+  const max = total ?? Math.max(1, ...items.map((item) => item.value));
   return (
     <ul className="bars">
       {items.map((item) => (
         <li key={item.label}>
           <span className="bars__label">{item.label}</span>
           <span className="bars__track">
-            <span style={{ width: `${total ? (item.value / total) * 100 : 0}%` }} />
+            <span style={{ width: `${max ? (item.value / max) * 100 : 0}%` }} />
           </span>
           <span className="bars__value">{item.value}</span>
         </li>
@@ -33,35 +40,70 @@ function Bars({ items, total }: { items: { label: string; value: number }[]; tot
   );
 }
 
+function toBars(record: Record<string, number>, label: (key: string) => string | null): BarItem[] {
+  return Object.entries(record)
+    .map(([key, value]) => ({ label: label(key) ?? key, value }))
+    .sort((a, b) => b.value - a.value);
+}
+
+function CandidateTable({ items, showDetails }: { items: Candidate[]; showDetails: boolean }) {
+  return (
+    <div className="table-wrap">
+      <table className="coverage-table candidate-table">
+        <thead>
+          <tr>
+            <th scope="col">Candidato</th>
+            <th scope="col">Recorte</th>
+            {showDetails && <th scope="col">O que falta confirmar</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item, index) => (
+            <tr key={`${item.name}-${index}`}>
+              <th scope="row">
+                {item.source_url ? (
+                  <a href={item.source_url} target="_blank" rel="noopener noreferrer" title={hostname(item.source_url)}>
+                    {item.name}
+                  </a>
+                ) : (
+                  item.name
+                )}
+              </th>
+              <td>{item.location}</td>
+              {showDetails && <td className="notes">{item.details}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function QualityPage() {
   const meta = run.run_metadata;
-  const quality = run.data_quality_summary;
+  const quality = run.data_quality;
   const total = meta.total_events;
-  const candidates = run.rejected_candidates_summary.candidates;
-  const review = candidates.filter((candidate) => candidate.reason === "review");
-  const rejected = candidates.filter((candidate) => candidate.reason !== "review");
 
-  const byCategory = Object.entries(quality.events_by_primary_category)
-    .map(([key, value]) => ({ label: categoryLabel(key) ?? key, value }))
-    .sort((a, b) => b.value - a.value);
   const byRegion = REGION_ORDER.filter((region) => region in quality.events_by_region).map((region) => ({
     label: regionLabel(region) ?? region,
     value: quality.events_by_region[region],
   }));
-  const missing = Object.entries(quality.missing_field_counts)
-    .map(([key, value]) => ({ label: missingFieldLabel(key), value }))
-    .sort((a, b) => b.value - a.value);
+  const rejectedReasons = Object.entries(run.rejected_by_reason).sort((a, b) => b[1] - a[1]);
 
   const runFacts: [string, string | number][] = [
     ["Data da execução", formatDate(meta.execution_date) ?? meta.execution_date],
     ["Janela de cobertura", `${formatDate(meta.coverage_start_date)} a ${formatDate(meta.coverage_end_date)}`],
     ["País e idioma", `${meta.country} · ${meta.language}`],
+    ["Idiomas de busca", meta.search_languages.map(languageLabel).join(", ") || "—"],
+    ["Buscas realizadas (aprox.)", meta.approximate_queries_run ?? "—"],
     ["Eventos publicados", meta.total_events],
     ["Novos", meta.new_events],
     ["Atualizados", meta.updated_events],
     ["Cancelados", meta.canceled_events],
     ["Adiados", meta.postponed_events],
     ["Duplicatas unificadas", meta.duplicate_records_merged],
+    ["Candidatos em análise", meta.review_candidates],
+    ["Candidatos rejeitados", meta.rejected_candidates],
     ["Comparado com execução anterior", meta.previous_run_data_available ? "Sim" : "Não (primeira execução)"],
     ["Arquivo de origem", runFile],
   ];
@@ -72,9 +114,9 @@ export default function QualityPage() {
         <span className="eyebrow">Transparência</span>
         <h1>Qualidade dos dados</h1>
         <p>
-          Cada evento só é publicado com nome, data confirmada, local no Brasil (ou formato online) e ao menos uma
-          fonte confiável. Nada é inventado: quando uma informação não foi publicada pela organização, ela fica em
-          branco. Veja abaixo o resultado das verificações desta semana.
+          Cada evento só é publicado com nome, data ou prazo confirmado, local no Brasil (ou formato online) e ao
+          menos uma fonte confiável. Nada é inventado: quando uma informação não foi publicada pela organização, ela
+          fica em branco. Veja abaixo o resultado das verificações desta semana.
         </p>
       </header>
 
@@ -94,66 +136,64 @@ export default function QualityPage() {
         <div className="panel">
           <h2>Verificações finais</h2>
           <ul className="checklist">
-            {Object.entries(quality.quality_checks).map(([key, value]) => {
-              const ok = NEGATIVE_QUALITY_CHECKS.has(key) ? !value : value;
-              return (
-                <li key={key} className={ok ? "is-ok" : "is-missing"}>
-                  <span aria-hidden="true">{ok ? "✓" : "✕"}</span>
-                  {NEGATIVE_QUALITY_CHECKS.has(key) && !value ? "Nenhum valor sem evidência foi inventado" : qualityCheckLabel(key)}
-                </li>
-              );
-            })}
+            {Object.entries(quality.quality_checks).map(([key, ok]) => (
+              <li key={key} className={ok ? "is-ok" : "is-missing"}>
+                <span aria-hidden="true">{ok ? "✓" : "✕"}</span>
+                {qualityCheckLabel(key)}
+              </li>
+            ))}
           </ul>
         </div>
         <div className="panel">
-          <h2>Confiança e fontes</h2>
-          <dl className="stat-strip stat-strip--stacked">
-            <div>
-              <dt>Confiança alta</dt>
-              <dd>{quality.high_confidence_events}</dd>
-            </div>
-            <div>
-              <dt>Confiança média</dt>
-              <dd>{quality.medium_confidence_events}</dd>
-            </div>
-            <div>
-              <dt>Fonte oficial ou institucional</dt>
-              <dd>
-                {quality.events_with_official_or_institutional_primary_source}/{total}
-              </dd>
-            </div>
-            <div>
-              <dt>Com imagem verificada</dt>
-              <dd>
-                {quality.events_with_verified_event_image}/{total}
-              </dd>
-            </div>
-          </dl>
-          <p className="muted">
-            Eventos de confiança baixa nunca são publicados: eles aparecem na lista de análise abaixo.
-          </p>
+          <h2>Completude dos eventos</h2>
+          <ul className="bars">
+            {quality.stats
+              .filter((stat) => stat.total)
+              .map((stat) => (
+                <li key={stat.label}>
+                  <span className="bars__label">{stat.label}</span>
+                  <span className="bars__track">
+                    <span style={{ width: `${(stat.value / (stat.total ?? 1)) * 100}%` }} />
+                  </span>
+                  <span className="bars__value">{stat.value}</span>
+                </li>
+              ))}
+          </ul>
+          <p className="muted">Eventos de confiança baixa nunca são publicados: eles vão para a lista de análise.</p>
         </div>
       </section>
 
       <section className="section section--flush quality-grid">
         <div className="panel">
           <h2>Eventos por tema</h2>
-          <Bars items={byCategory} total={Math.max(...byCategory.map((item) => item.value), 1)} />
+          <Bars items={toBars(quality.events_by_primary_category, categoryLabel)} />
         </div>
         <div className="panel">
           <h2>Eventos por região</h2>
-          <Bars items={byRegion} total={Math.max(...byRegion.map((item) => item.value), 1)} />
+          <Bars items={byRegion} />
+          <h2 className="panel__subtitle">Por situação</h2>
+          <Bars items={toBars(quality.events_by_status, statusLabel)} />
+          <h2 className="panel__subtitle">Por formato</h2>
+          <Bars items={toBars(quality.events_by_format, formatLabel)} />
         </div>
       </section>
 
-      <section className="section section--flush">
+      <section className="section section--flush quality-grid">
         <div className="panel">
           <h2>Informações ainda não publicadas</h2>
-          <p className="muted">
-            Quantos dos {total} eventos ainda não têm cada informação disponível em fonte oficial.
-          </p>
-          <Bars items={missing} total={total} />
+          <p className="muted">Em quantos dos {total} eventos cada informação ainda não está disponível em fonte oficial.</p>
+          <Bars items={toBars(quality.missing_field_counts, missingFieldLabel)} total={total} />
         </div>
+        {Object.keys(quality.inferred_values_removed).length > 0 && (
+          <div className="panel">
+            <h2>Valores removidos por falta de evidência</h2>
+            <p className="muted">
+              Informações que pareciam prováveis, mas não estavam confirmadas na fonte, e por isso foram deixadas em
+              branco.
+            </p>
+            <Bars items={toBars(quality.inferred_values_removed, inferredValueLabel)} />
+          </div>
+        )}
       </section>
 
       {quality.limitations.length > 0 && (
@@ -170,43 +210,34 @@ export default function QualityPage() {
       )}
 
       <section className="section section--flush" id="em-analise">
-        <h2 className="section-title">Eventos em análise ({review.length})</h2>
+        <h2 className="section-title">Eventos em análise ({run.review_candidates.length})</h2>
         <p className="muted">
-          Edições anunciadas que ainda precisam de data, local ou fonte oficial para entrar na agenda.
+          Candidatos encontrados que ainda precisam de data, local, edição ou fonte oficial confirmados para entrar na
+          agenda.
         </p>
-        <div className="candidate-grid">
-          {review.map((candidate) => (
-            <Candidate key={candidate.candidate_name} candidate={candidate} />
-          ))}
-        </div>
+        <CandidateTable items={run.review_candidates} showDetails />
       </section>
 
-      {rejected.length > 0 && (
+      {run.rejected_candidates.length > 0 && (
         <section className="section section--flush" id="rejeitados">
-          <h2 className="section-title">Candidatos rejeitados ({rejected.length})</h2>
-          <div className="candidate-grid">
-            {rejected.map((candidate) => (
-              <Candidate key={candidate.candidate_name} candidate={candidate} />
-            ))}
+          <h2 className="section-title">Candidatos rejeitados ({run.rejected_candidates.length})</h2>
+          <div className="panel">
+            <Bars items={rejectedReasons.map(([reason, value]) => ({ label: rejectionReasonLabel(reason), value }))} />
           </div>
+          {rejectedReasons.map(([reason, count]) => {
+            const items = run.rejected_candidates.filter((item) => item.reason === reason);
+            if (items.length === 0) return null;
+            return (
+              <details key={reason} className="rejected-group">
+                <summary>
+                  {rejectionReasonLabel(reason)} <span className="muted">({count})</span>
+                </summary>
+                <CandidateTable items={items} showDetails={false} />
+              </details>
+            );
+          })}
         </section>
       )}
     </div>
-  );
-}
-
-function Candidate({ candidate }: { candidate: (typeof run.rejected_candidates_summary.candidates)[number] }) {
-  return (
-    <article className={`candidate candidate--${candidate.reason === "review" ? "review" : "rejected"}`}>
-      <span className="chip">{rejectionReasonLabel(candidate.reason)}</span>
-      <h3>{candidate.candidate_name}</h3>
-      {candidate.location && <p className="candidate__location">{candidate.location}</p>}
-      {candidate.details && <p>{candidate.details}</p>}
-      {candidate.source_url && (
-        <a href={candidate.source_url} target="_blank" rel="noopener noreferrer">
-          Fonte: {hostname(candidate.source_url)}
-        </a>
-      )}
-    </article>
   );
 }
