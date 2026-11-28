@@ -291,13 +291,13 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               </li>
             </ul>
             <div className="event-hero__actions">
-              {links.registration_url && !ended && (
+              {links.registration_url && !ended && !disrupted && (
                 <ExternalLink href={links.registration_url} className="button button--accent">Inscrever-se</ExternalLink>
               )}
               {links.official_event_website && (
                 <ExternalLink href={links.official_event_website} className="button button--outline-light">Site oficial</ExternalLink>
               )}
-              {!ended && calendar && (
+              {!ended && !disrupted && calendar && (
                 <ExternalLink href={calendar} className="button button--outline-light">Adicionar à agenda</ExternalLink>
               )}
               {map && (

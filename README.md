@@ -20,18 +20,26 @@ semanal de descoberta e verificação de eventos.
 ## Dados
 
 Cada execução semanal do agente gera um arquivo JSON salvo em `data/runs/`. O site sempre exibe a
-execução com o `run_metadata.execution_date` mais recente, **independentemente do nome do arquivo**.
+execução com o `run_metadata.execution_date` (e `execution_datetime`) mais recente,
+**independentemente do nome do arquivo**.
+
+O formato esperado é o esquema plano do agente: `run_metadata`, `searched_geographies`,
+`search_coverage` (lista de recortes com `level`), `events` (campos como `event_id`, `start_date`,
+`city`, `sources`), `rejected_candidates_summary` (`by_reason`, `manual_review`, `rejected_items`) e
+`data_quality_summary`. A conversão para o modelo usado pelas páginas fica em `src/lib/normalize.ts`.
 
 Ao carregar os dados, o site:
 
-- remove marcadores internos da ferramenta de pesquisa (como `<cite>…</cite>`) e o campo `citation`;
+- remove marcadores internos da ferramenta de pesquisa (como `<cite>…</cite>`);
 - oculta eventos com confiança baixa e eventos já encerrados (a página de detalhe continua acessível);
-- gera URLs amigáveis a partir do `stable_event_id`.
+- trata chamadas e programas sem data de início pelo prazo de inscrição ou submissão;
+- usa coordenadas apenas quando `coordinates_verified` é verdadeiro;
+- gera URLs amigáveis a partir do `event_id`.
 
 ### Publicar uma nova execução
 
 ```bash
-npm run data:publish -- caminho/para/technology_events_brazil_AAAA-MM-DD.json
+npm run data:publish -- caminho/para/tech_events_brasil_AAAA-MM-DD.json
 ```
 
 O script valida a estrutura do arquivo, copia-o para `data/runs/` e avisa sobre problemas
