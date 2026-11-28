@@ -323,6 +323,7 @@ const IMAGE_TYPE_LABELS: Record<string, string> = {
   poster: "Cartaz",
   venue_photo: "Foto do local",
   organizer_logo: "Logo do organizador",
+  promotional_image: "Imagem de divulgação (página do evento)",
 };
 export const imageTypeLabel = (value: string | null | undefined) => lookup(IMAGE_TYPE_LABELS, value);
 

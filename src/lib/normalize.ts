@@ -106,6 +106,8 @@ interface RawCoverage {
   themes_not_searched?: Nullable<string[]>;
   languages?: Nullable<string[]>;
   queries_run?: Nullable<number>;
+  example_queries?: Nullable<string[]>;
+  source_types_checked?: Nullable<string[]>;
   sources_produced_results?: Nullable<boolean>;
   verified_candidates_found?: Nullable<number>;
   published_events_located_here?: Nullable<number>;
@@ -143,6 +145,8 @@ export interface RawRun {
     review_candidates?: Nullable<number>;
     rejected_candidates?: Nullable<number>;
     approximate_queries_run?: Nullable<number>;
+    reference_timezone?: Nullable<string>;
+    event_id_scheme?: Nullable<string>;
   };
   searched_geographies?: {
     nationwide?: Nullable<RawCompleted>;
@@ -333,32 +337,37 @@ function toCoverageFlags(raw: RawRun["searched_geographies"]): CoverageFlag[] {
   const municipalities = arr(raw.campos_gerais?.municipalities_searched).length;
   const queries = raw.ponta_grossa?.dedicated_queries;
   return [
-    { label: "Busca nacional", done: Boolean(raw.nationwide?.completed), detail: null },
+    { label: "Busca nacional", done: Boolean(raw.nationwide?.completed), detail: null, items: [] },
     {
       label: "As cinco regiões",
       done: regions.total > 0 && regions.done === regions.total,
       detail: `${regions.done}/${regions.total} regiões`,
+      items: [],
     },
     {
       label: "Todos os estados e o DF",
       done: Boolean(raw.all_states_and_df_searched),
       detail: `${states.done}/${states.total} unidades federativas`,
+      items: [],
     },
-    { label: "Cobertura adicional do Sul", done: Boolean(raw.south_region_additional_coverage), detail: null },
+    { label: "Cobertura adicional do Sul", done: Boolean(raw.south_region_additional_coverage), detail: null, items: [] },
     {
       label: "Paraná: estado e cidades",
       done: Boolean(raw.parana?.state_search_completed && raw.parana?.additional_priority_coverage),
       detail: `${priorityCities} cidades prioritárias + ${extraCities} adicionais`,
+      items: [...Object.keys(raw.parana?.cities ?? {}), ...arr(raw.parana?.additional_cities_searched)],
     },
     {
       label: "Campos Gerais (busca dedicada)",
       done: Boolean(raw.campos_gerais?.completed),
       detail: municipalities ? `${municipalities} municípios pesquisados` : null,
+      items: arr(raw.campos_gerais?.municipalities_searched),
     },
     {
       label: "Ponta Grossa (busca dedicada)",
       done: Boolean(raw.ponta_grossa?.completed),
       detail: queries ? `${queries} buscas dedicadas` : null,
+      items: [],
     },
   ];
 }
@@ -376,6 +385,11 @@ function toCoverage(raw: Nullable<RawCoverage[]>): RadarRun["search_coverage"] {
     queries_run: val(entry.queries_run),
     published_events: val(entry.published_events_located_here),
     notes: val(entry.notes),
+    themes_not_searched: arr(entry.themes_not_searched),
+    example_queries: arr(entry.example_queries),
+    source_types_checked: arr(entry.source_types_checked),
+    verified_candidates_found: val(entry.verified_candidates_found),
+    sources_produced_results: val(entry.sources_produced_results),
   }));
   const seen = new Set(
     arr(raw).flatMap((entry) => [...arr(entry.themes_searched), ...arr(entry.themes_not_searched)]),
@@ -485,6 +499,8 @@ export function normalizeRun(raw: RawRun): RadarRun {
       rejected_candidates: meta.rejected_candidates ?? rejected?.total_rejected ?? rejectedItems.length,
       approximate_queries_run: val(meta.approximate_queries_run),
       previous_run_data_available: val(meta.previous_run_data_available),
+      reference_timezone: val(meta.reference_timezone),
+      event_id_scheme: val(meta.event_id_scheme),
     },
     coverage_flags: toCoverageFlags(raw.searched_geographies),
     search_coverage: toCoverage(raw.search_coverage),

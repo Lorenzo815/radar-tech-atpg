@@ -11,11 +11,20 @@ semanal de descoberta e verificação de eventos.
 
 | Rota | Conteúdo |
 | --- | --- |
-| `/` | Resumo da execução, destaques dos Campos Gerais, prazos abertos e agenda com busca e filtros |
-| `/eventos/[slug]` | Detalhes do evento: datas, local, ingressos, público, organização, fontes, verificação e dados estruturados (schema.org) |
-| `/cobertura` | Recortes geográficos e temas pesquisados em cada execução |
-| `/qualidade` | Verificações de qualidade, campos pendentes, eventos em análise e rejeitados |
+| `/` | Busca rápida, atalhos, próximos 7 dias, Ponta Grossa e Campos Gerais, prazos e temas |
+| `/eventos` | Agenda completa com busca e filtros salvos na URL (ex.: `/eventos?local=campos-gerais&preco=gratuito`) |
+| `/eventos/[slug]` | Detalhes do evento, imagem de divulgação, fontes, verificação, compartilhamento e dados estruturados (schema.org) |
+| `/eventos/[slug]/agenda.ics` | Arquivo de calendário do evento (Apple, Outlook, Google) |
+| `/sobre` | Cobertura da busca, qualidade dos dados, eventos em análise e rejeitados (`/cobertura` e `/qualidade` redirecionam para cá) |
+| `/imagens/[slug]` | Imagem de divulgação do evento servida pelo próprio site (otimizada pelo `next/image`) |
 | `/api/eventos` | Dados abertos (JSON) com o conjunto atualmente publicado |
+
+### Parâmetros da agenda
+
+`q` (busca), `quando` (`hoje`, `semana`, `fimdesemana`, `30dias`, `andamento`), `mes` (`AAAA-MM`),
+`regiao`, `uf`, `tema`, `tipo`, `publico`, `organizador`, `idioma`, `formato`, `preco`
+(`gratuito`, `pago`, `misto`, `nao-informado`), `local` (`campos-gerais`, `parana`), `prazo=1`,
+`ordem` (`data`, `prazo`) e `vista` (`cards`, `lista`).
 
 ## Dados
 
@@ -45,6 +54,21 @@ npm run data:publish -- caminho/para/tech_events_brasil_AAAA-MM-DD.json
 O script valida a estrutura do arquivo, copia-o para `data/runs/` e avisa sobre problemas
 (eventos encerrados, confiança baixa, marcadores `<cite>` ou uma execução mais recente já existente).
 Depois, faça commit e push: a Vercel publica a nova versão automaticamente.
+
+### Imagens de divulgação
+
+O agente não registra imagens. Para preenchê-las sem uma nova rodada de IA:
+
+```bash
+npm run data:images
+```
+
+O script lê a página oficial (ou de inscrição) que o agente já verificou para cada evento, extrai a
+imagem de compartilhamento (Open Graph/Twitter card) e descarta ícones, imagens pequenas ou com
+proporção estranha e imagens repetidas em vários eventos (banners genéricos do site). O resultado
+fica em `data/enrichment/images.json`, separado do arquivo da execução, que não é alterado.
+Imagens informadas pelo próprio agente têm prioridade. No site, cada imagem é servida por
+`/imagens/[slug]` e otimizada pelo `next/image`; se a origem falhar, a capa gerada é exibida.
 
 ## Desenvolvimento
 

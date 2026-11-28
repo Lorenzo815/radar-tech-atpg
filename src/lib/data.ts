@@ -1,12 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheLife } from "next/cache";
-import { eventTypeLabel } from "./labels";
-import { isoDateInSaoPaulo } from "./format";
+import { audienceLabel, eventTypeLabel, organizerTypeLabel } from "./labels";
+import { daysBetween, isoDateInSaoPaulo } from "./format";
 import { assertRawRun, normalizeRun, type RawRun } from "./normalize";
 import type { EventSummary, PublishedEvent, RadarEvent, RadarRun } from "./types";
 
 const RUNS_DIR = join(process.cwd(), "data", "runs");
+const IMAGES_FILE = join(process.cwd(), "data", "enrichment", "images.json");
 const CITE_TOKEN = /<cite>[\s\S]*?<\/cite>/g;
 
 // Strips research-tool artifacts (e.g. "<cite>turn1search601</cite>") and turns empty
@@ -99,7 +100,69 @@ const latest = loadLatestRun();
 const sanitized = sanitize(latest.raw) as RawRun;
 assertRawRun(sanitized, latest.file);
 
-export const run: RadarRun = normalizeRun(sanitized);
+interface EnrichedImage {
+  url: string;
+  source_page: string;
+  width: number | null;
+  height: number | null;
+  format: string | null;
+  alt: string | null;
+}
+
+const IMAGE_FIELDS = new Set([
+  "primary_image_url",
+  "image_source_page",
+  "image_type",
+  "image_width",
+  "image_height",
+  "image_format",
+  "image_alt_text",
+  "image_rights_notes",
+]);
+
+function loadEnrichedImages(): Record<string, EnrichedImage> {
+  if (!existsSync(IMAGES_FILE)) return {};
+  try {
+    const data = JSON.parse(readFileSync(IMAGES_FILE, "utf8")) as { images?: Record<string, EnrichedImage> };
+    return data.images ?? {};
+  } catch {
+    return {};
+  }
+}
+
+// Adds promotional images found on each event's own pages (scripts/enrich-images.mjs)
+// to events that the agent left without an image. Agent-provided images always win.
+function withEnrichedImages(source: RadarRun): RadarRun {
+  const images = loadEnrichedImages();
+  return {
+    ...source,
+    events: source.events.map((event) => {
+      const image = images[event.stable_event_id];
+      if (!image?.url?.startsWith("https://") || event.media.primary_event_image_url) return event;
+      return {
+        ...event,
+        media: {
+          ...event.media,
+          primary_event_image_url: image.url,
+          image_source_page: image.source_page,
+          image_type: "promotional_image",
+          image_width: image.width,
+          image_height: image.height,
+          image_format: image.format,
+          image_alternative_text: image.alt ?? `Imagem de divulgação de ${event.event_name}`,
+          image_rights_notes:
+            "Imagem de divulgação publicada pela organização na página do evento; direitos reservados aos respectivos titulares.",
+        },
+        missing_fields: event.missing_fields.filter((field) => !IMAGE_FIELDS.has(field)),
+      };
+    }),
+  };
+}
+
+export const run: RadarRun = withEnrichedImages(normalizeRun(sanitized));
+
+/** Number of events whose image came from the enrichment step rather than the agent. */
+export const enrichedImageCount = run.events.filter((event) => event.media.image_type === "promotional_image").length;
 
 /** File name of the run currently published. */
 export const runFile = latest.file;
@@ -124,6 +187,13 @@ export function hasEnded(event: RadarEvent, today: string): boolean {
 export function isHappeningNow(event: RadarEvent, today: string): boolean {
   const start = event.schedule.start_date;
   return Boolean(start && start <= today && endDateOf(event) >= today) && event.event_status !== "canceled";
+}
+
+const LONG_RUNNING_DAYS = 14;
+
+export function isLongRunning(event: RadarEvent): boolean {
+  const { start_date, end_date } = event.schedule;
+  return Boolean(start_date && end_date && daysBetween(start_date, end_date) > LONG_RUNNING_DAYS);
 }
 
 export function upcomingEvents(today: string): PublishedEvent[] {
@@ -179,12 +249,17 @@ export function toSummary(event: PublishedEvent, today: string): EventSummary {
     [
       event.event_name,
       event.descriptions.short_pt_br,
+      event.descriptions.detailed_pt_br,
+      event.edition,
       event.location.venue_name,
+      event.location.neighborhood,
       event.location.city,
       event.location.state_name,
       event.location.state_abbreviation,
       event.organizer.name,
+      organizerTypeLabel(event.organizer.type),
       ...event.classification.keywords_and_tags,
+      ...event.classification.intended_audiences.map(audienceLabel),
       ...event.partners,
       ...event.speakers,
       ...typeLabels,
@@ -211,13 +286,18 @@ export function toSummary(event: PublishedEvent, today: string): EventSummary {
     category: event.classification.primary_category,
     categories: [event.classification.primary_category, ...event.classification.secondary_categories],
     typeLabels,
+    audiences: event.classification.intended_audiences,
+    organizerType: event.organizer.type,
+    languages: event.event_language,
     priceStatus: event.commercial.free_or_paid_status,
     availability: event.capacity_or_availability_status,
     confidence: event.confidence_label,
-    imageUrl: event.media.primary_event_image_url ?? event.media.official_logo_url,
+    imageUrl: event.media.primary_event_image_url ? `/imagens/${event.slug}` : null,
     imageAlt: event.media.image_alternative_text,
     openDeadline: openDeadline(event, today),
+    lastDate: endDateOf(event),
     isLive,
+    isLongRunning: isLongRunning(event),
     isCamposGerais: isCamposGerais(event),
     searchText,
   };

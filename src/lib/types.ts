@@ -124,6 +124,11 @@ export interface CoverageGeography {
   queries_run: number | null;
   published_events: number | null;
   notes: string | null;
+  themes_not_searched: string[];
+  example_queries: string[];
+  source_types_checked: string[];
+  verified_candidates_found: number | null;
+  sources_produced_results: boolean | null;
 }
 
 export interface Candidate {
@@ -138,6 +143,7 @@ export interface CoverageFlag {
   label: string;
   done: boolean;
   detail: string | null;
+  items: string[];
 }
 
 export interface Stat {
@@ -165,6 +171,8 @@ export interface RadarRun {
     rejected_candidates: number;
     approximate_queries_run: number | null;
     previous_run_data_available: boolean | null;
+    reference_timezone: string | null;
+    event_id_scheme: string | null;
   };
   coverage_flags: CoverageFlag[];
   search_coverage: {
@@ -207,13 +215,20 @@ export interface EventSummary {
   category: string;
   categories: string[];
   typeLabels: string[];
+  audiences: string[];
+  organizerType: string | null;
+  languages: string[];
   priceStatus: string | null;
   availability: string | null;
   confidence: ConfidenceLabel;
   imageUrl: string | null;
   imageAlt: string | null;
   openDeadline: { kind: "registration" | "submission"; date: string } | null;
+  /** Last relevant day: end date, start date, or the latest deadline for calls. */
+  lastDate: string;
   isLive: boolean;
+  /** Runs for weeks or months (exhibitions, courses, programs). */
+  isLongRunning: boolean;
   isCamposGerais: boolean;
   searchText: string;
 }

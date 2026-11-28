@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "data:publish": "node scripts/publish-run.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "data:images": "node scripts/enrich-images.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

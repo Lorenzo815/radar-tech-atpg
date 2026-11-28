@@ -1,0 +1,1593 @@
+{
+ "generated_at": "2026-11-28T21:58:14.754Z",
+ "run_file": "tech_events_brasil_2026-11-28.json",
+ "method": "Open Graph/Twitter card image from the event's official website or registration page",
+ "stats": {
+  "candidates": 383,
+  "images": 196,
+  "rejected": {
+   "shared_across_events": 47,
+   "no_og_image": 91,
+   "page_unreachable": 12,
+   "page_http_403": 21,
+   "image_too_narrow": 4,
+   "generic_image": 3,
+   "image_http_404": 9,
+   "not_image": 2,
+   "page_http_404": 5,
+   "not_html": 1,
+   "odd_aspect_ratio": 1,
+   "image_unreachable": 1
+  }
+ },
+ "images": {
+  "br-programa-jornada-do-empreendedor-inovado-2026-brasil-se-b22af62c": {
+   "url": "https://b0a11c671efbdaffe869cdeeaa7add49.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1677331556927x127208648755704030/ASN-Thumbnail-principal4-1_p3050_thumb_resized.png",
+   "source_page": "https://programas.sebraestartups.com.br/in/jeisergipe-1",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-edital-de-inovacao-aberta-sanesul-innova-2026-foz-do-iguacu-pr-74b92dcc": {
+   "url": "https://www.itaipuparquetec.org.br/wp-content/uploads/2026/11/FOTO-1-Edital-Sanesul-Innova-Prorrogacao.webp",
+   "source_page": "https://www.itaipuparquetec.org.br/edital-sanesul-innova-prorroga-inscricoes-para-startups-interessadas-em-desenvolver-solucoes-para-o-tratamento-de-agua/",
+   "width": 1920,
+   "height": 1080,
+   "format": "webp",
+   "alt": null
+  },
+  "br-anpd-consulta-publica-revisao-do-regulam-2026-online-37970f1b": {
+   "url": "https://brasilparticipativo.presidencia.gov.br/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBMm5jQWc9PSIsImV4cCI6bnVsbCwicHVyIjoiYmxvYl9pZCJ9fQ==--e170a7300a28201a05dd6fd53865e46fc6f72aff/imagem%20(13).png",
+   "source_page": "https://brasilparticipativo.presidencia.gov.br/processes/regulamento-de-dosimetria",
+   "width": 1554,
+   "height": 820,
+   "format": "png",
+   "alt": null
+  },
+  "br-seminario-de-engenharia-de-software-i-pr-2026-pedro-ii-pi-e87e139b": {
+   "url": "https://images.even3.com/9cMgwDusebRP0uIKt-D67KduC2Q=/1100x440/smart/https://static.even3.com/banner/Gemini_Generated_Image_7oeyq27oeyq27oey.ebca4c194ff94483a75a.jpg",
+   "source_page": "https://www.even3.com.br/engenharia-de-software-2026-801371/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-selecao-de-mestrado-ppgcomp-unioeste-utf-2026-cascavel-pr-b7cbcd6e": {
+   "url": "https://www.utfpr.edu.br/cursos/programas-de-pos-graduacao/ppgcomp/destaques/ppgcomp-unioeste-utfpr-abre-selecao-especial-para-ingresso-como-aluno-regular-de-mestrado-em-ciencia-da-computacao-turma-2027/@@images/image-1080-c4306c123d2352259a8f5e77ed3e6305.png",
+   "source_page": "https://www.utfpr.edu.br/cursos/programas-de-pos-graduacao/ppgcomp/destaques/ppgcomp-unioeste-utfpr-abre-selecao-especial-para-ingresso-como-aluno-regular-de-mestrado-em-ciencia-da-computacao-turma-2027",
+   "width": 1080,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-exposicao-gamers-a-trajetoria-dos-jogos-2026-porto-alegre-rs-b240c85c": {
+   "url": "https://musecom.com.br/wp-content/uploads/2025/07/musecom-logo.png",
+   "source_page": "https://musecom.com.br/eventos/exposicao-gamers/",
+   "width": 431,
+   "height": 182,
+   "format": "png",
+   "alt": null
+  },
+  "br-hack-brasil-2026-sao-paulo-sp-9303bae2": {
+   "url": "https://hackbrasil.com/opengraph-image?295bf89b2ebcd9d0",
+   "source_page": "https://hackbrasil.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Hack Brasil — mais de R$ 2 milhões em prêmios"
+  },
+  "br-festival-iguassu-inova-2026-foz-do-iguacu-pr-217907ba": {
+   "url": "https://festivaliguassuinova.com.br/images/og-image.png",
+   "source_page": "https://festivaliguassuinova.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-semana-da-computacao-da-ufopa-se-comp-2026-santarem-pa-2378c385": {
+   "url": "https://images.even3.com/4q5i6J5otv4HPecnUr19Rz7wDhk=/1100x440/smart/https://static.even3.com/banner/1.7282a1053dc74656b75d.png",
+   "source_page": "https://www.even3.com.br/semana-da-computacao-806936/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-python-floripa-ifsc-florianopolis-2026-florianopolis-sc-50311a34": {
+   "url": "https://tech.floripa.br/wp-content/uploads/2025/12/101o-Python-Floripa.png",
+   "source_page": "https://tech.floripa.br/eventos/101o-python-floripa-ifsc-florianopolis/",
+   "width": 1080,
+   "height": 1080,
+   "format": "png",
+   "alt": "101º Python Floripa @ IFSC Florianópolis"
+  },
+  "br-aws-student-community-day-salvador-2026-salvador-ba-d95ddec4": {
+   "url": "https://secure.meetupstatic.com/photos/event/d/5/6/9/600_536814633.jpeg",
+   "source_page": "https://www.meetup.com/pt-br/aws-sbg-at-senai-cimatec-university/events/317102890/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-devfest-gdg-cloud-sao-paulo-2026-sao-paulo-sp-5ba3013e": {
+   "url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_1080,q_100,w_1080/v1/gcs/platform-data-goog/events/DF26-Bevy-Event-Thumbnail-with-Year_fse29hw.png",
+   "source_page": "https://gdg.community.dev/events/details/google-gdg-cloud-sao-paulo-presents-devfest/",
+   "width": 2160,
+   "height": 2160,
+   "format": "webp",
+   "alt": null
+  },
+  "br-devfest-belem-inovacao-na-amazonia-2026-belem-pa-24221658": {
+   "url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_1080,q_100,w_1080/v1/gcs/platform-data-goog/events/blob_dzsifOB",
+   "source_page": "https://gdg.community.dev/events/details/google-gdg-belem-presents-devfest-belem-2026-inovacao-na-amazonia/",
+   "width": 2160,
+   "height": 2160,
+   "format": "webp",
+   "alt": null
+  },
+  "br-devfest-cerrado-2026-goiania-go-9688d635": {
+   "url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_1080,q_100,w_1080/v1/gcs/platform-data-goog/events/blob_4v4ZZ6G",
+   "source_page": "https://gdg.community.dev/events/details/google-gdg-goiania-presents-devfest-cerrado-2026/",
+   "width": 2160,
+   "height": 2160,
+   "format": "webp",
+   "alt": null
+  },
+  "br-front-in-floripa-2026-florianopolis-sc-b0c85ebf": {
+   "url": "https://frontin.floripa.br/social.png",
+   "source_page": "https://frontin.floripa.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-hackathon-jovem-programador-2026-online-sc-dfce3aab": {
+   "url": "https://www.jovemprogramador.com.br/_hackathon/f5602dc6c6cf5b84347798d0.webp",
+   "source_page": "https://www.jovemprogramador.com.br/hackathon",
+   "width": 800,
+   "height": 480,
+   "format": "webp",
+   "alt": null
+  },
+  "br-iv-seminario-desafios-emergentes-da-inte-2026-recife-pe-c7c10f8e": {
+   "url": "https://images.sympla.com.br/6ae4f1fd3fb5f-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/iv-seminario-desafios-emergentes-da-inteligencia-artificial/3638895",
+   "width": 1399,
+   "height": 787,
+   "format": "png",
+   "alt": null
+  },
+  "br-ii-workshop-paraibano-de-pesquisa-e-inov-2026-joao-pessoa-pb-8cd95a3b": {
+   "url": "https://www.ct.ufpb.br/ppgeps/wp-content/uploads/sites/107/sites/322/2026/11/foto_workshop_PPGEPS.png",
+   "source_page": "https://www.ct.ufpb.br/ppgeps/eventos/ppgeps-ufpb-promove-o-ii-workshop-paraibano-de-pesquisa-e-inovacao-em-engenharia-de-producao/",
+   "width": 658,
+   "height": 194,
+   "format": "png",
+   "alt": null
+  },
+  "br-plantao-aws-re-invent-ao-vivo-aws-user-g-2026-goiania-go-f8976454": {
+   "url": "https://secure.meetupstatic.com/photos/event/7/d/4/7/600_525752071.jpeg",
+   "source_page": "https://www.meetup.com/aws-go/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-semana-nacional-de-ciencia-e-tecnologia-2026-urupema-sc-652caebb": {
+   "url": "https://images.even3.com/vwBuP0EKGXIH1IoLXJuDJEFbhyo=/1100x440/smart/https://static.even3.com/banner/Bannereven3-Urupema.18996df8ad28486da5b0.png",
+   "source_page": "https://eventos.ifsc.edu.br/snct2026campusurupema/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-valetech-semana-de-tecnologia-do-vale-do-2026-aracati-ce-9b5da2c9": {
+   "url": "https://images.even3.com/Y2mc0PGCm4BHXd-JDUrD_k41RBo=/1100x440/smart/https://static.even3.com/banner/BANNERSITE.5c7a6007223f42b5939d.png",
+   "source_page": "https://www.even3.com.br/s/eventos/valetech2026-808965/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-ai-day-caldeira-2026-porto-alegre-rs-c3b010ad": {
+   "url": "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/lovp_3916apxbnv8vdvxwcbdtw08tp2/03521eac5ae234989f1f21d664c593ef_1795787048393.png",
+   "source_page": "https://aiday.institutocaldeira.org.br/",
+   "width": 1920,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-conexoes-vale-do-pinhao-2026-curitiba-pr-e8c88d3a": {
+   "url": "https://media.beeventz.com.br/events/1795637488089-aac752f7ac3d4372.jpg",
+   "source_page": "https://beeventz.com.br/eventos/conexoes-2026",
+   "width": 1920,
+   "height": 550,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-evento-integrado-cidades-inteligentes-xi-2026-vitoria-es-442580ed": {
+   "url": "https://images.sympla.com.br/6a7a31523d257-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/evento-integrado-cidades-inteligentes/3536120",
+   "width": 1400,
+   "height": 733,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-final-do-projeto-meninas-na-tecnologia-u-2026-joinville-sc-425a09e7": {
+   "url": "https://agoratechpark.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-25-at-09.12.50.jpeg",
+   "source_page": "https://agoratechpark.com.br/eventos/tecnologia/%f0%9f%8c%b8%f0%9f%92%bb-convite-final-do-projeto-meninas-na-tecnologia-2026/",
+   "width": 1256,
+   "height": 1600,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-ii-semana-de-ciencia-tecnologia-e-inovac-2026-picos-pi-9d4d73fb": {
+   "url": "https://images.even3.com/ZUtOwTzx5mWqA6OxU3cC3agB0YI=/1100x440/smart/https://static.even3.com/banner/Faixadoevento02.a3e7cdba96a44330968d.png",
+   "source_page": "https://www.even3.com.br/ii-semana-de-ciencia-tecnologia-e-inovacao-2026-783956/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-inteligencia-artificial-na-educacao-o-qu-2026-online-8bb4cf16": {
+   "url": "https://guiadaposgraduacao.com.br/wp-content/uploads/curso-gratuito-de-inteligencia-artificial-na-educacao-usp-20261121090734.webp",
+   "source_page": "https://guiadaposgraduacao.com.br/usp-oferece-8-mil-vagas-em-curso-online-gratuito-sobre-ia-na-educacao/",
+   "width": 1200,
+   "height": 675,
+   "format": "webp",
+   "alt": "curso gratuito de inteligência artificial na educação USP"
+  },
+  "br-link-demo-day-2026-sao-paulo-sp-f83acad7": {
+   "url": "https://images.sympla.com.br/6a982881dd5be-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/link-demo-day-2026-2/3564350",
+   "width": 1399,
+   "height": 647,
+   "format": "png",
+   "alt": null
+  },
+  "br-sep-pocket-semana-de-engenharia-de-produ-2026-campina-grande-pb-c77d7d2c": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-304595-banner.jpeg",
+   "source_page": "https://doity.com.br/sep2026",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-smart-gov-anciti-floripa-2026-florianopolis-sc-51421301": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-301547-banner.jpeg",
+   "source_page": "https://doity.com.br/smartgovancitifloripa",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-encontro-de-ideias-do-hub-ro-edicao-port-2026-porto-velho-ro-f5006599": {
+   "url": "https://images.even3.com/04P43kti6jtJYUiSwggIbu9dUjQ=/1100x440/smart/https://static.even3.com/banner/Encontro-Ideias-HUB-Even3-2026-OF.8f418f59f30c4d09be1d.png",
+   "source_page": "https://www.even3.com.br/3-encontro-de-ideias-do-hub-ro-2026-edicao-porto-velho-811374/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-amazon-ia-summit-2026-manaus-am-010983b9": {
+   "url": "https://images.sympla.com.br/6b0213e908f69-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/amazon-ia-summit-2026/3591322",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-desafio-sc-cria-blumenau-2026-blumenau-sc-4d443555": {
+   "url": "https://images.even3.com/kKfEcLyB-bkGnnNKchKPfbVSh-g=/1100x440/smart/https://static.even3.com/banner/DesafioClubMakersSCCria.3fb8d36bfe3d44cbb356.png",
+   "source_page": "https://eventos.ifsc.edu.br/desafiosccriamais2026/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-go-ia-fest-2026-goiania-go-e491d67b": {
+   "url": "https://vibeland.co/arquivos/events/87e70dce-16b5-445a-b46f-057070278173/2d242f95-363d-45c9-a6dd-27f803115d71.webp",
+   "source_page": "https://vibeland.co/eventos/go-ia-fest-2026/programacao",
+   "width": 1600,
+   "height": 900,
+   "format": "webp",
+   "alt": null
+  },
+  "br-i-workshop-de-manufatura-aditiva-additiv-2026-sao-luis-ma-f529fcf3": {
+   "url": "https://images.even3.com/NtUSAUGFpOtDqbeWx6j5SolzteA=/1100x440/smart/https://static.even3.com/banner/ImagemdoChatGPT28deset.de202615_37_48.75d7cb26ac27455e8b2c.png",
+   "source_page": "https://www.even3.com.br/i-workshop-de-manufatura-aditiva-additive-ifma-790014/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-iv-feacci-feira-araguainense-de-ciencias-2026-araguaina-to-3b517ded": {
+   "url": "https://images.even3.com/3yZxMEjUCrSoZve47cstJPfGqkM=/1100x440/smart/https://static.even3.com/banner/LogoFEACCI.6ce3c2ea18814360b6e4.jpg",
+   "source_page": "https://www.even3.com.br/mostra-de-projetos-feacci-794279/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-imersao-executiva-reconfigurando-organiz-2026-porto-alegre-rs-cf529a5c": {
+   "url": "https://d21hwc2yj2s6ok.cloudfront.net/shrine_store/uploads/networks/1776/ne_events/309089/wide-ca8c0a8f8e25fe667d164a73f600cad1.webp",
+   "source_page": "https://plataforma.institutocaldeira.org.br/events/309089",
+   "width": 1162,
+   "height": 600,
+   "format": "webp",
+   "alt": null
+  },
+  "br-impacta-parana-2026-curitiba-pr-04fad847": {
+   "url": "https://images.sympla.com.br/6ad76c0fe0dc0-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/impacta-parana-4-edicao-2026/3624002",
+   "width": 1400,
+   "height": 733,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-snct-semana-nacional-de-ciencia-e-tecnol-2026-bacabal-ma-3e3c4f07": {
+   "url": "https://static.even3.com/ogimage/814054.png",
+   "source_page": "https://www.even3.com.br/snct-2026-semana-nacional-de-ciencia-e-tecnologia-ciencia-delas-ifma-bacabal-814054/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-xxi-jornada-cientifica-cedsa-tecnologia-2026-porto-velho-ro-ddd4fa39": {
+   "url": "https://images.even3.com/8hB56YoOSMej4pQ226-clUmOjDs=/1100x440/smart/https://static.even3.com/banner/ChatGPTImage23deset.de202610_06_10.8faf3ac6e2154cd7b6d2.png",
+   "source_page": "https://www.even3.com.br/xxi-jornada-cientifica-cedsa-787652/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-agtech-day-anos-do-vale-do-piracicaba-2026-piracicaba-sp-5d5e76e0": {
+   "url": "https://static.wixstatic.com/media/f7638f_68429fdd85df4e35b234c874bdc109eb~mv2.jpg/v1/fill/w_1440,h_1800,al_c,q_90/f7638f_68429fdd85df4e35b234c874bdc109eb~mv2.jpg",
+   "source_page": "https://parquetecnologico.piracicaba.sp.gov.br/events/13-agtech-day-piracicaba",
+   "width": 1440,
+   "height": 1800,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-simposio-de-automacao-inovacao-sustentab-2026-belo-horizonte-mg-102f358a": {
+   "url": "https://images.sympla.com.br/6af2fab646cfa-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/2-simposio-de-automacao-inovacao-sustentabilidade-industrial-secao-isa-minas-gerais/3649898",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-encontro-do-ecossistema-de-inovacao-da-a-2026-manaus-am-7e2fc572": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-306650-banner.jpeg",
+   "source_page": "https://doity.com.br/3encontro-ecossistemadeinovacao",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-aws-user-group-brasilia-aws-re-invent-wa-2026-brasilia-df-0dbee62e": {
+   "url": "https://secure.meetupstatic.com/photos/event/7/c/d/600_519181997.jpeg",
+   "source_page": "https://www.meetup.com/aws-user-group-brasilia/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-brde-labs-summit-2026-florianopolis-sc-43472696": {
+   "url": "https://images.sympla.com.br/6aedd4f948c98-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/brde-labs-summit-2026/3646099",
+   "width": 1399,
+   "height": 778,
+   "format": "png",
+   "alt": null
+  },
+  "br-circuito-mineiro-de-inovacao-tecnologica-2026-vicosa-mg-c29141a1": {
+   "url": "https://images.sympla.com.br/6afaf25abeca5-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/circuito-mineiro-de-inovacao-tecnologica-para-o-agro-7-edicao-vicosa/3553496",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-conexao-hangar-forum-de-inovacao-de-sao-2026-sao-jose-dos-pinhais-pr-6a172a34": {
+   "url": "https://hangarsjp.com.br/storage/capas/39c10c44947d0907d5091c56627654cb5d21ba974f8a0ce9d52f2fd47ff94353-og.jpg",
+   "source_page": "https://hangarsjp.com.br/eventos/conexao-hangar-2026",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-ii-encontro-dos-ambientes-de-inovacao-de-2026-juiz-de-fora-mg-761c6171": {
+   "url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/08/36e5d6fe-4768-4096-b466-456a3ce4b61d.png",
+   "source_page": "https://luma.com/5yebxyb7",
+   "width": 800,
+   "height": 420,
+   "format": "avif",
+   "alt": null
+  },
+  "br-isa-rio-de-janeiro-section-tech-meeting-2026-rio-de-janeiro-rj-d407cf9a": {
+   "url": "https://isarj.org.br/wp-content/uploads/2026/03/Imagens-Base-3-1024x576.png",
+   "source_page": "https://isarj.org.br/evento/encontro-tecnico-presencial-isa-rio-de-janeiro-section-tech-meeting-2026/",
+   "width": 1024,
+   "height": 576,
+   "format": "png",
+   "alt": null
+  },
+  "br-inovacao-como-transformar-ideias-em-valo-2026-vitoria-es-80de7bc4": {
+   "url": "https://images.sympla.com.br/6a8c319ad210d-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/inovacao-como-transformar-ideias-em-valor-para-o-negocio/3551388",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-lei-do-bem-e-lei-de-informatica-oportuni-2026-juiz-de-fora-mg-488f1e58": {
+   "url": "https://images.sympla.com.br/6afc908b621a5-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/lei-do-bem-e-lei-de-informatica-oportunidades-para-empresas-incubadoras-e-parques-tecnologicos/3621473",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-trilhas-ia-rodada-pratica-juridica-com-i-2026-curitiba-pr-9c7e3f69": {
+   "url": "https://eventos.oabpr.org.br/imagem/eventos/trilhasia-curitiba-3/90238dcb302fc062.jpg",
+   "source_page": "https://eventos.oabpr.org.br/trilhasia-curitiba-3",
+   "width": 1080,
+   "height": 1350,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-congresso-amazonico-de-comunicacao-marke-2026-belem-pa-94d50231": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-305558-banner.jpeg",
+   "source_page": "https://doity.com.br/cmd2026",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-afro-cubo-day-2026-sao-paulo-sp-be484a8e": {
+   "url": "https://images.sympla.com.br/6adbdd2fa1f25-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/afro-cubo-day/3617736",
+   "width": 1400,
+   "height": 733,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-conect-ai-startup-natal-rn-2026-natal-rn-557b3495": {
+   "url": "https://images.sympla.com.br/6ab3ec96cabfd-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/conect-ai-startup-natal-rn/3638296",
+   "width": 1093,
+   "height": 566,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-devfest-nortao-2026-sinop-mt-1ff3370d": {
+   "url": "https://www.devfestnortao.com.br/assets/og-image-1200x630.png",
+   "source_page": "https://www.devfestnortao.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Mascote arara-canindé do GDG Sinop ao lado do logo do DevFest Nortão 2026 e a data 4 e 5 de dezembro"
+  },
+  "br-ideathon-pet-saude-hu-uel-2026-londrina-pr-b5ecad65": {
+   "url": "https://inovahu-uel.com.br/ideathon/img/og.jpg?v=bbf14263",
+   "source_page": "https://inovahu-uel.com.br/ideathon/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-techstars-startup-weekend-summit-brasil-2026-goiania-go-96b1ff11": {
+   "url": "https://startupweekendsummit.com.br/opengraph-image.png?opengraph-image.1emfnypzn4vcm.png",
+   "source_page": "https://startupweekendsummit.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Techstars Startup Weekend Summit Brasil 2026 — Goiânia, 4 a 6 de dezembro de 2026."
+  },
+  "br-trilhas-ia-rodada-pratica-juridica-com-i-2026-sao-miguel-do-iguacu-pr-0e29726b": {
+   "url": "https://eventos.oabpr.org.br/imagem/eventos/trilhasiasaomigueldoiguacu/7551a7475f79dead.jpg",
+   "source_page": "https://eventos.oabpr.org.br/trilhasiasaomigueldoiguacu",
+   "width": 1080,
+   "height": 1350,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-escola-de-microeletronica-do-nordeste-em-2026-campina-grande-pb-9b372ae4": {
+   "url": "https://images.even3.com/gxCXMAGxZYM-5OzZIXFjL20sZbM=/1100x440/smart/https://static.even3.com/banner/WhatsAppImage2026-05-08at16.12.13.d24a3e9a282d4db6b937.jpeg",
+   "source_page": "https://www.even3.com.br/emicro-ne-2026-696719/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-bahia-tech-experience-btx26-2026-salvador-ba-d6dfc38f": {
+   "url": "https://images.sympla.com.br/6ac4f7083aaae-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/bahia-tech-experience-btx26/3579757",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-devfest-brasilia-2026-brasilia-df-1490a4bc": {
+   "url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_1080,q_100,w_1080/v1/gcs/platform-data-goog/events/blob_z93D7cF",
+   "source_page": "https://gdg.community.dev/events/details/google-gdg-brasilia-presents-devfest-brasilia-2026/",
+   "width": 2160,
+   "height": 2160,
+   "format": "webp",
+   "alt": null
+  },
+  "br-devfest-parnaiba-2026-parnaiba-pi-ae1ef7fb": {
+   "url": "https://res.cloudinary.com/startup-grind/image/upload/c_fill,dpr_2.0,f_auto,g_center,h_360,q_100,w_1140/v1/gcs/platform-data-goog/chapter_banners/Banner%20Site.png",
+   "source_page": "https://gdg.community.dev/gdg-parnaiba/",
+   "width": 2280,
+   "height": 720,
+   "format": "webp",
+   "alt": null
+  },
+  "br-devfest-sao-jose-dos-campos-2026-sao-jose-dos-campos-sp-06e70885": {
+   "url": "https://images.sympla.com.br/6a6bf58653d05-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/devfest-sao-jose-dos-campos-2026/3523450",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-ii-colloquium-more-up-educacao-bilingue-2026-sao-luis-ma-daf095e9": {
+   "url": "https://images.sympla.com.br/6a8793ed4366e-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/ii-colloquium-more-up-educacao-bilingue-na-era-da-inteligencia-artificial/3545493",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-ixdf-maringa-design-na-era-da-ia-2026-maringa-pr-83744521": {
+   "url": "https://assets.interaction-design.org/build/assets/img/app/website-thumbnail-image-ByKKCTQu.png",
+   "source_page": "https://ixdf.org/meetups/ixdf-maringa-parana-1-design-na-era-da-ia-dec-5th-2026",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-maratona-rocket-curitiba-2026-curitiba-pr-8a49458f": {
+   "url": "https://s2-redeglobo.glbimg.com/KYyKimb2J30u8mq_034Ju2ulZbg=/1400x0/filters:format(jpeg)/https://i.s3.glbimg.com/v1/AUTH_b58693ed41d04a39826739159bf600a0/internal_photos/bs/2026/z/j/1eyrgJQXm54VZ30vRJuA/fotos-backstage.png",
+   "source_page": "https://redeglobo.globo.com/rpc/realities/rocket-startup/ultimas-noticias/noticia/inscricoes-abertas-para-a-maratona-rocket-curitiba-2026.ghtml",
+   "width": 1400,
+   "height": 788,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-ciot26-online-conference-internet-of-thi-2026-online-b9d52dfe": {
+   "url": "https://ciot.tudosobreiot.com.br/assets/img/marca/og-ciot26.jpg",
+   "source_page": "https://ciot.tudosobreiot.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "CIOT26 Online: Inteligência Artificial e IoT, de 6 a 11 de dezembro"
+  },
+  "br-ai-alignment-hackathon-in-brazil-2026-florianopolis-sc-ab465185": {
+   "url": "https://aialignmentfoundation.org/og/hackathons-brazil-alignment-2026.png?v=8b20471112fd",
+   "source_page": "https://www.aialignmentfoundation.org/hackathons/brazil-alignment-2026",
+   "width": 2400,
+   "height": 1260,
+   "format": "png",
+   "alt": "AI Alignment Hackathon in Brazil"
+  },
+  "br-celebra-tech-pr-2026-curitiba-pr-7e71d8cb": {
+   "url": "https://images.sympla.com.br/6aff389bd8dc2-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/celebra-tech-pr-2026/3661304",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-hackathon-devs2blu-abertura-2026-blumenau-sc-ef258a64": {
+   "url": "https://images.sympla.com.br/6afb377583dfb-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/hackathon-devs2blu/3656748",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-tecnopuc-hangar-deep-tech-develop-energi-2026-porto-alegre-rs-dae5c603": {
+   "url": "https://images.sympla.com.br/6ab11601a5b85-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/inscricoes-tecnopuc-hangar-deep-tech-develop-energia-e-saude/3566650",
+   "width": 1399,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-as-icamiabas-convidam-confraternizacao-d-2026-macapa-ap-577a683a": {
+   "url": "https://images.sympla.com.br/6afb956e068ca-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/as-icamiabas-convidam-confraternizacao-do-ecossistema-amapaense-de-inovacao/3657560",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-lancamento-da-mostra-de-tecnologia-brasi-2026-brasilia-df-3b26f59d": {
+   "url": "https://www.brasiliamaisti.com.br/wp-content/uploads/2026/11/capa-social.png",
+   "source_page": "https://www.brasiliamaisti.com.br/",
+   "width": 1734,
+   "height": 907,
+   "format": "png",
+   "alt": null
+  },
+  "br-meetup-devopsdays-porto-alegre-2026-porto-alegre-rs-b316adfe": {
+   "url": "https://secure.meetupstatic.com/photos/event/6/8/e/600_497521678.jpeg",
+   "source_page": "https://www.meetup.com/pt-br/aws-porto-alegre/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-ppgte-anos-tecnologia-para-quem-presente-2026-curitiba-pr-8819ddd8": {
+   "url": "https://images.even3.com/HbktDEqfbfN5eSrz2PRlnvGY35Q=/1100x440/smart/https://static.even3.com/banner/Capa2.727a90d34f1d43d4a4f9.png",
+   "source_page": "https://www.even3.com.br/ppgte-30-anos-tecnologia-para-que-presente-trajetorias-e-desafios-802030/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-xxxv-seminario-de-iniciacao-cientifica-d-2026-rio-branco-ac-5bb81ed2": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-303653-banner.jpeg",
+   "source_page": "https://doity.com.br/xxxv-seminario-de-iniciacao-cientifica-da-universidade-federal-do-acre-rbr",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-createch-crea-tech-2026-salvador-ba-744b9322": {
+   "url": "https://images.sympla.com.br/6af472972833d-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/2-createch-2026/3651040",
+   "width": 1399,
+   "height": 732,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-conexoes-inteligentes-ia-aplicada-a-gest-2026-online-pr-43a23201": {
+   "url": "https://www.administracao.pr.gov.br/sites/default/arquivos_restritos/files/styles/share/public/imagem/2026-10/1350x1350_3.jpg?itok=ADfv6fQt",
+   "source_page": "https://www.administracao.pr.gov.br/Escola-de-Gestao/Evento/Conexoes-Inteligentes-IA-Aplicada-Gestao-Publica",
+   "width": 450,
+   "height": 450,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-i-encontro-de-biociencias-na-amazonia-2026-macapa-ap-49160e40": {
+   "url": "https://images.even3.com/XVfQEEagRq-WNbGVkWtlR0Rp3CY=/1100x440/smart/https://static.even3.com/banner/6790ffcf-82e5-4e8f-a32d-aaf2d942317d.6577f92689d14329a81d.jpg",
+   "source_page": "https://www.even3.com.br/biociencias-784970/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-i-simposio-piauiense-de-ciencia-de-dados-2026-teresina-pi-c82e009c": {
+   "url": "https://images.even3.com/QLmd37E30jpP0NBLO6N8_Up6poQ=/1100x440/smart/https://static.even3.com/banner/ciencia_de_dados.21aebe4e66fd4c81bee6.jpg",
+   "source_page": "https://www.even3.com.br/i-simposio-piauiense-de-ciencia-de-dados-em-saude-810707/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-ix-forum-semana-de-infraestrutura-da-int-2026-sao-paulo-sp-3d165b19": {
+   "url": "https://forum.ix.br/img/evento/imagem_compartilhamento/459/compartilhamento-ix-pt.png",
+   "source_page": "https://forum.ix.br/",
+   "width": 1201,
+   "height": 628,
+   "format": "png",
+   "alt": null
+  },
+  "br-seminario-inova-ia-caminhos-para-a-ia-no-2026-rio-de-janeiro-rj-f48815f7": {
+   "url": "https://images.sympla.com.br/6af32923979d0-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/inova-ia-2026-caminhos-para-a-ia-no-brasil/3649115",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-solmais-expert-armazenamento-com-precisa-2026-maringa-pr-6195441f": {
+   "url": "https://images.sympla.com.br/6abfbd67ce08b-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/solmais-expert-armazenamento-com-precisao/3603325",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-tdc-experience-porto-alegre-2026-porto-alegre-rs-5aec3755": {
+   "url": "https://images.sympla.com.br/6afe094349512-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/tdc-experience-porto-alegre-2026/3531744",
+   "width": 1399,
+   "height": 732,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-xv-congresso-norte-nordeste-de-pesquisa-2026-fortaleza-ce-c999d1ff": {
+   "url": "https://images.even3.com/XWZ7xbNmPlTU5u8IZJ-cvL6jiy4=/1100x440/smart/https://static.even3.com/banner/BannerparaapginadoEven32-01.c60f9cb167c74ee29fba.jpg",
+   "source_page": "https://www.even3.com.br/connepi-fortaleza-2026/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-arducom-mostra-de-tecnologia-educacao-e-2026-sobral-ce-17cdd358": {
+   "url": "https://arducom.com.br/opengraph-image?430f618606c5dc9a",
+   "source_page": "https://arducom.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "ARDUCOM 2026 — Mostra de Tecnologia, Educação e Inovação"
+  },
+  "br-automacao-na-era-da-inteligencia-artific-2026-joao-pessoa-pb-b9f1d1fb": {
+   "url": "https://images.sympla.com.br/6afdc4f5e9181-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/automacao-na-era-da-inteligencia-artificial-industrial/3658682",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-ayko-insights-2026-vitoria-es-68e0aa98": {
+   "url": "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/lovp_521knf7vz98spswsfckmfmhs9r/b34db0bc2a75002db0b513545429f3fd_1795809525428.png",
+   "source_page": "https://aykoinsights.com.br/",
+   "width": 1920,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-conect-ai-startup-rio-de-janeiro-rj-2026-rio-de-janeiro-rj-9cf119ab": {
+   "url": "https://images.sympla.com.br/69ef60b74ea44-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/conect-ai-startup-rio-de-janeiro-rj/3659934",
+   "width": 1400,
+   "height": 733,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-conectando-geracoes-a-tecnologia-unindo-2026-ponta-grossa-pr-bcf53279": {
+   "url": "https://images.even3.com/DFsCvj5jLtpPDTktmU709UWtrRQ=/1100x440/smart/https://static.even3.com/banner/10_121.b7d72c16ad98412f96c7.png",
+   "source_page": "https://www.even3.com.br/estacaohub-810687/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-decola-acate-startups-joinville-dezembro-2026-joinville-sc-022e9106": {
+   "url": "https://images.sympla.com.br/6b04a0fbaaa55-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/decola-acate-startups-joinville/3653147",
+   "width": 1398,
+   "height": 778,
+   "format": "png",
+   "alt": null
+  },
+  "br-encontro-de-final-de-ano-do-ecossistema-2026-itajai-sc-d106aebe": {
+   "url": "https://gzzlippktltevnffgwec.supabase.co/storage/v1/object/public/banners/banner_img_1794571975616_9sb33u7.png",
+   "source_page": "https://meuingresso.com.br/eventos/encontrofinaldeanoecossistema2026",
+   "width": 954,
+   "height": 500,
+   "format": "png",
+   "alt": "4º Encontro de Final de Ano do Ecossistema de Tecnologia, Inovação e Startups"
+  },
+  "br-cafe-do-futuro-salvador-edicao-a-era-age-2026-salvador-ba-fb492893": {
+   "url": "https://images.sympla.com.br/6b077a6aa36c8-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/cafe-do-futuro-salvador-4-edicao/3654562",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-demoday-hackathon-devs2blu-2026-blumenau-sc-38e0bd43": {
+   "url": "https://images.sympla.com.br/6afb433b55adb-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/demoday-hackathon-devs2blu/3656885",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-fitec-feira-de-inovacao-tecnologica-na-e-2026-parnaiba-pi-cf8830d7": {
+   "url": "https://images.even3.com/DXulMDgg_64DFHgfK9bue2oImWQ=/1100x440/smart/https://static.even3.com/banner/WhatsAppImage2026-11-10at20.03.57.19f6c0758e504e518c6a.jpeg",
+   "source_page": "https://www.even3.com.br/s/eventos/fitec2026-807916/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-festival-sesi-de-ciencia-tecnologia-e-in-2026-salvador-ba-bb9dd171": {
+   "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcXlPXRWtVFO66ClCstkB4bVCvtpDzDr-6SN6KIoD8PahOub8iE_-ro62taxNhegnWlqhVoBpwA_D7XTAcZrFvPV5SCG5YdZsVw1kVvHti381vN5xPUMlH4OPTlesCHk9pOboGoOEcFgM4Jppnm_kiKYaWb_n1nGF6Ju3Ym-Xo_nD8JqNaoAoMzZoQs=w16383",
+   "source_page": "https://www.festivalsesi.com.br/",
+   "width": 1080,
+   "height": 405,
+   "format": "png",
+   "alt": null
+  },
+  "br-goiania-em-conexao-liderancas-goianas-re-2026-goiania-go-d3e8da4d": {
+   "url": "https://images.sympla.com.br/6b00b8106c108-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/goiania-em-conexao-i-liderancas-goianas-referencias-nacionais/3656184",
+   "width": 1399,
+   "height": 656,
+   "format": "png",
+   "alt": null
+  },
+  "br-torneio-brasil-de-robotica-tbr-final-da-2026-curitiba-pr-c4a3fa36": {
+   "url": "https://images.sympla.com.br/6b04ce5a223ae-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/final-etapa-nacional-2026-torneio-brasil-de-robotica/3664532",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-encontro-grupy-rn-2026-natal-rn-a237e7fb": {
+   "url": "https://arquivista.imd.ufrn.br/fileservice/file/01a20997-0be0-7cb9-84f3-e522bbed3529?key=f4426d96fe654997c308bf8423a8ccb404f0cec6961930ad7bc94c0ba3936b75&v=20261128185718",
+   "source_page": "https://portal.imd.ufrn.br/portal/eventos/804/22%C2%BA-encontro-grupy-rn",
+   "width": 990,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-devin-meetup-recife-2026-recife-pe-033b9780": {
+   "url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/ox/0c7979d8-4c5f-470e-acc6-9f293c1c480d.png",
+   "source_page": "https://luma.com/csk3hesu",
+   "width": 800,
+   "height": 420,
+   "format": "avif",
+   "alt": null
+  },
+  "br-hackathon-crie-o-seu-primeiro-artigo-cie-2026-recife-pe-2970d5d0": {
+   "url": "https://images.sympla.com.br/6b04b984c006b-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/hackathon-crie-o-seu-primeiro-artigo-cientifico/3658241",
+   "width": 1399,
+   "height": 787,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-brasil-startups-summit-a-nova-arquitetur-2026-brasilia-df-3d82526f": {
+   "url": "https://images.sympla.com.br/6aff96f55632a-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/brasil-startups-summit-2026-a-nova-arquitetura-da-economia/3661801",
+   "width": 1400,
+   "height": 733,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-caju-conferencia-anual-de-jogos-unicos-2026-fortaleza-ce-d77f3f00": {
+   "url": "https://cajugames.org.br/files/2023/12/thumb-CAJU.jpg",
+   "source_page": "https://cajugames.org.br/",
+   "width": 707,
+   "height": 706,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-lift-digital-instituto-ladies-in-tech-in-2026-porto-alegre-rs-9e25a691": {
+   "url": "https://ladiesintech.com.br/og-image.png",
+   "source_page": "https://ladiesintech.com.br/lift",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Instituto Ladies in Tech — liderança feminina na tecnologia"
+  },
+  "br-demo-day-fi-brasil-conheca-as-novas-empr-2026-sao-paulo-sp-ecaf84b9": {
+   "url": "https://fi-hatchbox-production-uploads.s3.amazonaws.com/courses/custom_images/hero_408313.png",
+   "source_page": "https://fi.co/event/demo-day-fi-brasil-conheca-as-novas-empresas-do-portfolio.",
+   "width": 1200,
+   "height": 627,
+   "format": "png",
+   "alt": null
+  },
+  "br-hackathon-sao-paulo-hub-de-inovacao-clim-2026-sao-paulo-sp-00ba1007": {
+   "url": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/x6/8c54ef12-eeb1-404e-898e-fa9b3f5705e4.png",
+   "source_page": "https://luma.com/07w9tnox",
+   "width": 800,
+   "height": 420,
+   "format": "avif",
+   "alt": null
+  },
+  "br-i-conecta-ead-bahia-forum-baiano-de-educ-2026-salvador-ba-f43d5498": {
+   "url": "https://images.even3.com/vH0ToSO8rsJIHtxgKeDHZpz2Z4A=/1100x440/smart/https://static.even3.com/banner/Principal2.7066a3be486a4ace9b41.png",
+   "source_page": "https://www.even3.com.br/i-conecta-ead-bahia-761729/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-chamada-sesi-solucoes-inovadoras-em-saud-2026-online-pr-cfd028b6": {
+   "url": "https://novo.sesipr.org.br/documents/8486142/11673746/chamada.png/35091048-72f0-be9a-f3fa-b3875c3519e4?version=2.0&t=1791393150890&imagePreview=1",
+   "source_page": "https://novo.sesipr.org.br/pt/chamada-sesi",
+   "width": 1000,
+   "height": 666,
+   "format": "png",
+   "alt": "Inovação em Saúde do Trabalhador"
+  },
+  "br-recife-data-saturday-edicao-2026-recife-pe-626c288a": {
+   "url": "https://recifedatasaturday.sqlweekrecife.com.br/img/logo/og-image.jpg",
+   "source_page": "https://recifedatasaturday.sqlweekrecife.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "webp",
+   "alt": "Recife Data Saturday"
+  },
+  "br-programa-de-verao-em-matematica-do-icmc-2027-sao-carlos-sp-db100028": {
+   "url": "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQdsgjrqr51yGsG8An0Li7ybRwYEfI5mRqZWVoHYdCMEyY110cs_G1URy-TkMQ6A1cB0q6GqYyHrEECh7BDT6vxZJzqCa5O6y6f8MCgRu3XGIMhHYKrLVrwdZGJ0PlG3frpuXrkWzgqIG3qDc5-v6JkDnZ7z9VxTyJnCP-zUmb2IAqgGzeQRE0LefWQGwAQ=w16383",
+   "source_page": "https://verao.icmc.usp.br/",
+   "width": 447,
+   "height": 447,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-ii-simposio-internacional-em-processos-e-2027-sao-luis-ma-1451f6e1": {
+   "url": "https://images.sympla.com.br/67a63b011c0e9-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/ii-simposio-internacional-em-processos-e-tecnologias-educacionais-ii-sipet/3455768",
+   "width": 1398,
+   "height": 732,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-gp-jam-game-jam-do-gamepolitan-2027-salvador-ba-30775790": {
+   "url": "https://gamepolitan.com.br/wp-content/uploads/2026/11/workshop-dev-tech.png",
+   "source_page": "https://gamepolitan.com.br/2026/11/27/gp-jam-lista-de-interesse/",
+   "width": 960,
+   "height": 585,
+   "format": "png",
+   "alt": "Participantes da GP-JAM, game jam do Gamepólitan, em Salvador"
+  },
+  "br-oxum-hacker-conference-2027-salvador-ba-ba388bd3": {
+   "url": "https://images.sympla.com.br/6aad88402f370-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/oxum-hacker-conference-2027/3585321",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-aieng-1st-international-summer-school-on-2027-fortaleza-ce-48644b4a": {
+   "url": "https://gesaduece.com.br/hero-background.png",
+   "source_page": "https://gesaduece.com.br/pt/events/aieng/2027",
+   "width": 1400,
+   "height": 796,
+   "format": "png",
+   "alt": "GESAD - Grupo de Engenharia de Software e Sistemas Distribuídos"
+  },
+  "br-tech-experience-2027-cascavel-pr-c54c6106": {
+   "url": "https://images.sympla.com.br/693ffb3c6a211-lg.jpg",
+   "source_page": "https://www.sympla.com.br/evento/tech-experience-2027/3610647",
+   "width": 1398,
+   "height": 738,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-witsa-global-ai-summit-rio-2027-rio-de-janeiro-rj-baa7a0cf": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-304731-seo.jpeg",
+   "source_page": "https://doity.com.br/aisummitrio2027",
+   "width": 600,
+   "height": 315,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-forum-c4-meios-de-pagamento-2027-sao-paulo-sp-ece1838c": {
+   "url": "https://blueprintt.co/wp-content/uploads/2026/09/Background_C4MP-1024x576.png",
+   "source_page": "https://blueprintt.co/eventos/c4mp/",
+   "width": 1024,
+   "height": 576,
+   "format": "png",
+   "alt": null
+  },
+  "br-health-summit-latam-2027-goiania-go-d24f0344": {
+   "url": "https://healthsummitlatam.com.br/wp-content/uploads/2023/06/cropped-evento-bg.jpg",
+   "source_page": "https://healthsummitlatam.com.br/",
+   "width": 1023,
+   "height": 683,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-kubeauto-day-sao-paulo-2027-sao-paulo-sp-cb9742a0": {
+   "url": "https://kubeauto.day/kubeauto-day-meta.png",
+   "source_page": "https://kubeauto.day/sao-paulo-2027",
+   "width": 1920,
+   "height": 1004,
+   "format": "png",
+   "alt": null
+  },
+  "br-simia-simposio-internacional-sobre-educa-2027-vitoria-es-63f0d735": {
+   "url": "https://images.even3.com/RnscOJycNmGZCCqq2YW5UskVygE=/1100x440/smart/https://static.even3.com/banner/WhatsAppImage2026-11-04at09.24.58.4e5f5d381e3848589490.jpeg",
+   "source_page": "https://www.even3.com.br/s/eventos/simia2027-797161/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-smartcity-health-sch27-2027-curitiba-pr-5ea25341": {
+   "url": "https://www.smartcity.health/web/image/website/4/logo?unique=186eb9c",
+   "source_page": "https://www.smartcity.health/smart-city-health-2027",
+   "width": 360,
+   "height": 102,
+   "format": "webp",
+   "alt": null
+  },
+  "br-tropical-on-rails-2027-sao-paulo-sp-6620871e": {
+   "url": "https://www.tropicalonrails.com/og-default.jpg",
+   "source_page": "https://www.tropicalonrails.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "Tropical on Rails 2027 — 18 e 19 de março, Auditório Pullman, São Paulo."
+  },
+  "br-paytechlatam-2027-sao-paulo-sp-99f5deea": {
+   "url": "https://paytech-latam.vercel.app/pt/opengraph-image?1bc7ea0addff58c1",
+   "source_page": "https://www.paytechlatam.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "PaytechLatam 2027 — The Future of Payments in Latin America"
+  },
+  "br-iii-simposio-de-modelagem-computacional-2027-teresina-pi-2b08631f": {
+   "url": "https://images.even3.com/UsqH-9A4uboAGF1Iq0XPeo49GDM=/1100x440/smart/https://static.even3.com/banner/cover_canvas.7f7c9c2f235d47139897.png",
+   "source_page": "https://www.even3.com.br/iii-simcompi-687611/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-hack-in-cariri-2027-juazeiro-do-norte-ce-e7971074": {
+   "url": "https://hackincariri.com.br/assets/og-image.jpg",
+   "source_page": "https://hackincariri.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "Hack in Cariri — ecossistema de cibersegurança e CTF"
+  },
+  "br-khipu-latin-american-meeting-in-artifici-2027-sao-paulo-sp-5b3e9976": {
+   "url": "https://khipu.ai/wp-content/uploads/2026/08/Baldozas_V3.png",
+   "source_page": "https://khipu.ai/",
+   "width": 1024,
+   "height": 708,
+   "format": "png",
+   "alt": null
+  },
+  "br-rio2c-2027-rio-de-janeiro-rj-5f24d28f": {
+   "url": "https://cdn.prod.website-files.com/672e528fd349b3ce9b50c58e/67473c26b6d3dc5b84578747_img_social.webp",
+   "source_page": "https://www.rio2c.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "webp",
+   "alt": null
+  },
+  "br-brasil-oil-gas-e-energy-summit-2027-rio-de-janeiro-rj-6a51755e": {
+   "url": "https://images.unsplash.com/photo-1726111262949-e22631a8c376?auto=format&fit=crop&w=1200&q=80",
+   "source_page": "https://brasiloilandgassummit.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "avif",
+   "alt": "Feira e Congresso Brasil Oil & Gas Summit no Rio de Janeiro"
+  },
+  "br-imersao-de-ia-para-negocios-sprint-pro-e-2027-londrina-pr-73ceedb1": {
+   "url": "https://assets.cdn.filesafe.space/8zx0tvRqYHPHWCA5NRCI/media/6ab177bebdaa5e26a97790e2.png",
+   "source_page": "https://imersaoia.sprintpro.com.br/",
+   "width": 1600,
+   "height": 838,
+   "format": "png",
+   "alt": null
+  },
+  "br-women-in-tech-global-summit-2027-rio-de-janeiro-rj-41a64437": {
+   "url": "https://womenintech-summit.com/wp-content/uploads/2026/05/WIT-GLOBALSUMMIT-20-22-April-2027.jpg",
+   "source_page": "https://womenintech-summit.com/",
+   "width": 1920,
+   "height": 1080,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-gamescom-latam-2027-sao-paulo-sp-9cedc20d": {
+   "url": "https://latam.gamescom.global/wp-content/uploads/2025/08/banner-businessPT.jpg",
+   "source_page": "https://latam.gamescom.global/pt/area-business/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-agrishow-2027-ribeirao-preto-sp-009541be": {
+   "url": "https://knect365.imgix.net/uploads/1200X628---ADS-Midia-Social-c98ceb75510d3a93128c80127e07f967.png?auto=format&fit=max",
+   "source_page": "https://www.agrishow.com.br/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-cros-3rd-brazilian-conference-on-robotic-2027-sao-paulo-sp-846151cf": {
+   "url": "https://static.wixstatic.com/media/2cc873_23ac715f7616456d82b8f55371baa600~mv2.png/v1/fill/w_1662,h_946,al_c/2cc873_23ac715f7616456d82b8f55371baa600~mv2.png",
+   "source_page": "https://www.sbrobotica.com.br/events/3nd-brazilian-conference-on-robotics",
+   "width": 1662,
+   "height": 946,
+   "format": "png",
+   "alt": null
+  },
+  "br-futura-ai-conference-2027-brasilia-df-e7ae19e9": {
+   "url": "https://framerusercontent.com/assets/fCx3ePAb1el68AjV3WAXf0KkCuI.png",
+   "source_page": "https://futuraconference.ai/",
+   "width": 1200,
+   "height": 600,
+   "format": "png",
+   "alt": null
+  },
+  "br-ia-gov-summit-2027-brasilia-df-4b04ca85": {
+   "url": "https://iagovsummit2027.netlify.app/og.png",
+   "source_page": "https://iagovsummit.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-bett-brasil-2027-sao-paulo-sp-072a0693": {
+   "url": "https://cdn.asp.events/CLIENT_Ascentia_4E961A52_5056_B739_54289B84DF34E888/sites/bettbrasil-24ENG/media/Icone_lojas_2025_alta.png/fit-in/1200x630/filters:no_upscale()",
+   "source_page": "https://brasil.bettshow.com/",
+   "width": 630,
+   "height": 630,
+   "format": "webp",
+   "alt": null
+  },
+  "br-expomafe-2027-sao-paulo-sp-0e0e6dd8": {
+   "url": "https://knect365.imgix.net/uploads/Expomafe-Pr-via-e627a37a338709fef80ead5787c80aef.png?auto=format&fit=max",
+   "source_page": "https://www.expomafe.com.br/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-trends-sao-paulo-agile-trends-2027-sao-paulo-sp-7964719c": {
+   "url": "https://agiletrendsbr.com/2021/wp-content/uploads/2026/10/at27-logo.webp",
+   "source_page": "https://agiletrendsbr.com/agile-trends-2027/",
+   "width": 1200,
+   "height": 498,
+   "format": "webp",
+   "alt": null
+  },
+  "br-gramado-summit-2027-gramado-rs-0caa7d03": {
+   "url": "https://cdn.prod.website-files.com/689df098fe404c9a2a7e5f6e/6a6a0c9953131eca2f81a592_ogImage.png",
+   "source_page": "https://www.gramadosummit.com/",
+   "width": 1512,
+   "height": 984,
+   "format": "png",
+   "alt": null
+  },
+  "br-obiatec-olimpiada-brasileira-de-ia-e-tec-2027-online-deac0ef0": {
+   "url": "https://static.wixstatic.com/media/833218_53e8f374e14a44cbbbed2532f80eab29~mv2.jpeg/v1/fill/w_1200,h_630,al_c,q_80,enc_auto/lab.jpg",
+   "source_page": "https://www.seletaeducacao.com.br/obiatec.html",
+   "width": 1200,
+   "height": 630,
+   "format": "avif",
+   "alt": "Professora orienta alunos no laboratório de informática da escola"
+  },
+  "br-cloud-summit-cerrado-2027-goiania-go-843a8648": {
+   "url": "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/lovp_3cwn1zggnd8b9s8xx5snvd8kp4/dee01f7b1d4607829832c53450375e22_1790815509326.png",
+   "source_page": "https://www.cloudsummitcerrado.com.br/",
+   "width": 1920,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-cybersecgo-2027-goiania-go-36e8ab79": {
+   "url": "https://cybersecgo.com.br/img/og-cybersecgo-2027.jpg",
+   "source_page": "https://cybersecgo.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "CybersecGO 2027 — Congresso de Cibersegurança, 06 e 07 de maio, Goiânia"
+  },
+  "br-science-business-connection-2027-sao-jose-dos-campos-sp-dc14ee01": {
+   "url": "https://images.even3.com/RVB989IQahGDZB1qpyHPKzwLh_s=/1100x440/smart/https://static.even3.com/banner/Designsemnome10.9ccf5ffe63c443e2961a.png",
+   "source_page": "https://www.even3.com.br/5-science-business-connection-761420/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-ab2l-lawtech-experience-ab2lex-2027-rio-de-janeiro-rj-a9cdf115": {
+   "url": "https://ab2l-lex.com.br/wp-content/uploads/2026/06/lex27-thumb.webp",
+   "source_page": "https://ab2l-lex.com.br/",
+   "width": 1000,
+   "height": 700,
+   "format": "webp",
+   "alt": null
+  },
+  "br-low-carbon-future-brazil-conference-ccus-2027-aracaju-se-95d8ad69": {
+   "url": "https://lowcarbonfuture.com.br/og-image.jpg",
+   "source_page": "https://lowcarbonfuture.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-pantanal-govtech-summit-2027-campo-grande-ms-4b0cece2": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-307277-banner.jpeg",
+   "source_page": "https://doity.com.br/pantanal-govtech-summit",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-sbsi-xxiii-simposio-brasileiro-de-sistem-2027-campo-grande-ms-61b88d95": {
+   "url": "https://sbsi.sbc.org.br/2027/og-image.png",
+   "source_page": "https://sbsi.sbc.org.br/2027/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "SBSI 2027 · XXIII Simpósio Brasileiro de Sistemas de Informação em Campo Grande, Mato Grosso do Sul"
+  },
+  "br-dc-conference-conferencia-internacional-2027-natal-rn-4b8b14a2": {
+   "url": "https://assets.taagui.com.br/site/01a13a83-5540-73fa-835f-5730bbfed491/05Dq80GHwtORAtWnrhLCSn1waP3HpVYN5XVZUITM.jpg",
+   "source_page": "https://conferenciadatacenter.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-elixirconf-br-2027-curitiba-pr-209afbe3": {
+   "url": "https://www.elixirconf.com.br/assets/images/og-image.jpg",
+   "source_page": "https://www.elixirconf.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-rural-summit-2027-piracicaba-sp-16fa1f27": {
+   "url": "https://ruralsummit.com.br/wp-content/uploads/2025/12/R_SUMMIT_2026_02.jpg",
+   "source_page": "https://ruralsummit.com.br/",
+   "width": 1024,
+   "height": 538,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-amazonia-inteligente-2027-manaus-am-5cb5c50d": {
+   "url": "https://evento.amazoniainteligente.org/wp-content/uploads/2026/05/frame_144-1.webp",
+   "source_page": "https://evento.amazoniainteligente.org/",
+   "width": 458,
+   "height": 151,
+   "format": "webp",
+   "alt": null
+  },
+  "br-xvi-prospect-i-e-xi-congresso-internacio-2027-curitiba-pr-fea2b327": {
+   "url": "https://images.even3.com/lUHJBCU0Ss8w25Yn6sMqQRIlbr0=/1100x440/smart/https://static.even3.com/banner/Iogotipocomfundo1.7efd97607a6b4b46b2e2.jpg",
+   "source_page": "https://www.even3.com.br/xvi-prospecti-e-xi-congresso-internacional-inovapro-810270/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-vtex-day-2027-sao-paulo-sp-18dd07cf": {
+   "url": "https://jfwl7c3vm2pdrq6s.public.blob.vercel-storage.com/uploads/agents/mOjeQCKexjfnEWdA.png",
+   "source_page": "https://www.vtex.com/pt-br/vtexday/",
+   "width": 8000,
+   "height": 3352,
+   "format": "png",
+   "alt": "VTEX DAY 2027 - O Maior Evento de Digital Commerce do Mundo — VTEX"
+  },
+  "br-congresso-wticifes-2027-juazeiro-do-norte-ce-f0592c3a": {
+   "url": "https://wticifes.com.br/2027/wp-content/uploads/sites/6/2026/11/og-wticifes-2027-v3.png",
+   "source_page": "https://wticifes.com.br/2027/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Congresso WTICIFES 2027 – Cariri Cearense"
+  },
+  "br-v-conferencia-internacional-de-politicas-2027-foz-do-iguacu-pr-2aeed3a4": {
+   "url": "https://images.even3.com/HKA39TEF7RUs3UDFUk0wOJmbxNY=/1100x440/smart/https://static.even3.com/banner/Even3Capa.74646cbf3def418fb0f2.png",
+   "source_page": "https://www.even3.com.br/v-conferencia-internacional-de-politicas-publicas-e-ciencia-de-dados-794114/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-16th-innovacities-international-fair-of-2027-foz-do-iguacu-pr-20b50a76": {
+   "url": "https://ifia.com/wp-content/uploads/2026/07/InnovaCities-2027-Banner.jpg",
+   "source_page": "https://ifia.com/16th-innovacities-2027-international-fair-of-smart-happy-human-and-resilient-cities/",
+   "width": 1254,
+   "height": 1254,
+   "format": "webp",
+   "alt": null
+  },
+  "br-bas-bioeconomy-amazon-summit-2027-manaus-am-f9cf3b20": {
+   "url": "https://bioeconomyamazonsummit.com/wp-content/uploads/2026/11/bas2027-share.jpg",
+   "source_page": "https://bioeconomyamazonsummit.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "webp",
+   "alt": "BAS 2027, 4º Bio Amazon Summit, 02, 03 e 04 de junho, Manaus-AM, Brasil"
+  },
+  "br-scx-sao-carlos-experience-2027-sao-carlos-sp-a5b949b8": {
+   "url": "https://saocarlosexperience.com/assets/og-scx.jpg",
+   "source_page": "https://saocarlosexperience.com/",
+   "width": 1200,
+   "height": 630,
+   "format": "webp",
+   "alt": "SCX · São Carlos Experience, logotipo em branco sobre fundo escuro"
+  },
+  "br-congresso-brasileiro-de-bioinformatica-x-2027-niteroi-rj-47cdcde4": {
+   "url": "https://images.even3.com/zAhhyTcN6_p7srgdUMgItzZdVrk=/1100x440/smart/https://static.even3.com/banner/1000081799.36abe76d2edf400d8139.png",
+   "source_page": "https://www.even3.com.br/xmeeting-2027/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-exposec-2027-sao-paulo-sp-3500b0fb": {
+   "url": "https://exposec.tmp.br/wp-content/uploads/2024/06/EXPOSEC24_050624-1.jpg",
+   "source_page": "https://exposec.tmp.br/",
+   "width": 1200,
+   "height": 671,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-the-tech-summit-2027-sao-paulo-sp-df761c34": {
+   "url": "https://thetechsummit.com.br/images/og-the-tech-summit.png",
+   "source_page": "https://www.thetechsummit.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "THE TECH SUMMIT — 8 de junho de 2027, São Paulo"
+  },
+  "br-atualiza-telecom-edicao-o-futuro-da-tele-2027-salvador-ba-ccc46325": {
+   "url": "https://images.sympla.com.br/6aabc9b26f92d-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/atualiza-telecom-6-edicao-2027-o-futuro-da-telecom/2541830",
+   "width": 1399,
+   "height": 732,
+   "format": "png",
+   "alt": null
+  },
+  "br-web-summit-rio-2027-rio-de-janeiro-rj-efa5dd6e": {
+   "url": "https://rio.websummit.com/wp-media/2024/04/Celebrating-our-women-founders-to-open-Web-Summit-Rio-53658297113_d43cda3ad1_k.jpg",
+   "source_page": "https://rio.websummit.com/en/",
+   "width": 2048,
+   "height": 1365,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-xv-seminario-de-gestores-publicos-prefei-2027-fortaleza-ce-1887073a": {
+   "url": "https://gestorespublicos.com.br/wp-content/uploads/2026/08/logo-sgp2027.webp",
+   "source_page": "https://gestorespublicos.com.br/",
+   "width": 700,
+   "height": 660,
+   "format": "webp",
+   "alt": null
+  },
+  "br-mundogeo-connect-droneshow-robotics-spac-2027-sao-paulo-sp-253df342": {
+   "url": "https://mundogeoconnect.com/2027/wp-content/uploads/connect-logo-vertical.png",
+   "source_page": "https://mundogeoconnect.com/2027/",
+   "width": 580,
+   "height": 580,
+   "format": "png",
+   "alt": null
+  },
+  "br-energy-summit-2027-rio-de-janeiro-rj-42abb26c": {
+   "url": "https://energysummit.global/assets/og-energy-summit-marca.jpg",
+   "source_page": "https://energysummit.global/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "Logomarca do Energy Summit"
+  },
+  "br-summit-de-inteligencia-artificial-brasil-2027-joinville-sc-ecefcd65": {
+   "url": "https://static.wixstatic.com/media/0b4267_a7ed9d48a70d4a86937358f17a2f3eac~mv2.png/v1/fill/w_1920,h_1080,al_c/0b4267_a7ed9d48a70d4a86937358f17a2f3eac~mv2.png",
+   "source_page": "https://www.summitdeinteligenciaartificial.com/informa-es-do-evento-e-registro/summit-de-inteligencia-artificial-brasil-2027-edicao-especial-115-anos-do-nascimento-de-alan-turing",
+   "width": 1920,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-smart-city-expo-maringa-2027-maringa-pr-2a124e81": {
+   "url": "https://prd-webrepository.firabarcelona.com/wp-content/uploads/sites/42/2024/11/11125053/img_share_scewc_25.jpg",
+   "source_page": "https://www.smartcityexpo.com/editions-abroad/",
+   "width": 600,
+   "height": 489,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-neon-nordeste-on-2027-natal-rn-ddfa2c02": {
+   "url": "https://arquivista.imd.ufrn.br/fileservice/file/019ed59e-b50a-78f2-be4a-0bdb85676a50?key=06c5afb7d9a4e446f83c4b9490e84313ca11886295cb4bea4348b92d5ac484bc&v=20261128185753",
+   "source_page": "https://portal.imd.ufrn.br/portal/eventos/671/neon-2027",
+   "width": 990,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-xi-congresso-sobre-tecnologias-na-educac-2027-recife-pe-d90c881c": {
+   "url": "https://images.even3.com/7i0ifFqhYUtGA09qLABFUR-G7Yw=/1100x440/smart/https://static.even3.com/banner/1CAPA-CtrlE2027EducacaoConectada.9951df19b7d64c8f8889.png",
+   "source_page": "https://www.even3.com.br/ctrlee2027-799272/",
+   "width": 1100,
+   "height": 440,
+   "format": "webp",
+   "alt": null
+  },
+  "br-xlvii-congresso-da-sociedade-brasileira-2027-manaus-am-6b035faf": {
+   "url": "https://csbc.sbc.org.br/2027/wp-content/themes/csbc-2027/assets/img/brand/foto-encontro-das-aguas.webp",
+   "source_page": "https://csbc.sbc.org.br/2027/",
+   "width": 1920,
+   "height": 1080,
+   "format": "webp",
+   "alt": null
+  },
+  "br-agroleite-2027-castro-pr-2be69dbb": {
+   "url": "https://agroleitecastrolanda.com.br/images/logo-agroleite-edicao-2026.png",
+   "source_page": "https://agroleitecastrolanda.com.br/noticias/castrolanda-anuncia-agroleite-2027-de-2-a-6-de-agosto-373",
+   "width": 4500,
+   "height": 4501,
+   "format": "png",
+   "alt": "Logo Agroleite Castrolanda 2026"
+  },
+  "br-python-nordeste-2027-parnaiba-pi-4d95b3a5": {
+   "url": "https://2027.pythonnordeste.org/static/img/logo_pyne2027.png",
+   "source_page": "https://2027.pythonnordeste.org/",
+   "width": 1920,
+   "height": 1080,
+   "format": "png",
+   "alt": "Logo oficial da Python Nordeste 2027"
+  },
+  "br-expoti-2027-vitoria-es-ad4a1be1": {
+   "url": "https://static.wixstatic.com/media/30094c_4420ff7119a048cd8ea008ec444f520e~mv2.png/v1/fill/w_800,h_800,al_c/30094c_4420ff7119a048cd8ea008ec444f520e~mv2.png",
+   "source_page": "https://www.hdies.com.br/",
+   "width": 800,
+   "height": 800,
+   "format": "png",
+   "alt": null
+  },
+  "br-forum-de-cidades-digitais-e-inteligentes-2027-belem-pa-53a5a103": {
+   "url": "https://images.sympla.com.br/6ac01291a564d-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/forum-de-cidades-digitais-e-inteligentes-de-belem/3604679",
+   "width": 1400,
+   "height": 733,
+   "format": "png",
+   "alt": null
+  },
+  "br-febraban-tech-2027-sao-paulo-sp-57645175": {
+   "url": "https://febrabantech.febraban.org.br/assets/images/logos/Logotipo-Febrabantech-2023-01.png",
+   "source_page": "https://febrabantech.febraban.org.br/",
+   "width": 1920,
+   "height": 538,
+   "format": "png",
+   "alt": null
+  },
+  "br-febratex-summit-2027-blumenau-sc-6efd7534": {
+   "url": "https://www.febratexsummit.com.br/img/uploads/16bcb74776a76525c851b2a99449b149.png",
+   "source_page": "https://www.febratexsummit.com.br/blog/febratex-summit-confirma-nova-edicao-para-agosto-de-2027",
+   "width": 770,
+   "height": 506,
+   "format": "png",
+   "alt": "Imagem do artigo: Febratex Summit confirma nova edição para agosto de 2027"
+  },
+  "br-startup-summit-2027-florianopolis-sc-6610e63d": {
+   "url": "https://www.startupsummit.com.br/pt/opengraph-image?af0f043e112cb324",
+   "source_page": "https://www.startupsummit.com.br/pt",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Startup Summit · CentroSul · Florianópolis"
+  },
+  "br-trends-gov-2027-brasilia-df-7dc17bff": {
+   "url": "https://agiletrendsbr.com/2021/wp-content/uploads/2024/02/Agile-Trends.png",
+   "source_page": "https://agiletrendsbr.com/",
+   "width": 1080,
+   "height": 1080,
+   "format": "png",
+   "alt": null
+  },
+  "br-xvi-congresso-brasileiro-de-agroinformat-2027-campinas-sp-b14627ca": {
+   "url": "https://www.sbiagro2027.cnptia.embrapa.br/img/marca/sbiagro2027-horizontal-ano-tema_hu_4e83140317628a57.png",
+   "source_page": "https://www.sbiagro2027.cnptia.embrapa.br/",
+   "width": 1199,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-spci-xiv-international-symposium-on-the-2027-joinville-sc-5f755fc6": {
+   "url": "https://institutos.sc.senai.br/wp-content/uploads/sites/15/2026/11/fwxv1b2xvonfinst-congresso-spci-02.png",
+   "source_page": "https://institutos.sc.senai.br/spci-2027/",
+   "width": 995,
+   "height": 962,
+   "format": "png",
+   "alt": null
+  },
+  "br-14th-international-symposium-on-technolo-2027-teresina-pi-e8b0f697": {
+   "url": "https://arquivista.imd.ufrn.br/fileservice/file/01a17e46-9f9a-7457-b7f3-2c9e37645e33?key=ebdca39c387e9040d973dae340651582ba2dfda162a9cfecbf09e03080d73b29&v=20261128185759",
+   "source_page": "https://www.metropoledigital.ufrn.br/portal/eventos/792/14th-isti",
+   "width": 990,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-contase-congresso-de-tecnologias-aplicad-2027-curitiba-pr-4d38babf": {
+   "url": "https://images.sympla.com.br/6aa3032888fb1-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/contase-2027/3574737",
+   "width": 1398,
+   "height": 732,
+   "format": "png",
+   "alt": null
+  },
+  "br-futurecom-2027-sao-paulo-sp-3a444e79": {
+   "url": "https://knect365.imgix.net/uploads/Cabe-alho-1--074305d5e8311da7a10ccfb24f7230bd.png?auto=format&fit=max",
+   "source_page": "https://www.futurecom.com.br/faq/",
+   "width": null,
+   "height": null,
+   "format": "avif",
+   "alt": null
+  },
+  "br-xiii-siintec-international-symposium-on-2027-salvador-ba-8bc71d7e": {
+   "url": "https://grcmlesydpcd.objectstorage.sa-saopaulo-1.oci.customer-oci.com/p/OQwcvnO-c63O08Gc2Kv4OTbJttj5ik60dguiDIyyQ0wuo5SWn-jHOLW9wNbylNqI/n/grcmlesydpcd/b/dtysppobjmntbkp01/o/media/doity/eventos/evento-301968-banner.jpeg",
+   "source_page": "https://doity.com.br/siintec2027",
+   "width": 1280,
+   "height": 575,
+   "format": "jpeg",
+   "alt": null
+  },
+  "br-inovtec-seminario-de-inovacao-e-tecnolog-2027-sapucaia-do-sul-rs-998578e7": {
+   "url": "https://static.even3.com/ogimage/732022.png",
+   "source_page": "https://eventos.ifsul.edu.br/inovtec-2027/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  },
+  "br-sertao-tech-2027-parnaiba-pi-1037c62d": {
+   "url": "https://osertaotech.com.br/assets/og-2027-data.jpg",
+   "source_page": "https://www.osertaotech.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "Sertão Tech 2027 — 15 e 16 de outubro, UFDPar, Parnaíba - PI"
+  },
+  "br-cyber-security-summit-brasil-cssb-2027-sao-paulo-sp-7b0001c7": {
+   "url": "https://www.cybersecuritysummit.com.br/og.png",
+   "source_page": "https://www.cybersecuritysummit.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": "Cyber Security Summit Brasil 2027 | Evento de Cibersegurança"
+  },
+  "br-inovaweek-maringa-2027-maringa-pr-1884fb3c": {
+   "url": "https://inovaweek.org.br/wp-content/themes/inovaweek/assets/img/og-share.jpg",
+   "source_page": "https://inovaweek.org.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "webp",
+   "alt": null
+  },
+  "br-xxxii-seminario-de-iniciacao-cientifica-2027-dois-vizinhos-pr-43a3514b": {
+   "url": "https://www.utfpr.edu.br/noticias/dois-vizinhos/utfpr-dv-sediara-o-sicite-2027-principal-evento-de-iniciacao-cientifica-e-tecnologica-da-universidade/@@images/image-768-2cdc3e8814a57a8ed37b59a0a5c9674f.png",
+   "source_page": "https://www.utfpr.edu.br/noticias/dois-vizinhos/utfpr-dv-sediara-o-sicite-2027-principal-evento-de-iniciacao-cientifica-e-tecnologica-da-universidade",
+   "width": 768,
+   "height": 508,
+   "format": "png",
+   "alt": null
+  },
+  "br-inteligencia-summit-2027-ponta-grossa-pr-d055b55c": {
+   "url": "https://inteligenciasummit.com.br/images/summit27/og/og-2027.jpg",
+   "source_page": "https://inteligenciasummit.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "Inteligência Summit 2027: a era de reaprender"
+  },
+  "br-iv-congresso-brasileiro-de-biodiversidad-2027-sao-luis-ma-efaadb7e": {
+   "url": "https://cbbba27.com.br/img/seo.png?v=2",
+   "source_page": "https://cbbba27.com.br/",
+   "width": 600,
+   "height": 600,
+   "format": "png",
+   "alt": null
+  },
+  "br-nullbyte-security-conference-2027-salvador-ba-f0662b1f": {
+   "url": "https://images.sympla.com.br/63762dfde3e4e-lg.png",
+   "source_page": "https://www.sympla.com.br/evento/nullbyte-security-conference-2027/3648357",
+   "width": 725,
+   "height": 362,
+   "format": "png",
+   "alt": null
+  },
+  "br-dssbr-congresso-brasileiro-de-inteligenc-2027-curitiba-pr-907c3b3e": {
+   "url": "https://dssbr.com.br/assets/photos/og-home-2027.jpg?v=20261104",
+   "source_page": "https://dssbr.com.br/",
+   "width": 1200,
+   "height": 630,
+   "format": "jpeg",
+   "alt": "DSSBR 2027 — 9, 10 e 11 de novembro, IEP, Curitiba · Pre-Load FullPass R$550"
+  },
+  "br-rec-n-play-2027-recife-pe-1f89fd08": {
+   "url": "https://recnplay.pe/wp-content/uploads/2026/11/Logo-RNP-Fundo-Preto.png",
+   "source_page": "https://recnplay.pe/",
+   "width": 1200,
+   "height": 630,
+   "format": "png",
+   "alt": null
+  }
+ }
+}

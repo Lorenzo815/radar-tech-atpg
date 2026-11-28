@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
 import { getToday, isCamposGerais, run, upcomingEvents } from "@/lib/data";
-import { formatDate } from "@/lib/format";
-import { categoryLabel, languageLabel, LEVEL_ORDER, levelLabel } from "@/lib/labels";
+import { categoryLabel, languageLabel, LEVEL_ORDER, levelLabel, sourceTypeLabel } from "@/lib/labels";
 import type { CoverageGeography, PublishedEvent } from "@/lib/types";
-
-export const metadata: Metadata = {
-  title: "Cobertura da busca",
-  description:
-    "Quais regiões, estados, cidades e temas foram pesquisados na atualização semanal do Radar Tech ATPG.",
-};
 
 const REGION_HINTS: [RegExp, string][] = [
   [/nordeste|northeast/i, "Northeast"],
@@ -84,7 +76,7 @@ function groupsOf(geographies: CoverageGeography[]) {
   return groups;
 }
 
-export default async function CoveragePage() {
+export async function CoverageSection() {
   const today = await getToday();
   const pool = upcomingEvents(today);
   const { theme_catalog: themes, geographies } = run.search_coverage;
@@ -93,71 +85,69 @@ export default async function CoveragePage() {
   const queries = geographies.reduce((total, geography) => total + (geography.queries_run ?? 0), 0);
 
   return (
-    <div className="page">
-      <header className="page-head">
-        <span className="eyebrow">Metodologia</span>
-        <h1>Cobertura da busca</h1>
-        <p>
-          A cada semana, o Radar Tech pesquisa {geographies.length} recortes geográficos e {themes.length} temas de
-          tecnologia, em português e inglês. Cada recorte é pesquisado de forma independente, para que um resultado
-          vazio seja diferente de uma busca não realizada. Atualização de {formatDate(run.run_metadata.execution_date)}.
-        </p>
-      </header>
+    <>
+      <p className="lead">
+        A cada semana, o Radar Tech pesquisa {geographies.length} recortes geográficos e {themes.length} temas de
+        tecnologia, em português e inglês. Cada recorte é pesquisado de forma independente, para que um resultado vazio
+        seja diferente de uma busca não realizada.
+      </p>
+      <dl className="stat-strip">
+        <div>
+          <dt>Recortes pesquisados</dt>
+          <dd>
+            {searched}/{geographies.length}
+          </dd>
+        </div>
+        <div>
+          <dt>Com eventos na agenda</dt>
+          <dd>{withResults}</dd>
+        </div>
+        <div>
+          <dt>Buscas realizadas</dt>
+          <dd>{run.run_metadata.approximate_queries_run ?? queries}</dd>
+        </div>
+        <div>
+          <dt>Eventos na agenda</dt>
+          <dd>{pool.length}</dd>
+        </div>
+      </dl>
+      <ul className="check-grid">
+        {run.coverage_flags.map((flag) => (
+          <li key={flag.label} className={flag.done ? "is-ok" : "is-missing"}>
+            <span aria-hidden="true">{flag.done ? "✓" : "✕"}</span>
+            <span className="check-grid__text">
+              {flag.label}
+              {flag.detail && <small>{flag.detail}</small>}
+              {flag.items.length > 0 && (
+                <details className="mini-disclosure">
+                  <summary>Ver municípios</summary>
+                  <span>{flag.items.join(", ")}</span>
+                </details>
+              )}
+            </span>
+            <span className="visually-hidden">{flag.done ? ": concluída" : ": pendente"}</span>
+          </li>
+        ))}
+      </ul>
 
-      <section className="section section--flush">
-        <ul className="check-grid">
-          {run.coverage_flags.map((flag) => (
-            <li key={flag.label} className={flag.done ? "is-ok" : "is-missing"}>
-              <span aria-hidden="true">{flag.done ? "✓" : "✕"}</span>
-              <span className="check-grid__text">
-                {flag.label}
-                {flag.detail && <small>{flag.detail}</small>}
-              </span>
-              <span className="visually-hidden">{flag.done ? ": concluída" : ": pendente"}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="stat-strip">
-          <div>
-            <dt>Recortes pesquisados</dt>
-            <dd>
-              {searched}/{geographies.length}
-            </dd>
-          </div>
-          <div>
-            <dt>Com eventos na agenda</dt>
-            <dd>{withResults}</dd>
-          </div>
-          <div>
-            <dt>Buscas realizadas</dt>
-            <dd>{run.run_metadata.approximate_queries_run ?? queries}</dd>
-          </div>
-          <div>
-            <dt>Eventos na agenda</dt>
-            <dd>{pool.length}</dd>
-          </div>
-        </dl>
-      </section>
+      <h3 className="subsection-title">Temas pesquisados</h3>
+      <ol className="theme-legend">
+        {themes.map((theme, index) => (
+          <li key={theme}>
+            <span className="theme-legend__index">{index + 1}</span>
+            {categoryLabel(theme)}
+          </li>
+        ))}
+      </ol>
 
-      <section className="section section--flush">
-        <h2 className="section-title">Temas pesquisados</h2>
-        <ol className="theme-legend">
-          {themes.map((theme, index) => (
-            <li key={theme}>
-              <span className="theme-legend__index">{index + 1}</span>
-              {categoryLabel(theme)}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {groupsOf(geographies).map((group) => (
-        <section key={group.key} className="section section--flush">
-          <h2 className="section-title">
+      <h3 className="subsection-title">Recortes geográficos</h3>
+      {groupsOf(geographies).map((group, index) => (
+        <details key={group.key} className="disclosure" open={index < 2}>
+          <summary>
             {group.title} <span className="muted">({group.rows.length})</span>
-          </h2>
+          </summary>
           <div className="table-wrap">
-            <table className="coverage-table">
+            <table className="coverage-table stack-table">
               <thead>
                 <tr>
                   <th scope="col">Recorte</th>
@@ -176,9 +166,9 @@ export default async function CoveragePage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </details>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -191,12 +181,16 @@ function CoverageRow({ row, themes, count }: { row: CoverageGeography; themes: s
   return (
     <tr>
       <th scope="row">{row.geography}</th>
-      <td>
+      <td data-label="Situação">
         <span className={status.className}>{status.label}</span>
       </td>
-      <td className="num">{count}</td>
-      <td className="num num--muted">{row.queries_run ?? "—"}</td>
-      <td>
+      <td data-label="Eventos" className="num">
+        {count}
+      </td>
+      <td data-label="Buscas" className="num num--muted">
+        {row.queries_run ?? "—"}
+      </td>
+      <td data-label="Temas">
         <span className="theme-dots" aria-label={`${row.themes_searched.length} de ${themes.length} temas`}>
           {themes.map((theme, index) => {
             const done = row.themes_searched.includes(theme);
@@ -206,8 +200,49 @@ function CoverageRow({ row, themes, count }: { row: CoverageGeography; themes: s
           })}
         </span>
       </td>
-      <td>{row.languages_used.map(languageLabel).join(", ")}</td>
-      <td className="notes">{row.notes}</td>
+      <td data-label="Idiomas">{row.languages_used.map(languageLabel).join(", ")}</td>
+      <td data-label="Observações" className="notes">
+        {row.notes}
+        {(row.example_queries.length > 0 || row.source_types_checked.length > 0) && (
+          <details className="mini-disclosure">
+            <summary>Como foi pesquisado</summary>
+            <dl className="search-details">
+              {row.verified_candidates_found != null && (
+                <>
+                  <dt>Candidatos verificados</dt>
+                  <dd>{row.verified_candidates_found}</dd>
+                </>
+              )}
+              {row.source_types_checked.length > 0 && (
+                <>
+                  <dt>Fontes consultadas</dt>
+                  <dd>{row.source_types_checked.map((type) => sourceTypeLabel(type)).join(", ")}</dd>
+                </>
+              )}
+              {row.themes_not_searched.length > 0 && (
+                <>
+                  <dt>Temas não pesquisados</dt>
+                  <dd>{row.themes_not_searched.map((theme) => categoryLabel(theme)).join(", ")}</dd>
+                </>
+              )}
+              {row.example_queries.length > 0 && (
+                <>
+                  <dt>Exemplos de busca</dt>
+                  <dd>
+                    <ul>
+                      {row.example_queries.map((query) => (
+                        <li key={query}>
+                          <code>{query}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </>
+              )}
+            </dl>
+          </details>
+        )}
+      </td>
     </tr>
   );
 }

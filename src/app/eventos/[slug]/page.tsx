@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
+import { Suspense } from "react";
 import { EventCard, EventVisual } from "@/components/EventCard";
+import { ShareButton } from "@/components/ShareButton";
 import {
   anchorDateOf,
   endDateOf,
@@ -187,7 +189,30 @@ function TagList({ items, variant }: { items: string[]; variant?: string }) {
   );
 }
 
-export default async function EventPage({ params }: PageProps<"/eventos/[slug]">) {
+export default function EventPage({ params }: PageProps<"/eventos/[slug]">) {
+  return (
+    <Suspense fallback={<EventSkeleton />}>
+      <EventContent params={params} />
+    </Suspense>
+  );
+}
+
+function EventSkeleton() {
+  return (
+    <div className="event-page" aria-busy="true">
+      <div className="event-hero event-hero--skeleton">
+        <div className="event-hero__inner">
+          <span className="skeleton skeleton--chip" />
+          <span className="skeleton skeleton--title" />
+          <span className="skeleton skeleton--line" />
+          <span className="skeleton skeleton--line skeleton--short" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function EventContent({ params }: { params: PageProps<"/eventos/[slug]">["params"] }) {
   const { slug } = await params;
   const event = getEventBySlug(slug);
   if (!event) notFound();
@@ -204,9 +229,23 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
   const anchor = anchorDateOf(event);
   const deadline = openDeadline(event, today);
   const structuredData = jsonLd(event);
+  const canRegister = Boolean(links.registration_url) && !ended && !disrupted;
+  const canSchedule = !ended && !disrupted;
+  const icsHref = `/eventos/${event.slug}/agenda.ics`;
+  const sourceCount = event.source_records.length;
+  const officialSources = event.source_records.filter((source) =>
+    ["official_event_site", "organizer_site", "government", "university", "research_institution", "registration_platform"].includes(
+      source.source_type ?? "",
+    ),
+  ).length;
+  const shareWhen = schedule.start_date
+    ? formatDateRange(schedule.start_date, schedule.end_date)
+    : `prazo ${formatShortDate(anchor)}`;
+  const shareText = `${event.event_name} · ${shareWhen}${where ? ` · ${where}` : ""}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`;
   const price = formatPriceRange(event);
   const time = schedule.start_date ? formatTimeRange(schedule.start_time, schedule.end_time) : null;
-  const image = media.primary_event_image_url ?? media.official_logo_url;
+  const image = media.primary_event_image_url ? `/imagens/${event.slug}` : null;
   const hasPeople = event.speakers.length + event.sponsors.length + event.partners.length > 0;
   const related = events
     .filter(
@@ -233,7 +272,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
             <nav className="breadcrumb" aria-label="Navegação estrutural">
               <Link href="/">Início</Link>
               <span aria-hidden="true">/</span>
-              <Link href="/#eventos">Eventos</Link>
+              <Link href="/eventos">Agenda</Link>
               <span aria-hidden="true">/</span>
               <span>{categoryLabel(classification.primary_category)}</span>
             </nav>
@@ -250,6 +289,12 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               <p className="event-hero__edition">{event.edition}</p>
             )}
             {event.descriptions.short_pt_br && <p className="event-hero__lead">{event.descriptions.short_pt_br}</p>}
+            <a href="#verificacao" className={`trust-badge trust-badge--${event.confidence_label}`}>
+              <span aria-hidden="true">✓</span>
+              Verificado em {sourceCount} {sourceCount === 1 ? "fonte" : "fontes"}
+              {officialSources > 0 && ` (${officialSources} ${officialSources === 1 ? "oficial" : "oficiais"})`} ·{" "}
+              {confidenceLabel(event.confidence_label)?.toLowerCase()}
+            </a>
             <ul className="event-hero__facts">
               {schedule.start_date ? (
                 <li>
@@ -291,21 +336,39 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               </li>
             </ul>
             <div className="event-hero__actions">
-              {links.registration_url && !ended && !disrupted && (
-                <ExternalLink href={links.registration_url} className="button button--accent">Inscrever-se</ExternalLink>
+              {canRegister && (
+                <ExternalLink href={links.registration_url as string} className="button button--accent">
+                  Inscrever-se
+                </ExternalLink>
               )}
               {links.official_event_website && (
-                <ExternalLink href={links.official_event_website} className="button button--outline-light">Site oficial</ExternalLink>
+                <ExternalLink href={links.official_event_website} className="button button--outline-light">
+                  Site oficial
+                </ExternalLink>
               )}
-              {!ended && !disrupted && calendar && (
-                <ExternalLink href={calendar} className="button button--outline-light">Adicionar à agenda</ExternalLink>
+              {canSchedule && (
+                <details className="calendar-menu">
+                  <summary className="button button--outline-light">Adicionar à agenda</summary>
+                  <div className="calendar-menu__list">
+                    <a href={icsHref} download>
+                      Apple, Outlook e outros (.ics)
+                    </a>
+                    {calendar && <ExternalLink href={calendar}>Google Agenda</ExternalLink>}
+                  </div>
+                </details>
               )}
               {map && (
-                <ExternalLink href={map} className="button button--outline-light">Ver no mapa</ExternalLink>
+                <ExternalLink href={map} className="button button--outline-light">
+                  Ver no mapa
+                </ExternalLink>
               )}
+              <ShareButton title={event.event_name} text={shareText} url={pageUrl} className="button button--outline-light" />
+              <ExternalLink href={whatsappHref} className="button button--outline-light">
+                WhatsApp
+              </ExternalLink>
             </div>
           </div>
-          <div className="event-hero__visual">
+          <figure className={`event-hero__visual${image ? " event-hero__visual--image" : ""}`}>
             <EventVisual
               category={classification.primary_category}
               date={anchor}
@@ -315,7 +378,13 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
               name={event.event_name}
               size="hero"
             />
-          </div>
+            {image && media.image_source_page && (
+              <figcaption>
+                Imagem de divulgação ·{" "}
+                <ExternalLink href={media.image_source_page}>{hostname(media.image_source_page)}</ExternalLink>
+              </figcaption>
+            )}
+          </figure>
         </header>
 
         {(ended || disrupted) && (
@@ -580,6 +649,23 @@ export default async function EventPage({ params }: PageProps<"/eventos/[slug]">
           Informações coletadas pelo {SITE_NAME} em fontes públicas. Confirme datas, locais e valores no site oficial
           antes de se programar.
         </p>
+        <div className="action-bar" role="group" aria-label="Ações do evento">
+          {canRegister ? (
+            <ExternalLink href={links.registration_url as string} className="button button--accent">
+              Inscrever-se
+            </ExternalLink>
+          ) : links.official_event_website ? (
+            <ExternalLink href={links.official_event_website} className="button button--accent">
+              Site oficial
+            </ExternalLink>
+          ) : null}
+          {canSchedule && (
+            <a href={icsHref} download className="button button--ghost">
+              Agenda
+            </a>
+          )}
+          <ShareButton title={event.event_name} text={shareText} url={pageUrl} className="button button--ghost" />
+        </div>
       </article>
     </>
   );

@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Open_Sans } from "next/font/google";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { SiteFooter, SiteHeader, TabBar } from "@/components/SiteChrome";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -14,6 +14,11 @@ const openSans = Open_Sans({
   variable: "--font-body",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  themeColor: "#07306f",
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main id="conteudo">{children}</main>
         <SiteFooter />
+        <TabBar />
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { NavLinks, NavList } from "./NavLinks";
 import { ATPG_INSTAGRAM, ATPG_URL } from "@/lib/site";
 import { formatDate } from "@/lib/format";
 import { run } from "@/lib/data";
@@ -16,14 +18,30 @@ export function SiteHeader() {
         </span>
       </Link>
       <nav className="site-nav" aria-label="Principal">
-        <Link href="/#eventos">Eventos</Link>
-        <Link href="/cobertura">Cobertura</Link>
-        <Link href="/qualidade">Qualidade dos dados</Link>
+        <Suspense fallback={<NavList variant="top" pathname={null} />}>
+          <NavLinks variant="top" />
+        </Suspense>
         <a href={ATPG_URL} className="site-nav__cta" target="_blank" rel="noopener noreferrer">
           Portal ATPG
         </a>
       </nav>
+      <Link href="/eventos" className="header-search" aria-label="Buscar na agenda">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+      </Link>
     </header>
+  );
+}
+
+export function TabBar() {
+  return (
+    <nav className="tab-bar" aria-label="Navegação rápida">
+      <Suspense fallback={<NavList variant="tabs" pathname={null} />}>
+        <NavLinks variant="tabs" />
+      </Suspense>
+    </nav>
   );
 }
 
@@ -48,13 +66,13 @@ export function SiteFooter() {
           <h2>Radar Tech</h2>
           <ul>
             <li>
-              <Link href="/#eventos">Agenda de eventos</Link>
+              <Link href="/eventos">Agenda de eventos</Link>
             </li>
             <li>
-              <Link href="/cobertura">Cobertura da busca</Link>
+              <Link href="/eventos?prazo=1&ordem=prazo">Prazos abertos</Link>
             </li>
             <li>
-              <Link href="/qualidade">Qualidade e eventos em análise</Link>
+              <Link href="/sobre">Sobre os dados</Link>
             </li>
             <li>
               <a href="/api/eventos">Dados abertos (JSON)</a>
