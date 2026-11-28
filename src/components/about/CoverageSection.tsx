@@ -146,67 +146,71 @@ export async function CoverageSection() {
           <summary>
             {group.title} <span className="muted">({group.rows.length})</span>
           </summary>
-          <div className="table-wrap">
-            <table className="coverage-table stack-table">
-              <thead>
-                <tr>
-                  <th scope="col">Recorte</th>
-                  <th scope="col">Situação</th>
-                  <th scope="col">Eventos</th>
-                  <th scope="col">Buscas</th>
-                  <th scope="col">Temas pesquisados</th>
-                  <th scope="col">Idiomas</th>
-                  <th scope="col">Observações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {group.rows.map((row) => (
-                  <CoverageRow key={row.geography} row={row} themes={themes} count={eventsFor(row, pool)} />
-                ))}
-              </tbody>
-            </table>
+          <div className="geo-head" aria-hidden="true">
+            <span>Recorte</span>
+            <span>Situação</span>
+            <span>Eventos</span>
+            <span>Buscas</span>
+            <span>Temas</span>
           </div>
+          <ul className="geo-list">
+            {group.rows.map((row) => (
+              <CoverageRow key={row.geography} row={row} themes={themes} count={eventsFor(row, pool)} />
+            ))}
+          </ul>
         </details>
       ))}
     </>
   );
 }
-
 function CoverageRow({ row, themes, count }: { row: CoverageGeography; themes: string[]; count: number }) {
   const status = !row.search_completed
-    ? { label: "Não pesquisado", className: "status status--missing" }
+    ? { label: "Não pesquisado", tone: "missing" }
     : count > 0
-      ? { label: "Com eventos", className: "status status--ok" }
-      : { label: "Pesquisado, sem eventos", className: "status status--empty" };
+      ? { label: "Com eventos", tone: "ok" }
+      : { label: "Sem eventos", tone: "empty" };
+  const hasDetails =
+    Boolean(row.notes) || row.example_queries.length > 0 || row.source_types_checked.length > 0 || row.languages_used.length > 0;
   return (
-    <tr>
-      <th scope="row">{row.geography}</th>
-      <td data-label="Situação">
-        <span className={status.className}>{status.label}</span>
-      </td>
-      <td data-label="Eventos" className="num">
-        {count}
-      </td>
-      <td data-label="Buscas" className="num num--muted">
-        {row.queries_run ?? "—"}
-      </td>
-      <td data-label="Temas">
-        <span className="theme-dots" aria-label={`${row.themes_searched.length} de ${themes.length} temas`}>
-          {themes.map((theme, index) => {
-            const done = row.themes_searched.includes(theme);
-            return (
-              <span key={theme} className={done ? "is-on" : "is-off"} title={`${index + 1}. ${categoryLabel(theme)}`} />
-            );
-          })}
-        </span>
-      </td>
-      <td data-label="Idiomas">{row.languages_used.map(languageLabel).join(", ")}</td>
-      <td data-label="Observações" className="notes">
-        {row.notes}
-        {(row.example_queries.length > 0 || row.source_types_checked.length > 0) && (
-          <details className="mini-disclosure">
-            <summary>Como foi pesquisado</summary>
+    <li>
+      <details className="geo-row" aria-label={`${row.geography}: ${status.label}, ${count} eventos`}>
+        <summary>
+          <span className="geo-row__name">{row.geography}</span>
+          <span className={`status status--${status.tone}`}>{status.label}</span>
+          <span className="geo-row__meta">
+            <span className="geo-row__num">
+              <strong>{count}</strong>
+              <small> eventos</small>
+            </span>
+            <span className="geo-row__num geo-row__num--muted">
+              <strong>{row.queries_run ?? "—"}</strong>
+              <small> buscas</small>
+            </span>
+            <span className="theme-dots" aria-label={`${row.themes_searched.length} de ${themes.length} temas pesquisados`}>
+              {themes.map((theme, index) => (
+                <span
+                  key={theme}
+                  className={row.themes_searched.includes(theme) ? "is-on" : "is-off"}
+                  title={`${index + 1}. ${categoryLabel(theme)}`}
+                />
+              ))}
+            </span>
+            <span className="geo-row__themes">
+              {row.themes_searched.length}/{themes.length} temas
+            </span>
+          </span>
+          {hasDetails && <span className="geo-row__chevron" aria-hidden="true" />}
+        </summary>
+        {hasDetails && (
+          <div className="geo-row__details">
+            {row.notes && <p>{row.notes}</p>}
             <dl className="search-details">
+              {row.languages_used.length > 0 && (
+                <>
+                  <dt>Idiomas</dt>
+                  <dd>{row.languages_used.map(languageLabel).join(", ")}</dd>
+                </>
+              )}
               {row.verified_candidates_found != null && (
                 <>
                   <dt>Candidatos verificados</dt>
@@ -240,9 +244,9 @@ function CoverageRow({ row, themes, count }: { row: CoverageGeography; themes: s
                 </>
               )}
             </dl>
-          </details>
+          </div>
         )}
-      </td>
-    </tr>
+      </details>
+    </li>
   );
 }

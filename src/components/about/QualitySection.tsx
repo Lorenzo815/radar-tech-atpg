@@ -43,41 +43,43 @@ function toBars(record: Record<string, number>, label: (key: string) => string |
 
 function CandidateTable({ items, showDetails }: { items: Candidate[]; showDetails: boolean }) {
   return (
-    <div className="table-wrap">
-      <table className="coverage-table candidate-table stack-table">
-        <thead>
-          <tr>
-            <th scope="col">Candidato</th>
-            <th scope="col">Recorte</th>
-            {showDetails && <th scope="col">O que falta confirmar</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, index) => (
-            <tr key={`${item.name}-${index}`}>
-              <th scope="row">
-                {item.source_url ? (
-                  <a href={item.source_url} target="_blank" rel="noopener noreferrer" title={hostname(item.source_url)}>
-                    {item.name}
+    <ul className="cand-list">
+      {items.map((item, index) => (
+        <li key={`${item.name}-${index}`}>
+          {showDetails && item.details ? (
+            <details className="cand-row">
+              <summary>
+                <span className="cand-row__name">{item.name}</span>
+                <span className="cand-row__place">{item.location}</span>
+                <span className="cand-row__reason">{item.details}</span>
+                <span className="geo-row__chevron" aria-hidden="true" />
+              </summary>
+              <div className="cand-row__details">
+                <p>{item.details}</p>
+                {item.source_url && (
+                  <a href={item.source_url} target="_blank" rel="noopener noreferrer">
+                    Ver fonte ({hostname(item.source_url)})
                   </a>
-                ) : (
-                  item.name
                 )}
-              </th>
-              <td data-label="Recorte">{item.location}</td>
-              {showDetails && (
-                <td data-label="O que falta" className="notes">
-                  {item.details}
-                </td>
+              </div>
+            </details>
+          ) : (
+            <div className="cand-row cand-row--static">
+              {item.source_url ? (
+                <a className="cand-row__name" href={item.source_url} target="_blank" rel="noopener noreferrer" title={hostname(item.source_url)}>
+                  {item.name}
+                </a>
+              ) : (
+                <span className="cand-row__name">{item.name}</span>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              <span className="cand-row__place">{item.location}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
-
 export function QualitySection() {
   const meta = run.run_metadata;
   const quality = run.data_quality;

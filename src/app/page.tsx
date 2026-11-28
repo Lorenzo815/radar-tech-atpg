@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EventCard, eventWhen } from "@/components/EventCard";
@@ -5,6 +6,7 @@ import { getToday, run, toSummary, upcomingEvents } from "@/lib/data";
 import { agendaHref, applyFilters, EMPTY_FILTERS } from "@/lib/filters";
 import { daysBetween, formatDate, formatShortDate, relativeDays } from "@/lib/format";
 import { categoryColor, categoryLabel, CATEGORY_LABELS, REGION_ORDER, regionLabel } from "@/lib/labels";
+import { ATPG_URL } from "@/lib/site";
 
 const PREVIEW = 6;
 const DEADLINE_WINDOW_DAYS = 21;
@@ -48,11 +50,19 @@ export default async function HomePage() {
     <>
       <section className="hero">
         <div className="hero__content">
-          <span className="eyebrow eyebrow--light">Radar Tech · ATPG</span>
+          <a href={ATPG_URL} className="initiative-badge" target="_blank" rel="noopener noreferrer">
+            <span className="initiative-badge__logo">
+              <Image src="/atpg-logo.png" alt="" width={84} height={30} />
+            </span>
+            <span>
+              Uma iniciativa da <strong>Associação de Tecnologia de Ponta Grossa</strong>
+            </span>
+          </a>
           <h1>Eventos de tecnologia no Brasil, verificados toda semana</h1>
           <p className="hero__lead">
-            Conferências, meetups, hackathons, eventos acadêmicos e chamadas abertas, com atenção especial a Ponta
-            Grossa, Campos Gerais e Paraná.
+            O <strong>Radar Tech</strong> conecta a comunidade aos eventos de tecnologia do Brasil: conferências,
+            meetups, hackathons, eventos acadêmicos e chamadas abertas, verificados em fontes oficiais, com atenção
+            especial a Ponta Grossa, Campos Gerais e Paraná.
           </p>
           <form className="hero-search" action="/eventos" role="search">
             <label htmlFor="hero-q" className="visually-hidden">
@@ -155,6 +165,45 @@ export default async function HomePage() {
         ) : (
           <p className="empty-state">Nenhum evento confirmado nos Campos Gerais nesta atualização.</p>
         )}
+      </section>
+
+      <section className="section" aria-labelledby="sobre-radar">
+        <div className="about-strip">
+          <div className="about-strip__intro">
+            <span className="eyebrow">Sobre o portal</span>
+            <h2 id="sobre-radar">O que é o Radar Tech</h2>
+            <p>
+              O Radar Tech é uma iniciativa da <strong>Associação de Tecnologia de Ponta Grossa (ATPG)</strong> para
+              conectar a comunidade aos eventos de tecnologia do Brasil. A agenda é gratuita, aberta a todos e
+              atualizada semanalmente.
+            </p>
+            <div className="about-strip__actions">
+              <a href={ATPG_URL} className="button" target="_blank" rel="noopener noreferrer">
+                Conheça a ATPG
+              </a>
+              <Link href="/sobre" className="button button--ghost">
+                Como verificamos
+              </Link>
+            </div>
+          </div>
+          <ul className="about-strip__points">
+            <li>
+              <span className="about-strip__icon" aria-hidden="true">✓</span>
+              <strong>Verificado em fontes oficiais</strong>
+              <span>Cada evento tem ao menos uma fonte confiável. Quando uma informação não foi publicada, ela fica em branco.</span>
+            </li>
+            <li>
+              <span className="about-strip__icon" aria-hidden="true">◎</span>
+              <strong>Foco em Ponta Grossa e Campos Gerais</strong>
+              <span>Buscas dedicadas a universidades, parques tecnológicos e comunidades da região, sem deixar de cobrir todo o Brasil.</span>
+            </li>
+            <li>
+              <span className="about-strip__icon" aria-hidden="true">↻</span>
+              <strong>Atualizado toda semana</strong>
+              <span>Novos eventos, mudanças de data e cancelamentos são revisados a cada atualização.</span>
+            </li>
+          </ul>
+        </div>
       </section>
 
       {deadlines.length > 0 && (
