@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Radar Tech ATPG
 
-## Getting Started
+Agenda verificada de eventos de tecnologia no Brasil, publicada pela
+[Associação de Tecnologia de Ponta Grossa (ATPG)](https://atpg.net.br), com atenção especial a
+Ponta Grossa, Campos Gerais e Paraná.
 
-First, run the development server:
+O site é construído com Next.js 16 (App Router, Cache Components) e exibe o resultado do agente
+semanal de descoberta e verificação de eventos.
+
+## Páginas
+
+| Rota | Conteúdo |
+| --- | --- |
+| `/` | Resumo da execução, destaques dos Campos Gerais, prazos abertos e agenda com busca e filtros |
+| `/eventos/[slug]` | Detalhes do evento: datas, local, ingressos, público, organização, fontes, verificação e dados estruturados (schema.org) |
+| `/cobertura` | Recortes geográficos e temas pesquisados em cada execução |
+| `/qualidade` | Verificações de qualidade, campos pendentes, eventos em análise e rejeitados |
+| `/api/eventos` | Dados abertos (JSON) com o conjunto atualmente publicado |
+
+## Dados
+
+Cada execução semanal do agente gera um arquivo JSON salvo em `data/runs/`. O site sempre exibe a
+execução com o `run_metadata.execution_date` mais recente, **independentemente do nome do arquivo**.
+
+Ao carregar os dados, o site:
+
+- remove marcadores internos da ferramenta de pesquisa (como `<cite>…</cite>`) e o campo `citation`;
+- oculta eventos com confiança baixa e eventos já encerrados (a página de detalhe continua acessível);
+- gera URLs amigáveis a partir do `stable_event_id`.
+
+### Publicar uma nova execução
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run data:publish -- caminho/para/technology_events_brazil_AAAA-MM-DD.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O script valida a estrutura do arquivo, copia-o para `data/runs/` e avisa sobre problemas
+(eventos encerrados, confiança baixa, marcadores `<cite>` ou uma execução mais recente já existente).
+Depois, faça commit e push: a Vercel publica a nova versão automaticamente.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Desenvolvimento
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Learn More
+## Deploy na Vercel
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new) (framework detectado: Next.js).
+2. Opcional: defina `NEXT_PUBLIC_SITE_URL` com o domínio final (ex.: `https://radar.atpg.net.br`).
+   Sem ela, o domínio de produção da Vercel é usado nos links canônicos e no sitemap.
+3. Cada push na branch principal gera um novo deploy. As páginas são estáticas e revalidadas a cada
+   hora, para que eventos encerrados saiam da agenda sem precisar de novo deploy.
