@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local tooling
 .aidevops/
+
+# plataforma-coleta (Python)
+__pycache__/
+*.pyc
+.venv/

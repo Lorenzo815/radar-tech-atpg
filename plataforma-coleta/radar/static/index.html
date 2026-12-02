@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar Tech · Coleta v1</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Radar Tech · Coleta v1</h1>
+      <p class="sub">Execuções manuais, IA local (Ollama) e acervo em arquivos.</p>
+    </div>
+    <div id="status" class="status" aria-live="polite">Carregando status…</div>
+  </header>
+
+  <nav class="abas" role="tablist">
+    <button role="tab" data-aba="executar" aria-selected="true">Executar</button>
+    <button role="tab" data-aba="resultados" aria-selected="false">Resultados</button>
+    <button role="tab" data-aba="tarefas" aria-selected="false">Novas passadas</button>
+    <button role="tab" data-aba="historico" aria-selected="false">Histórico</button>
+  </nav>
+
+  <main>
+    <section id="aba-executar" class="aba">
+      <div class="grade">
+        <form class="cartao" data-coleta="licitacoes">
+          <h2>Licitações <span class="fonte">PNCP</span></h2>
+          <p>Contratações com propostas abertas. Regras classificam o que é tecnologia; a IA decide os casos ambíguos e resume. Itens de tecnologia ganham a lista de anexos (nova passada automática).</p>
+          <label>Território
+            <select name="escopo">
+              <option value="ponta_grossa">Ponta Grossa</option>
+              <option value="campos_gerais">Campos Gerais (16 municípios)</option>
+            </select>
+          </label>
+          <label>Páginas por município (50 por página) <input type="number" name="max_paginas" value="3" min="1" max="20"></label>
+          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
+          <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
+          <label class="linha"><input type="checkbox" name="detalhar" checked> Buscar anexos dos itens de tecnologia</label>
+          <button type="submit">Executar licitações</button>
+        </form>
+
+        <form class="cartao" data-coleta="noticias">
+          <h2>Notícias <span class="fonte">RSS</span></h2>
+          <p>Feeds de <code>exemplos/feeds-noticias.yaml</code>. Filtro por termos de <code>temas.yaml</code>; a IA classifica, resume, cita entidades com evidência e sugere novas passadas.</p>
+          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
+          <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
+          <label class="linha"><input type="checkbox" name="reanalisar"> Reanalisar notícias já analisadas</label>
+          <button type="submit">Executar notícias</button>
+        </form>
+
+        <form class="cartao" data-coleta="eventos">
+          <h2>Eventos <span class="fonte">Web + Brave</span></h2>
+          <p>Páginas informadas e/ou descobertas pela busca. JSON-LD primeiro; a IA só extrai o que falta e cada campo precisa de evidência literal. Listagens geram novas passadas.</p>
+          <label>URLs (uma por linha)
+            <textarea name="urls" rows="4" placeholder="https://…"></textarea>
+          </label>
+          <label class="linha"><input type="checkbox" name="usar_busca"> Descobrir com a Brave (gasta orçamento)</label>
+          <label>Consultas Brave nesta execução <input type="number" name="max_consultas" value="3" min="1" max="50"></label>
+          <label>Máximo de páginas <input type="number" name="max_paginas" value="8" min="1" max="100"></label>
+          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
+          <button type="submit">Executar eventos</button>
+        </form>
+
+        <div class="cartao desligado">
+          <h2>Informações públicas <span class="fonte">v2</span></h2>
+          <p>Querido Diário e diários oficiais. Fora da v1: a API não respondeu desta máquina (falha de TLS) e precisa ser verificada.</p>
+        </div>
+        <div class="cartao desligado">
+          <h2>Empresas (CNPJ) <span class="fonte">v2</span></h2>
+          <p>Carga mensal da Receita (~8 GB compactados) em Parquet + DuckDB. Fora da v1 por ser um job pesado e mensal.</p>
+        </div>
+      </div>
+
+      <label class="modelo">Modelo para esta execução
+        <select id="modelo"></select>
+      </label>
+
+      <section id="execucao" class="execucao" hidden>
+        <div class="execucao-topo">
+          <h2 id="execucao-titulo">Execução</h2>
+          <span id="execucao-status" class="selo"></span>
+          <button id="cancelar" type="button" class="secundario">Cancelar</button>
+        </div>
+        <dl id="execucao-resumo" class="resumo"></dl>
+        <pre id="execucao-log" class="log" aria-live="polite"></pre>
+      </section>
+    </section>
+
+    <section id="aba-resultados" class="aba" hidden>
+      <div class="filtros">
+        <label>Coleção
+          <select id="colecao">
+            <option value="licitacoes">Licitações</option>
+            <option value="noticias">Notícias</option>
+            <option value="eventos">Eventos</option>
+          </select>
+        </label>
+        <label>Filtro
+          <select id="filtro"></select>
+        </label>
+        <label>Texto <input id="busca-texto" type="search" placeholder="filtrar…"></label>
+        <span id="contagem" class="contagem"></span>
+      </div>
+      <div id="lista" class="lista"></div>
+    </section>
+
+    <section id="aba-tarefas" class="aba" hidden>
+      <p class="ajuda">Tarefas sugeridas por regras e pela IA (doc 12). Na v1 elas ficam registradas para você ver o que o laço faria; a execução automática vem na próxima versão. Tarefas removidas não voltam a ser sugeridas (podem ser restauradas).</p>
+      <div class="filtros">
+        <label>Status
+          <select id="filtro-tarefas">
+            <option value="pendente">Na fila (pendentes)</option>
+            <option value="descartada">Removidas</option>
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <span id="contagem-tarefas" class="contagem"></span>
+      </div>
+      <div id="tarefas" class="lista"></div>
+    </section>
+
+    <section id="aba-historico" class="aba" hidden>
+      <div id="historico" class="lista"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

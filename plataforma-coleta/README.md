@@ -11,7 +11,7 @@ de um agente de IA** para uma **plataforma de coleta contínua, escalável e aud
 | **Informações públicas** | “Que editais, leis, consultas e programas públicos de tecnologia foram publicados?” |
 | **Novas empresas (CNPJ)** | “Quantas empresas de tecnologia abriram em Ponta Grossa este mês?” |
 
-> Este diretório contém apenas documentação. Nenhum código do site depende dele.
+> O site não depende deste diretório. Além da documentação, ele contém a **v1 local** da coleta (abaixo).
 
 ## Resumo executivo
 
@@ -90,3 +90,28 @@ O site continua consumindo arquivos de execução em `data/runs/` no formato já
 (`src/lib/normalize.ts`). Na primeira fase, a plataforma **gera exatamente esse formato** para a
 coleção de eventos. Assim, a troca do agente atual pela nova coleta não exige mudanças no site. As
 novas coleções ganham páginas próprias depois (veja o [roadmap](10-roadmap.md)).
+
+## v1 local: execuções manuais com IA local
+
+Uma página web local dispara coletas manualmente, usa o **gpt-oss-20b via Ollama** e grava tudo no
+acervo em arquivos (doc 06). Cobre **licitações** (PNCP), **notícias** (RSS) e **eventos** (URLs
+informadas e descoberta opcional pela Brave). Informações públicas e CNPJ ficam para a v2.
+
+| | Windows | Linux |
+| --- | --- | --- |
+| Instalar (Python, dependências, Ollama, modelo) | `.\instalar.ps1` | `./instalar.sh` |
+| Modelo menor (máquina sem GPU) | `.\instalar.ps1 -Modelo qwen3:4b` | `./instalar.sh --modelo qwen3:4b` |
+| Iniciar | `.\iniciar.ps1` | `./iniciar.sh` (`--sem-navegador` em servidores) |
+| Serviço permanente | — | `./instalar.sh --servico` (systemd de usuário) |
+| Acervo (dados coletados) | `%LOCALAPPDATA%\RadarTech\acervo` | `~/.local/share/radartech/acervo` |
+| Ambiente Python | `%LOCALAPPDATA%\RadarTech\venv` | `~/.local/share/radartech/venv` |
+
+Depois de iniciar, abra **http://127.0.0.1:8765**. A página só aceita conexões locais e não tem login.
+
+- **Configuração**: `.env` (criado a partir de `exemplo.env`): `BRAVE_API_KEY`, `RADAR_MODELO`,
+  `OLLAMA_URL`, `RADAR_ACERVO`. O `.env` e o acervo nunca vão para o repositório.
+- **Foco**: `exemplos/territorios.csv`, `temas.yaml`, `consultas.yaml` e `feeds-noticias.yaml`.
+- **Desempenho**: sem GPU, o gpt-oss-20b leva ~2–3 min por notícia (CPU de 8 núcleos). Use poucas
+  chamadas de IA por execução ou um modelo menor.
+- **Novas passadas**: as tarefas sugeridas por regras e pela IA (doc 12) ficam na aba “Novas
+  passadas”, onde podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente.

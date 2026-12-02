@@ -1,0 +1,41 @@
+# Feeds de notícias da v1. Conferidos em 02/12/2026: respondem com RSS válido e o robots.txt permite.
+# filtrar_por_termos: só passa adiante o que cita termos de tecnologia (temas.yaml)
+# texto_completo: baixar a página da notícia para a IA
+# Google News RSS foi testado e NÃO entra: o robots.txt do news.google.com bloqueia /rss/search.
+
+feeds:
+  - id: g1-campos-gerais-sul
+    nome: g1 Campos Gerais e Sul
+    url: https://g1.globo.com/rss/g1/pr/campos-gerais-sul/
+    filtrar_por_termos: true
+    texto_completo: true
+
+  - id: arede-ponta-grossa
+    nome: aRede (Ponta Grossa)
+    url: https://www.arede.info/rss
+    filtrar_por_termos: true
+    texto_completo: true
+
+  - id: dcmais-ponta-grossa
+    nome: DC Mais (Ponta Grossa)
+    url: https://dcmais.com.br/feed/
+    filtrar_por_termos: true
+    texto_completo: true
+
+  - id: uepg-noticias
+    nome: UEPG · notícias
+    url: https://www.uepg.br/feed/
+    filtrar_por_termos: true
+    texto_completo: true
+
+  - id: sebrae-pr
+    nome: Sebrae PR
+    url: https://www.sebraepr.com.br/feed/
+    filtrar_por_termos: true
+    texto_completo: true
+
+  - id: bem-parana
+    nome: Bem Paraná
+    url: https://www.bemparana.com.br/feed/
+    filtrar_por_termos: true
+    texto_completo: true
