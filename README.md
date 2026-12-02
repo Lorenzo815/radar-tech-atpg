@@ -72,6 +72,12 @@ fica em `data/enrichment/images.json`, separado do arquivo da execução, que n�
 Imagens informadas pelo próprio agente têm prioridade. No site, cada imagem é servida por
 `/imagens/[slug]` e otimizada pelo `next/image`; se a origem falhar, a capa gerada é exibida.
 
+## Próxima geração da coleta
+
+A proposta de arquitetura para uma plataforma de coleta contínua e escalável (eventos, notícias,
+licitações, informações públicas e novas empresas), com crawler, APIs oficiais e IA local + AI Gateway,
+está em [plataforma-coleta/](plataforma-coleta/README.md).
+
 ## Desenvolvimento
 
 ```bash

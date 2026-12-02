@@ -1,0 +1,107 @@
+# Exemplo do registro declarativo de fontes.
+# Cada entrada descreve O QUE coletar; o estado da execução (ETag, cursor, erros) fica no banco.
+# Campos comuns:
+#   id            identificador estável
+#   colecao       eventos | noticias | licitacoes | info_publica | empresas
+#   tipo          api | feed | site | busca
+#   frequencia    expressão cron (horário de Brasília)
+#   territorios   códigos IBGE (municípios ou UF) ou "BR"
+#   limites       concorrência e intervalo por domínio, orçamento
+
+versao: 1
+
+territorios_prioritarios:
+  ponta_grossa: "4119905"
+  # Códigos IBGE conferidos na API de localidades do IBGE em 02/12/2026.
+  # Ponta Grossa, Arapoti, Carambeí, Castro, Imbituva, Ipiranga, Jaguariaíva, Ortigueira, Palmeira,
+  # Piraí do Sul, Porto Amazonas, Reserva, Sengés, Teixeira Soares, Telêmaco Borba, Tibagi
+  campos_gerais: [4119905, 4101606, 4104659, 4104907, 4110102, 4110508, 4112009, 4117305, 4117701, 4119400, 4120101, 4121703, 4126306, 4127007, 4127106, 4127502]
+  parana: PR
+
+fontes:
+  # ---------- Licitações ----------
+  - id: pncp-proposta-pr
+    colecao: licitacoes
+    tipo: api
+    descricao: Contratações com recebimento de propostas aberto no Paraná
+    endpoint: https://pncp.gov.br/api/consulta/v1/contratacoes/proposta
+    parametros:
+      uf: PR
+      dataFinal: "{hoje+60d:%Y%m%d}"
+      tamanhoPagina: 50
+    frequencia: "0 7,12,17 * * *"
+    limites: { requisicoes_por_minuto: 30 }
+    pos_processamento: [classificar_tecnologia, alertas]
+
+  - id: pncp-publicacao-campos-gerais
+    colecao: licitacoes
+    tipo: api
+    endpoint: https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao
+    parametros:
+      dataInicial: "{ontem:%Y%m%d}"
+      dataFinal: "{hoje:%Y%m%d}"
+      codigoModalidadeContratacao: "{iterar: tabela_modalidades}"
+      codigoMunicipioIbge: "{iterar: territorios_prioritarios.campos_gerais}"
+    frequencia: "30 6 * * *"
+
+  # ---------- Novas empresas ----------
+  - id: rfb-cnpj-mensal
+    colecao: empresas
+    tipo: api
+    descricao: Carga mensal dos dados abertos do CNPJ (Receita Federal)
+    origem: https://www.gov.br/receitafederal/dados   # partir do repositório oficial; o link de download muda
+    filtros:
+      municipios: "{territorios_prioritarios.campos_gerais}"   # converter IBGE -> código Receita
+      cnae_prefixos: ["62", "63", "2610", "2621", "6110", "6120", "6190", "7210"]
+      situacao_cadastral: ativa
+      inicio_atividade: mes_de_referencia
+    publicacao:
+      nominal_apenas_para_pj: true      # empresário individual e MEI apenas em agregados (LGPD)
+      ocultar: [telefone, email, socios]
+    frequencia: "0 3 10 * *"
+
+  # ---------- Informações públicas ----------
+  - id: querido-diario-campos-gerais
+    colecao: info_publica
+    tipo: api
+    endpoint: https://api.queridodiario.ok.org.br/gazettes
+    parametros:
+      territory_ids: "{territorios_prioritarios.campos_gerais}"
+      querystring: "tecnologia OR inovação OR software OR \"cidade inteligente\" OR startup OR conectividade"
+      published_since: "{ontem:%Y-%m-%d}"
+      excerpt_size: 500
+    frequencia: "0 8 * * *"
+    observacao: confirmar cobertura de cada município na fase 0
+
+  # ---------- Notícias ----------
+  - id: aen-pr-rss
+    colecao: noticias
+    tipo: feed
+    url: https://www.aen.pr.gov.br/   # substituir pelo endereço do feed RSS oficial
+    frequencia: "*/30 * * * *"
+    filtro_relevancia: [tecnologia, inovação, startup, ciência, Ponta Grossa]
+
+  # ---------- Eventos ----------
+  - id: devopsdays-curitiba
+    colecao: eventos
+    tipo: site
+    url: https://devopsdays.org/
+    seguir: { padroes: ["/events/*-curitiba/"] }
+    extracao: [jsonld_event, opengraph, llm_extracao]
+    frequencia: "0 9 * * 1"
+
+  - id: busca-eventos-territorio-tema
+    colecao: eventos
+    tipo: busca
+    provedor: brave
+    modelos_de_consulta:
+      - "{formato} {tema} {cidade} {ano}"
+      - "inscrições {formato} {tema} {uf} {mes} {ano}"
+      - "site:sympla.com.br {tema} {cidade}"
+    dimensoes:
+      territorios: prioridade >= 2
+      temas: taxonomia_12_temas
+      formatos: [conferência, meetup, hackathon, workshop, "demo day", "chamada"]
+    orcamento: { consultas_por_semana: 3000, resultados_por_consulta: 10 }
+    cache_dias: 7
+    frequencia: "0 2 * * 0"
