@@ -1,24 +1,34 @@
-# 11 · Decisões em aberto
+# 11 · Decisões
 
-Perguntas que mudam o desenho ou o custo. A coluna “Proposta” é a recomendação atual; ela deve ser
-confirmada ou ajustada.
+## Decisões tomadas (02/12/2026)
 
-| # | Decisão | Opções | Proposta | Quando decidir |
-| --- | --- | --- | --- | --- |
-| 1 | Hardware para o modelo local | GPU própria ou da ATPG (≥ 16 GB) · GPU alugada por hora · sem GPU (tudo no gateway) | Medir na fase 0; começar no **cenário C (híbrido)** | Fase 0 |
-| 2 | Linguagem do pipeline | Python · TypeScript | **Python** para coleta e IA; TypeScript no site | Fase 0 |
-| 3 | Provedor de busca primário | Brave · Serper · Exa · combinação | **Brave**, com Serper em teste A/B numa amostra | Fase 0, após benchmark |
-| 4 | Usar Vertex AI Search (*Agent Search*)? | Sim, para busca semântica do acervo · Não | **Não por agora**: Postgres FTS + pgvector cobrem o acervo; Vertex não busca a web aberta | Revisitar na fase 4 |
-| 5 | Banco | Neon · Supabase · Postgres na VM | Gerenciado (Neon ou Supabase) para começar | Fase 0 |
-| 6 | Orquestração | Cron + fila Postgres · Prefect · Temporal | **Cron + fila Postgres**; migrar se houver dor | Fase 2 |
-| 7 | Como o site recebe os dados | Commit automático de JSON em `data/runs` · API lida pelo site · leitura direta do banco | **JSON no repositório** para eventos (compatível); API para as novas coleções | Fase 1 |
-| 8 | Modelos no gateway | Família gpt-oss hospedada · modelos “mini” de outros provedores · modelo forte por tarefa | Mesma família do modelo local para N2, se disponível; modelo forte só em N3 | Fase 0 |
-| 9 | Publicação de empresas individuais e MEI | Nominal · apenas agregados | **Apenas agregados** (LGPD) | Fase 1 |
-| 10 | Crawls regulares em plataformas de inscrição | Crawl respeitando ToS · parceria/API · só busca | Ler os ToS; buscar parceria via ATPG; enquanto isso, só páginas públicas, em baixa frequência | Fase 2 |
-| 11 | Canal de alertas | E-mail · RSS · WhatsApp · Telegram | E-mail e RSS na fase 1; WhatsApp na fase 4 | Fase 1 |
-| 12 | Revisão humana | Quem revisa e com que frequência | Voluntários da ATPG, 30 min/dia na fila | Fase 2 |
-| 13 | Orçamento mensal | Valor máximo por categoria | Definir após a fase 0 (estimativa: US$ 60–250/mês sem GPU própria) | Fase 0 |
-| 14 | Território prioritário além dos Campos Gerais | Curitiba e RMC · norte do PR · outros | Manter a lista atual e expandir por demanda dos associados | Contínuo |
+| # | Tema | Decisão | Consequência |
+| --- | --- | --- | --- |
+| 1 | Hardware de IA | **GPU própria de 16–24 GB** | gpt-oss-20b local para todas as tarefas; medir vazão na fase 0 |
+| 2 | Linguagem do pipeline | **Python** | Site continua em Next.js/TypeScript; contratos em Pydantic |
+| 3 | Busca na web | **Brave apenas** | Interface `SearchProvider` mantida para trocar no futuro |
+| 4 | Vertex AI Search | **Não usar** | Ele busca só conteúdo indexado por nós; o foco em temas e cidades vem da configuração (doc 04) |
+| 5 | Armazenamento | **Arquivos + DuckDB, sem banco** | Gatilhos para adotar SQLite ou Postgres no doc 06 |
+| 6 | Hospedagem | **Tudo local** | Coleta pausa com a máquina desligada; backup diário (doc 08) |
+| 7 | Entrega ao site | **JSON no repositório**: eventos em `data/runs` (formato atual); novas coleções em `data/<colecao>` com `/api/<colecao>` no site | Site sem mudanças na fase 2; páginas novas na fase 4 |
+| 8 | Modelos hospedados (AI Gateway) | **Nenhum por enquanto** | Rota implementada, mas desligada; qualidade garantida por verificação e voluntários |
+| 9 | Empresas e dados pessoais | **Coletar e organizar tudo; decidir depois o que exibir** em cada plataforma | Acervo privado; política de exibição por destino (docs 06 e 09) |
+| 10 | Plataformas de inscrição | **Coleta de páginas públicas em baixa frequência + pedido de parceria via ATPG** | Detalhes e modelo de contato no doc 04 |
+| 11 | Alertas | **Nenhum por enquanto** | Desenho mantido no doc 07 para o futuro |
+| 12 | Revisão humana | **Voluntários da ATPG** | Fila via GitHub Issues privado (recomendado) ou planilha (doc 09) |
+| 13 | Orçamento | **US$ 10/mês** | ~3.000 buscas Brave/mês; IA sem custo por token |
+| 14 | Coleções iniciais | **Todas** | Roadmap por camadas: núcleo → coleta mínima das 5 → IA → planejador → páginas |
+| 15 | Territórios prioritários | **Manter a lista atual** (Ponta Grossa, Campos Gerais, Paraná, Sul) | Expandir editando `territorios.csv` |
+
+## Ainda em aberto
+
+| # | Pergunta | Proposta | Quando |
+| --- | --- | --- | --- |
+| A | Ferramenta da fila de revisão | GitHub Issues em repositório privado | Fase 3 |
+| B | Quais campos de empresas exibir no site | Razão social, nome fantasia, CNAE, município, data de abertura e porte; sem sócios e contatos | Fase 4 |
+| C | Onde fica o acervo e o backup | Disco local fora do OneDrive + disco externo | Fase 0 |
+| D | Ollama ou vLLM | Ollama para começar (Windows); vLLM no WSL2 se a vazão não bastar | Fase 0 |
+| E | Quem envia o pedido de parceria às plataformas | Diretoria da ATPG | Fase 1 |
 
 ## Itens a verificar na fase 0
 
@@ -26,5 +36,5 @@ confirmada ou ajustada.
   de cada município e em que formato.
 - Limites de taxa atuais da API do PNCP e do Portal da Transparência.
 - Local atual de download dos dados abertos do CNPJ e tabela de municípios Receita ↔ IBGE.
-- Preços vigentes das APIs de busca e disponibilidade de gpt-oss no catálogo do AI Gateway.
+- Preço vigente e crédito gratuito mensal da Brave Search API.
 - Termos de uso de Sympla, Even3, Doity, Meetup e Luma para coleta automatizada.

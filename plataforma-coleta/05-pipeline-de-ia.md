@@ -20,29 +20,32 @@ flowchart LR
 
 ## Roteamento de modelos
 
-Uma única interface (`LLMClient`) compatível com a API da OpenAI e duas rotas:
+**Decisão atual: 100% local.** Uma interface única (`LLMClient`) compatível com a API da OpenAI
+aponta para o servidor local; a rota do gateway fica implementada, mas **desligada**, e pode ser
+ativada por configuração no futuro.
 
-| Rota | Como | Uso |
+| Rota | Como | Situação |
 | --- | --- | --- |
-| **Local** | **gpt-oss-20b** (Apache 2.0; MoE com 21B parâmetros e 3,6B ativos; ~16 GB) via **vLLM** (servidor compatível com OpenAI e saída estruturada) ou **Ollama** | Volume: triagem, extração, resumo, classificação de licitações. Custo marginal ≈ energia |
-| **Gateway** | **Vercel AI Gateway**: catálogo de vários provedores, sem markup sobre tokens, BYOK opcional, *fallback* entre provedores | Planejador, adjudicação de conflitos, avaliação por amostragem, documentos longos e casos em que o modelo local falhou |
+| **Local** | **gpt-oss-20b** (Apache 2.0; MoE com 21B parâmetros e 3,6B ativos; ~16 GB) na GPU própria (16–24 GB), via **Ollama** (nativo no Windows) ou **vLLM** (Linux/WSL2, melhor vazão em lote e saída estruturada guiada) | **Ativa**: todas as tarefas |
+| Gateway | Vercel AI Gateway (sem markup sobre tokens) | **Desligada.** Reativar se a qualidade local não bastar ou se a GPU ficar indisponível |
 
 ### Níveis e escalonamento
 
 | Nível | Executor | Exemplos |
 | --- | --- | --- |
 | N0 | Regras e código | Filtro de data passada, município pelo IBGE, CNAE, JSON-LD, Open Graph, regex de CNPJ e datas |
-| N1 | gpt-oss-20b local, `reasoning_effort=low` | Triagem, extração de páginas curtas, resumo |
-| N2 | gpt-oss-20b local, `reasoning_effort=medium/high`, ou modelo barato no gateway | Extração de páginas longas ou bagunçadas, PDFs |
-| N3 | Modelo forte no gateway | Planejador, conflitos entre fontes, avaliação, casos que falharam duas vezes em N2 |
+| N1 | gpt-oss-20b, `reasoning_effort=low` | Triagem, extração de páginas curtas, resumo |
+| N2 | gpt-oss-20b, `reasoning_effort=medium` | Extração de páginas longas ou bagunçadas, PDFs, classificação ambígua |
+| N3 | gpt-oss-20b, `reasoning_effort=high`, com mais contexto | Planejador, conflitos entre fontes, autoavaliação semanal |
+| Humano | Voluntários da ATPG | O que falhou em N3 ou ficou com confiança baixa |
 
 **Regra de escalonamento**: se a saída não valida contra o esquema, se a confiança ficar abaixo do
 limiar ou se a verificação reprovar a evidência, tenta-se de novo no nível seguinte. Cada
 escalonamento é registrado; se a taxa subir, é sinal para revisar o prompt.
 
-> Usar a **mesma família de modelo** nas duas rotas (gpt-oss-20b local e gpt-oss-120b no
-> gateway, se disponível no catálogo) reduz a divergência de comportamento entre prompts. Confirmar
-> disponibilidade e preço na fase 0.
+> Sem um modelo maior para conferir o menor, a **verificação determinística** (evidência literal,
+> regras de data e território) e a **amostra revisada pelos voluntários** passam a ser as principais
+> medidas de qualidade.
 
 ### Saída estruturada
 
@@ -89,13 +92,13 @@ escalonamento é registrado; se a taxa subir, é sinal para revisar o prompt.
    **Esta é a principal defesa contra alucinação.**
 3. **Consistência entre fontes**: se duas fontes divergem (como no caso da data de 6–8 × 5–7 de
    outubro na execução atual), vale a de maior autoridade, registrando o conflito em `verification_notes`.
-4. Confiança baixa ou conflito sem solução vai para a **fila de revisão humana**.
+4. Confiança baixa ou conflito sem solução vai para a **fila de revisão dos voluntários da ATPG** (doc 09).
 
 ### 4. Resolução de entidades e deduplicação
 
 - **Bloqueio** por chave barata: nome normalizado + ano + município (eventos); número PNCP
   (licitações); CNPJ (empresas); URL canônica (notícias).
-- **Similaridade**: embeddings (pgvector) de nome + descrição dentro do bloco.
+- **Similaridade**: `rapidfuzz` sobre nome + descrição dentro do bloco (blocos são pequenos); embeddings locais opcionais se a precisão não bastar.
 - **Adjudicação por IA** (N1→N3) apenas para pares ambíguos: “é a mesma edição?”. A saída é
   `same | different | unsure`, com motivo.
 - **Identidade estável**: `item_id` gerado uma vez e mantido; novas fontes viram *source records*
@@ -121,8 +124,9 @@ Na maioria sem IA (N0):
 
 - **Matriz de cobertura**: território × tema × coleção, com itens ativos, consultas feitas,
   rendimento e data da última coleta.
-- **Precisão por amostragem**: N itens por semana são reavaliados por um modelo forte (N3)
-  comparando campos e evidência, mais uma amostra menor revisada por uma pessoa (doc 09).
+- **Precisão por amostragem**: N itens por semana são reavaliados pelo próprio gpt-oss-20b em
+  raciocínio alto (N3), só com o documento e a evidência, e uma amostra menor é revisada pelos
+  voluntários (doc 09). A revisão humana é a referência de qualidade, já que não há modelo maior para conferir.
 - **Relatório semanal**: o equivalente ao `data_quality_summary` atual, agora calculado e não
   autodeclarado pelo agente.
 
@@ -140,7 +144,7 @@ O planejador é a “IA de alto nível” que você descreveu: ela lê **resumos
     { "action": "add_source", "url": "https://…/agenda/feed", "kind": "rss",
       "reason": "3 eventos publicáveis vieram deste domínio" } ]
   ```
-- **Limites**: no máximo X ações por ciclo, orçamento de buscas e tokens por ciclo, e proibição de
+- **Limites**: no máximo X ações por ciclo, orçamento de buscas Brave do mês, e proibição de
   domínios bloqueados. `add_source` exige **aprovação humana** antes de entrar no registro.
 - **Parada**: ganho marginal baixo (por exemplo, menos de 2% de itens novos nas últimas K ações)
   ou orçamento esgotado.
@@ -148,13 +152,13 @@ O planejador é a “IA de alto nível” que você descreveu: ela lê **resumos
 ### 9. Consultas de alto nível (“query eval”)
 
 Perguntas como “o que mudou esta semana em tecnologia nos Campos Gerais?” são respondidas sobre os
-**itens já verificados** (RAG sobre Postgres e pgvector), com citações para os itens e as fontes.
+**itens já verificados** (consultas DuckDB sobre o acervo + o modelo local), com citações para os itens e as fontes.
 Isso serve para newsletters, painéis e respostas no site, sem gastar busca na web.
 
 ## Prompts, versões e reprocessamento
 
 - Prompts em arquivos versionados; cada execução grava `task`, `prompt_hash`, `model`,
-  `provider`, `schema_version`, tokens, custo estimado e latência (tabela `ai_runs`, doc 06).
+  `provider`, `schema_version`, tokens e latência (arquivo `acervo/execucoes-ia/`, doc 06).
 - Mudou prompt ou modelo? Basta reprocessar a partir dos documentos brutos, por coleção ou amostra,
   e comparar métricas antes de promover.
 - **Conjunto ouro**: os 473 eventos atuais, revisados por amostragem, viram a base de avaliação de
@@ -167,5 +171,5 @@ Isso serve para newsletters, painéis e respostas no site, sem gastar busca na w
 | Custo e tempo imprevisíveis | Orçamento por etapa e por ciclo |
 | Difícil saber por que um campo saiu errado | Cada campo tem evidência, modelo e versão |
 | Repete trabalho a cada rodada | Reaproveita documentos e itens; só processa o que mudou |
-| Um modelo caro para tudo | 80–95% do volume em modelo local; caro só onde agrega |
+| Um modelo caro para tudo | Todo o volume em modelo local, sem custo por token |
 | Saída muda de formato | Esquemas validados e versionados |

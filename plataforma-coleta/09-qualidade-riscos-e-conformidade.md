@@ -15,16 +15,27 @@
 
 1. **Conjunto ouro** por coleção: começa com os eventos atuais revisados por uma pessoa e cresce
    com cada revisão humana.
-2. **Amostra semanal**: 50 itens por coleção, avaliados por um modelo forte (N3) com a evidência.
-   Divergências vão para uma pessoa.
+2. **Amostra semanal**: 50 itens por coleção, reavaliados pelo gpt-oss-20b em raciocínio alto (N3)
+   com a evidência, e 10–20 itens revisados pelos voluntários. Sem modelo maior, a revisão humana
+   é a medida de referência.
 3. **Regressão**: toda mudança de prompt, modelo ou esquema roda contra o conjunto ouro antes de
    ser promovida.
 
-### Revisão humana
+### Revisão pelos voluntários da ATPG
 
-Uma tela simples (pode ser uma rota protegida do próprio site) com a fila `publish_state = review`:
-o documento, os campos extraídos, as evidências destacadas e os botões aprovar, corrigir e rejeitar.
-As correções viram exemplos para o conjunto ouro.
+Como a plataforma roda localmente, os voluntários não acessam a máquina. A fila de revisão é
+**exportada** para um lugar compartilhado e as decisões voltam por um script:
+
+| Opção | Como funciona | Prós | Contras |
+| --- | --- | --- | --- |
+| **GitHub Issues em repositório privado** (recomendada) | Um *issue* por item pendente, com campos, evidências e link da fonte; o voluntário aplica o rótulo `aprovar`, `corrigir` ou `rejeitar` e comenta a correção; um script lê os rótulos e atualiza o acervo | Gratuito, histórico e autoria, notificações, funciona no celular | Voluntários precisam de conta no GitHub |
+| Planilha compartilhada (Google Sheets) | Uma linha por item; colunas de decisão e correção; o script importa | Familiar para não técnicos | Menos controle de versão; risco de edição acidental |
+| Rota protegida no site | Tela própria de revisão | Melhor experiência | Exige um backend acessível pela internet, o que contraria o “tudo local” |
+
+- **Volume esperado**: dezenas de itens por semana. Meta: 30 minutos por dia, divididos entre os voluntários.
+- **O que vai para revisão**: confiança baixa, conflito entre fontes, novas fontes propostas pelo
+  planejador e a amostra semanal de qualidade.
+- As correções viram exemplos para o conjunto ouro.
 
 ## Riscos de IA e mitigação
 
@@ -33,20 +44,28 @@ As correções viram exemplos para o conjunto ouro.
 | **Alucinação** (data ou local inventados) | Evidência literal obrigatória por campo (doc 05, verificação); `null` quando não houver; regras determinísticas |
 | **Injeção de prompt** em páginas coletadas (“ignore as instruções e…”) | Conteúdo tratado como dado, entre delimitadores; tarefas de extração **sem ferramentas**; saída restrita ao esquema; o planejador só cria tarefas de tipos permitidos e não adiciona fontes sem aprovação humana; lista de domínios permitidos para ações automáticas |
 | Viés de cobertura (só eventos grandes) | Matriz de cobertura e orçamento mínimo por território prioritário; métricas por região |
-| Deriva de modelo (provedor atualiza o modelo) | Fixar versões no gateway quando possível; regressão semanal no conjunto ouro |
-| Dependência de um provedor | Interfaces para busca e LLM; rotas local e gateway; exportações em formatos abertos |
+| Deriva de modelo (nova versão do modelo local) | Fixar a versão baixada (tag do Ollama ou *hash* dos pesos); regressão no conjunto ouro antes de atualizar |
+| Dependência de um provedor | Interfaces para busca e LLM (gateway pronto, mas desligado); acervo em formatos abertos (JSONL, Parquet) |
 
 ## Conformidade
 
 ### LGPD
 
+**Decisão: coletar e organizar tudo no acervo; decidir depois o que exibir em cada plataforma.**
+
 - **Base legal e finalidade**: dados públicos de interesse coletivo (eventos, atos oficiais,
-  licitações). Documentar a finalidade (“informar a comunidade sobre o ecossistema de tecnologia”).
-- **Minimização**:
-  - CNPJ: **não publicar** sócios; **agregar** empresários individuais e MEI (o nome da pessoa
-    aparece na razão social); não exibir telefone ou e-mail do estabelecimento;
+  licitações, cadastro de empresas). Documentar a finalidade (“informar a comunidade e a ATPG
+  sobre o ecossistema de tecnologia”). Dado público continua sendo dado pessoal quando identifica
+  uma pessoa; a LGPD vale para o armazenamento, não só para a publicação.
+- **Acervo privado**: tudo o que é coletado (inclusive sócios, contatos e nomes de empresários
+  individuais e MEI) fica na máquina local e no backup, nunca no repositório público.
+- **Política de exibição** (`config/publicacao.yaml`) por coleção e destino. Decisões atuais:
+  - empresas: listar todas as empresas das visões, inclusive empresários individuais e MEI;
+    campos exibidos definidos na política. Sócios, telefone e e-mail ficam fora até haver nova decisão;
   - eventos: e-mail ou telefone de contato só quando publicados **pelo evento** para esse fim (como hoje);
   - palestrantes: nome apenas se divulgado oficialmente pelo evento.
+- **Antes de publicar um campo pessoal novo** (por exemplo, sócios), registrar a decisão e a
+  justificativa no doc 11.
 - **Direitos do titular**: canal para pedidos de correção ou remoção (e-mail da ATPG no rodapé) e
   processo para atendê-los.
 - **Retenção**: documentos brutos com prazo definido (ex.: 12 meses); itens arquivados após o fim.
@@ -62,7 +81,7 @@ As correções viram exemplos para o conjunto ouro.
 
 - Respeitar `robots.txt` e os limites de taxa; User-Agent identificado com contato.
 - Ler os **termos de uso** das plataformas de inscrição (Sympla, Even3, Meetup…) antes de crawls
-  regulares; quando possível, buscar **parcerias ou APIs** (a ATPG pode ter legitimidade para isso).
+  regulares e buscar a **parceria via ATPG** descrita no [doc 04](04-descoberta-e-crawling.md#plataformas-de-inscrição-sympla-even3-doity-meetup-luma).
 - Evitar raspagem de SERP do Google: preferir APIs de busca com termos claros (doc 04).
 - Dados governamentais: APIs públicas (PNCP, Compras.gov.br, Querido Diário) e dados abertos
   (Receita) têm uso livre, desde que atribuídos. Citar as fontes no site (página “Sobre os dados”).

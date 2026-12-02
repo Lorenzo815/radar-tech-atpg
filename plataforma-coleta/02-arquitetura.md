@@ -2,41 +2,56 @@
 
 ## Princípios
 
-1. **Etapas pequenas, idempotentes e reexecutáveis.** Cada etapa lê um registro, grava outro e
-   pode rodar de novo sem duplicar nada (chaves por hash de conteúdo ou ID estável).
+1. **Etapas pequenas, idempotentes e reexecutáveis.** Cada etapa lê arquivos, grava outros e pode
+   rodar de novo sem duplicar nada (chaves por hash de conteúdo ou ID estável).
 2. **Determinístico primeiro, IA depois.** Regras, metadados estruturados (JSON-LD, Open Graph,
    APIs) e filtros baratos eliminam a maior parte do ruído antes de qualquer chamada de modelo.
-3. **Tudo é guardado.** O documento bruto (HTML, PDF, JSON) vai para armazenamento de objetos.
-   Mudar um prompt ou modelo permite reprocessar sem recoletar.
-4. **Contratos explícitos.** A saída de cada etapa tem um esquema versionado (JSON Schema
-   gerado a partir de Pydantic ou Zod).
-5. **Provedores atrás de interfaces.** Busca, crawler e LLM são *adapters*; trocar de provedor é configuração.
+3. **Tudo é guardado.** O documento bruto (HTML, PDF, JSON) fica no acervo. Mudar um prompt ou
+   modelo permite reprocessar sem recoletar.
+4. **Contratos explícitos.** A saída de cada etapa tem um esquema versionado (Pydantic, que gera JSON Schema).
+5. **Foco definido por configuração.** Temas, territórios, consultas e fontes ficam em arquivos de
+   configuração (doc 04). Mudar o foco é editar um arquivo, não reescrever código ou prompts.
+6. **Provedores atrás de interfaces.** Busca, crawler e LLM são *adapters*; trocar de provedor é configuração.
+
+## Decisões atuais
+
+| Tema | Decisão |
+| --- | --- |
+| Onde roda | **Tudo local**, em uma máquina com GPU de 16–24 GB |
+| Linguagem | **Python** para coleta, processamento e IA; o site continua em Next.js |
+| Armazenamento | **Arquivos** (JSONL, JSON, Parquet) + **DuckDB** para consultas; sem servidor de banco (doc 06) |
+| IA | **gpt-oss-20b local** para todas as tarefas; gateway desligado |
+| Busca na web | **Brave** apenas, com orçamento mensal (doc 04) |
+| Entrega ao site | Arquivos JSON exportados para o repositório do site (eventos no formato atual) |
 
 ## Componentes
 
 ```mermaid
 flowchart TB
+  subgraph Configuração
+    CFG[config/<br/>fontes · temas · territórios · consultas · publicação]
+  end
+
   subgraph Controle
-    REG[Registro de fontes<br/>YAML + tabela sources]
-    SCH[Agendador<br/>cron + fila]
+    ORQ[Orquestrador<br/>comando único, agendado pelo Agendador de Tarefas do Windows]
     PLN[Planejador IA<br/>lacunas → tarefas]
-    BUD[Orçamentos<br/>busca / tokens / crawl]
+    BUD[Orçamento<br/>buscas Brave / mês]
   end
 
   subgraph Coleta
     API[Conectores de API<br/>PNCP, Compras.gov, QD, RFB]
     FEED[Leitor de feeds<br/>RSS, Atom, sitemaps]
-    SRCH[Busca web<br/>adapter: Brave/Serper/Exa]
+    SRCH[Busca web<br/>Brave]
     CRW[Crawler<br/>HTTP + navegador sob demanda]
   end
 
-  subgraph Armazenamento
-    OBJ[(Objetos<br/>HTML/PDF/JSON brutos)]
-    PG[(Postgres<br/>+ pgvector + FTS pt)]
+  subgraph Acervo
+    FS[(Arquivos locais<br/>brutos · documentos · itens · histórico)]
+    DDB[[DuckDB<br/>consultas sobre os arquivos]]
   end
 
   subgraph Processamento
-    NORM[Normalização<br/>texto, metadados, JSON-LD]
+    NORM[Normalização<br/>texto, JSON-LD, Open Graph]
     TRI[Triagem]
     EXT[Extração estruturada]
     VER[Verificação]
@@ -46,71 +61,60 @@ flowchart TB
   end
 
   subgraph Saída
-    EXP[Exportador<br/>data/runs JSON]
-    APIo[API de leitura]
-    ALR[Alertas]
-    EVAL[Avaliação e cobertura]
+    POL[Política de exibição]
+    EXP[Exportador<br/>JSON → repositório do site]
+    REV[Fila de revisão<br/>voluntários ATPG]
+    EVAL[Cobertura e qualidade]
   end
 
-  REG --> SCH
-  PLN --> SCH
-  BUD -.limita.-> SCH & PLN & TRI & EXT
-  SCH --> API & FEED & SRCH & CRW
+  LLM[[gpt-oss-20b<br/>Ollama / vLLM na GPU local]]
+
+  CFG --> ORQ & PLN
+  PLN --> ORQ
+  BUD -.limita.-> SRCH & PLN
+  ORQ --> API & FEED & SRCH & CRW
   SRCH -->|URLs candidatas| CRW
-  API & FEED & CRW --> OBJ
-  API & FEED & CRW --> PG
-  PG --> NORM --> TRI --> EXT --> VER --> RES --> ENR --> SUM --> PG
-  PG --> EXP & APIo & ALR & EVAL
-  EVAL --> PLN
+  API & FEED & CRW --> FS
+  FS --> NORM --> TRI --> EXT --> VER --> RES --> ENR --> SUM --> FS
+  TRI & EXT & RES & SUM & PLN -.-> LLM
+  FS --> DDB --> EVAL --> PLN
+  VER -->|baixa confiança| REV --> FS
+  FS --> POL --> EXP
 ```
 
 ### Controle
 
-- **Registro de fontes**: fonte da verdade sobre *o que* coletar ([exemplo](exemplos/registro-de-fontes.yaml)).
-  É sincronizado no banco para guardar estado: último sucesso, ETag, cursor, erros.
-- **Agendador**: dispara tarefas conforme a frequência de cada fonte e a prioridade da geografia.
-  Na fase 1 basta cron mais uma fila em Postgres (`SELECT … FOR UPDATE SKIP LOCKED`). Se a
-  complexidade crescer, migrar para um orquestrador como Prefect ou Temporal (doc 08).
-- **Planejador**: lê a matriz de cobertura e os itens “em análise” e produz novas tarefas de
-  busca ou crawl (doc 05).
-- **Orçamentos**: contadores por dia e mês para buscas pagas, tokens por provedor e páginas
-  por domínio. Ao atingir o limite, o agendador para de enfileirar aquele tipo de tarefa.
+- **Configuração**: fonte da verdade sobre *o que* coletar e *onde* focar (veja os
+  [exemplos](exemplos/)). Estado de execução (último sucesso, ETag, cursor) fica em `acervo/estado/`.
+- **Orquestrador**: um comando (`radar executar --plano diario`) que percorre as fontes vencidas,
+  roda as etapas pendentes e exporta. Agendado pelo **Agendador de Tarefas do Windows** (ou cron no
+  WSL). Sem fila distribuída: as etapas rodam em sequência, com paralelismo assíncrono **dentro**
+  de cada etapa (downloads simultâneos, lotes para o modelo).
+- **Planejador**: lê a cobertura (DuckDB sobre os arquivos) e os itens em análise e propõe novas
+  buscas e revisitas (doc 05).
+- **Orçamento**: contador mensal de buscas Brave em `acervo/orcamento/`. Ao atingir o limite, o
+  orquestrador deixa de agendar buscas pagas até o mês seguinte.
 
 ### Coleta
 
-Todos os conectores produzem um **documento bruto**:
-
-```json
-{
-  "document_id": "sha256 do conteúdo normalizado",
-  "url": "https://…",
-  "final_url": "https://… (após redirecionamentos)",
-  "source_id": "pncp-contratacoes-proposta",
-  "collection_hint": "licitacoes",
-  "fetched_at": "2026-12-02T12:00:00-03:00",
-  "http": { "status": 200, "etag": "…", "last_modified": "…", "content_type": "text/html" },
-  "storage_key": "raw/2026/12/02/ab/abcd….html.gz",
-  "discovered_by": { "kind": "search", "query": "hackathon ponta grossa 2027", "provider": "brave" }
-}
-```
+Todos os conectores produzem um **documento**, gravado como bruto + linha de metadados
+(formato no [doc 06](06-modelo-de-dados.md)).
 
 ### Processamento
 
 Cada etapa é uma **tarefa atômica** (doc 05) com:
 
 - entrada: `document_id` e/ou `item_id`;
-- saída: registro validado por esquema mais métricas (latência, tokens, modelo, versão do prompt);
-- política de falha: novas tentativas com *backoff*; depois de N falhas, escala para um modelo
-  superior ou para a revisão humana.
+- saída: registro validado por esquema, mais uma linha em `execucoes-ia/` (modelo, versão do prompt, tokens, latência);
+- política de falha: novas tentativas; depois, mais raciocínio (N2, N3); por fim, a revisão pelos voluntários.
 
 ### Saída
 
-- **Exportador**: gera os arquivos que o site já consome. Para eventos, o formato
-  `data/runs/tech_events_brasil_AAAA-MM-DD.json`; os arquivos podem ser publicados por um commit
-  automático ou servidos pela API.
-- **API de leitura**: endpoints por coleção para o site e para terceiros (dados abertos).
-- **Alertas**: assinaturas com filtro salvo, enviadas por e-mail, RSS ou WhatsApp.
-- **Avaliação**: métricas de cobertura, precisão por amostra e frescor, que alimentam o planejador e um painel.
+- **Política de exibição**: decide quais campos e registros saem do acervo para cada destino (doc 06).
+- **Exportador**: grava os JSON no repositório do site e faz o commit e push (o deploy na Vercel é automático).
+- **Fila de revisão**: itens com confiança baixa ou conflito vão para os voluntários (doc 09).
+- **Cobertura e qualidade**: matriz território × tema × coleção, rendimento das buscas e taxa de
+  reprovação. Alimenta o planejador e o relatório semanal.
 
 ## Fluxo de um item (exemplo: evento)
 
@@ -123,57 +127,55 @@ sequenceDiagram
   participant X as Extração (gpt-oss-20b)
   participant V as Verificação
   participant R as Resolução
-  participant DB as Postgres
+  participant A as Acervo (arquivos)
   P->>S: "hackathon Ponta Grossa 2027"
   S-->>C: 10 URLs
   C->>C: baixa HTML, lê JSON-LD/Open Graph
-  C->>DB: documento bruto + metadados
-  DB->>T: título, snippet e metadados
-  T-->>DB: relevante=evento, prioridade alta
-  DB->>X: texto limpo + esquema Evento
-  X-->>DB: campos + trechos de evidência + confiança
-  DB->>V: regras (data futura, município IBGE, URL ok) + evidência literal
-  V-->>DB: aprovado / revisar
-  DB->>R: chave de bloqueio (nome, ano, cidade) + embeddings
-  R-->>DB: novo item ou fusão com item existente
+  C->>A: bruto + linha em documentos/
+  A->>T: título, snippet e metadados
+  T-->>A: relevante=evento, prioridade alta
+  A->>X: texto limpo + esquema Evento
+  X-->>A: campos + trechos de evidência + confiança
+  A->>V: regras (data futura, município IBGE, URL ok) + evidência literal
+  V-->>A: aprovado / revisar
+  A->>R: chave de bloqueio (nome, ano, cidade) + similaridade
+  R-->>A: novo item ou fusão com item existente
 ```
 
-## Linguagens e bibliotecas (recomendação)
+## Bibliotecas (recomendação)
 
-| Camada | Recomendação | Por quê |
-| --- | --- | --- |
-| Coleta e processamento | **Python 3.12+** (`httpx`, `selectolax`/`trafilatura`, `extruct`, Crawl4AI/Playwright, Pydantic) | Ecossistema de crawling e extração mais maduro; Pydantic gera o JSON Schema para saída estruturada |
-| Cliente de LLM | SDK compatível com OpenAI apontando para **AI Gateway** ou **vLLM/Ollama local** | Uma interface para as duas rotas; troca por `base_url` |
-| Banco | **Postgres 16+** com `pgvector` e busca textual em português | Fila, estado, itens, vetores e FTS em um só lugar |
-| Armazenamento bruto | S3 compatível (Cloudflare R2, MinIO local) | Barato; reprocessamento sem recoleta |
-| Site | **Next.js** (este repositório), lendo exportações ou a API | Mantém o que já funciona |
-| Contratos | JSON Schema gerado do Pydantic e convertido em tipos TS para o site | Uma fonte de verdade para os dois lados |
+| Camada | Recomendação |
+| --- | --- |
+| HTTP e crawling | `httpx` (HTTP/2), `selectolax`, `extruct` (JSON-LD/Open Graph), `trafilatura` (texto), Crawl4AI ou Playwright (páginas em JavaScript) |
+| PDFs | `pymupdf` / `pdfplumber`; Tesseract só para escaneados |
+| Dados tabulares e consultas | **DuckDB** e Polars (CNPJ, cobertura, deduplicação) |
+| Contratos | Pydantic v2 (gera JSON Schema para a saída estruturada do modelo) |
+| Cliente de LLM | SDK `openai` apontando para o servidor local (`base_url` do Ollama ou vLLM) |
+| Similaridade | `rapidfuzz`; embeddings locais opcionais (modelo multilíngue pequeno na mesma GPU) |
+| Linha de comando | `typer` (comandos `coletar`, `processar`, `exportar`, `executar`) |
 
-> Alternativa: tudo em TypeScript (AI SDK, Crawlee, Zod). É viável, mas o ecossistema de extração
-> de PDFs, diários oficiais e dados tabulares é mais forte em Python. Veja as [decisões em aberto](11-decisoes-em-aberto.md).
-
-## Organização sugerida do código (futuro)
+## Organização do código (futuro)
 
 ```text
 plataforma-coleta/
-  docs/ (este conteúdo pode migrar para cá)
   config/
     fontes.yaml           # registro de fontes
-    territorios.csv       # IBGE, hierarquia, prioridade
-    temas.yaml            # taxonomia de temas e palavras-chave
-  coleta/
+    temas.yaml            # taxonomia: palavras-chave pt/en, CNAEs, termos de licitação
+    territorios.csv       # IBGE, hierarquia, prioridade, apelidos
+    consultas.yaml        # modelos de consulta e orçamento por célula
+    publicacao.yaml       # política de exibição por coleção e destino
+  radar/
     conectores/           # pncp.py, compras_gov.py, querido_diario.py, rfb_cnpj.py, rss.py
-    busca/                # interface + brave.py, serper.py, exa.py
+    busca/                # interface + brave.py
     crawler/              # fetch http, render navegador, robots, limites por domínio
-  ia/
-    tarefas/              # triagem.py, extracao.py, verificacao.py, resolucao.py, resumo.py, planejador.py
-    esquemas/             # modelos Pydantic por coleção (geram JSON Schema)
-    prompts/              # prompts versionados (arquivo + hash)
-    roteador.py           # local × gateway, escalonamento, orçamentos
-  dados/
-    migracoes/            # SQL
-    exportadores/         # runs JSON para o site, API, alertas
+    ia/
+      tarefas/            # triagem, extracao, verificacao, resolucao, resumo, planejador
+      esquemas/           # modelos Pydantic por coleção
+      prompts/            # prompts versionados (arquivo + hash)
+      cliente.py          # LLMClient (local; gateway desligado)
+    acervo/               # leitura e escrita atômica de arquivos, consultas DuckDB
+    exportar/             # site (data/runs e data/<colecao>), revisão
+    cli.py
   avaliacao/
     conjunto-ouro/        # itens rotulados para medir precisão
-    relatorios/
 ```

@@ -93,28 +93,34 @@ classificar e extrair (tipo de ato, órgão, prazo, valor, público) → verific
 
 ### Processamento (sem IA)
 
-1. Baixar a carga do mês (job mensal; guardar o hash de cada arquivo).
-2. Ler `Estabelecimentos` em *streaming* (DuckDB ou Polars direto dos CSVs, que usam `;` e
-   codificação latin-1) e filtrar:
-   - **município**: atenção, a Receita usa **código próprio de município** (tabela `Municipios`),
-     não o IBGE. Manter uma tabela de equivalência Receita ↔ IBGE;
-   - **CNAE principal ou secundário** na lista de tecnologia (configurável, ex.: divisão 62
-     “atividades dos serviços de TI”, 63 “serviços de informação”, partes de 26, 61 e 72);
-   - **data de início de atividade** no mês de referência;
-   - **situação cadastral** ativa.
-3. Juntar com `Empresas` (razão social, natureza jurídica, porte) e `Simples` (opção pelo Simples/MEI).
-4. Gravar como itens `empresas` e **agregados** (por município, CNAE e mês).
+**Decisão: coletar e organizar tudo; escolher o que exibir depois.**
 
-### Cuidado com dados pessoais (LGPD)
+1. Baixar a carga do mês completa (job mensal; guardar o hash de cada arquivo).
+2. Converter **todos** os arquivos para Parquet no acervo local (`acervo/cnpj/AAAA-MM/`, particionado
+   por UF), com DuckDB direto dos CSVs (separador `;`, codificação latin-1). Isso preserva a base
+   nacional inteira, inclusive `Socios`, `Simples` e as tabelas de domínio, para usos futuros, e
+   ocupa poucos GB em disco.
+3. Gerar **visões** a partir dessa base, todas definidas por configuração (`territorios.csv` e `temas.yaml`):
+   - **novas empresas no mês** por território prioritário (data de início de atividade no mês);
+   - **empresas de tecnologia** pelos CNAEs dos temas, principal ou secundário;
+   - **agregados** por município, CNAE, porte, natureza jurídica e mês.
+   - Atenção: a Receita usa **código próprio de município** (tabela `Municipios`), não o IBGE.
+     Manter uma tabela de equivalência Receita ↔ IBGE.
+4. Gravar as visões como itens da coleção `empresas` (com todos os campos da fonte) e como agregados.
+5. A **exportação** para o site aplica a política de exibição (doc 06): hoje, listar todas as
+   empresas das visões, incluindo empresários individuais e MEI, como você decidiu.
 
-- **Empresário individual e MEI** costumam ter o **nome da pessoa** (e às vezes parte do CPF) na
-  razão social. Recomendação: **publicar apenas agregados** para naturezas jurídicas de pessoa
-  física (empresário individual, MEI) e listar nominalmente apenas pessoas jurídicas (Ltda., S.A.,
-  SLU etc.).
-- **Não publicar** a tabela de sócios. Ela pode ser usada internamente só para contagens.
-- Telefone e e-mail do estabelecimento **não** são exibidos.
-- Detalhes no [doc 09](09-qualidade-riscos-e-conformidade.md).
+### Dados pessoais (LGPD)
 
+Guardar tudo no acervo é compatível com a decisão de escolher depois o que mostrar, mas a base contém
+**dados pessoais**: nome de empresários individuais e MEI na razão social, nome e parte do CPF de
+sócios, telefone e e-mail. Por isso:
+
+- o **acervo fica privado** (máquina local e backup), fora do repositório público;
+- a **política de exibição** é revisada antes de cada nova plataforma ou campo publicado;
+- o site mantém um **canal de correção e remoção** (e-mail da ATPG) e um processo para atendê-lo.
+
+Detalhes no [doc 09](09-qualidade-riscos-e-conformidade.md).
 ### Usos no portal
 
 - “Novas empresas de tecnologia em Ponta Grossa”: lista de PJs e gráfico mensal.
@@ -122,6 +128,8 @@ classificar e extrair (tipo de ato, órgão, prazo, valor, público) → verific
 - Indicadores para a ATPG: crescimento do setor por município e CNAE.
 
 ## Alertas (comum às três coleções)
+
+> **Decisão atual: sem alertas por enquanto.** O desenho abaixo fica registrado para uma fase futura.
 
 - Assinatura = filtro salvo (coleção + território + tema + palavra-chave) + canal (e-mail, RSS, WhatsApp).
 - Gatilho: item novo ou **mudança relevante** (prazo prorrogado, licitação suspensa, evento cancelado).

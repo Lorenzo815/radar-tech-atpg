@@ -1,0 +1,101 @@
+# Temas do Radar Tech. Os ids seguem os 12 temas já usados pelo site (src/lib/normalize.ts, THEME_ORDER).
+# Campos:
+#   peso                  1 (normal) a 3 (foco). Multiplica a prioridade do território na geração de consultas.
+#   termos_pt / termos_en palavras-chave e sinônimos para busca e para os classificadores
+#   cnae                  subclasses CNAE (visões de empresas). Vazio = o tema não define empresas
+#   termos_licitacao      termos que marcam uma licitação ou ato público como deste tema
+#   excluir               termos que indicam falso positivo
+# Para focar em algo novo: aumente o peso ou adicione um tema. Nada mais precisa mudar.
+
+versao: 1
+
+temas:
+  ai:
+    nome: Inteligência artificial
+    peso: 2
+    termos_pt: [inteligência artificial, IA generativa, aprendizado de máquina, agentes de IA, LLM]
+    termos_en: [artificial intelligence, machine learning, generative AI, AI agents]
+    termos_licitacao: [inteligência artificial, chatbot, assistente virtual]
+
+  software:
+    nome: Desenvolvimento de software
+    peso: 2
+    termos_pt: [desenvolvimento de software, programação, desenvolvedores, devops, front-end, back-end]
+    termos_en: [software development, developers, devops, javascript, python, java]
+    cnae: ["6201-5/01", "6201-5/02", "6202-3/00", "6203-1/00"]
+    termos_licitacao: [desenvolvimento de sistema, licença de software, fábrica de software, sistema de gestão]
+
+  data:
+    nome: Dados e analytics
+    peso: 1
+    termos_pt: [ciência de dados, engenharia de dados, business intelligence, analytics]
+    termos_en: [data science, data engineering, analytics]
+    cnae: ["6311-9/00"]
+    termos_licitacao: [business intelligence, painel de dados, tratamento de dados]
+
+  cloud_infra:
+    nome: Nuvem e infraestrutura
+    peso: 1
+    termos_pt: [computação em nuvem, infraestrutura, redes, data center, telecomunicações]
+    termos_en: [cloud, kubernetes, infrastructure, networking]
+    cnae: ["6110-8/01", "6120-5/01", "6190-6/01", "6190-6/99", "6319-4/00"]
+    termos_licitacao: [computação em nuvem, data center, link de internet, fibra óptica, conectividade]
+
+  security:
+    nome: Segurança da informação
+    peso: 1
+    termos_pt: [segurança da informação, cibersegurança, LGPD, privacidade]
+    termos_en: [cybersecurity, infosec, security]
+    termos_licitacao: [firewall, antivírus, segurança da informação, certificado digital]
+
+  hardware:
+    nome: Hardware, IoT e eletrônica
+    peso: 1
+    termos_pt: [internet das coisas, IoT, eletrônica, robótica, sistemas embarcados, drones]
+    termos_en: [IoT, embedded, robotics, hardware]
+    cnae: ["2610-8/00", "2621-3/00", "2622-1/00", "9511-8/00"]
+    termos_licitacao: [computadores, notebooks, equipamentos de informática, sensores]
+
+  startups:
+    nome: Startups e inovação
+    peso: 2
+    termos_pt: [startup, empreendedorismo, inovação, pitch, demo day, aceleração, investimento anjo]
+    termos_en: [startup, venture capital, pitch, accelerator]
+    termos_licitacao: [inovação, startup, encomenda tecnológica, CPSI]
+    excluir: [inovação em culinária]
+
+  govtech:
+    nome: Governo digital e cidades inteligentes
+    peso: 2
+    termos_pt: [governo digital, cidade inteligente, govtech, transformação digital no setor público]
+    termos_en: [govtech, smart city, digital government]
+    termos_licitacao: [cidade inteligente, governo digital, plataforma digital, iluminação inteligente]
+
+  academic:
+    nome: Ciência e pesquisa
+    peso: 1
+    termos_pt: [congresso científico, simpósio, pesquisa em computação, semana acadêmica, UEPG, UTFPR]
+    termos_en: [conference, symposium, research]
+    cnae: ["7210-0/00"]
+    termos_licitacao: [pesquisa e desenvolvimento, P&D]
+
+  community:
+    nome: Comunidades e meetups
+    peso: 2
+    termos_pt: [meetup, comunidade de tecnologia, hackathon, encontro de desenvolvedores, grupo de usuários]
+    termos_en: [meetup, hackathon, user group, community]
+
+  verticals:
+    nome: Tecnologia em setores (agro, indústria, saúde, educação)
+    peso: 2   # agritech e indústria 4.0 são fortes nos Campos Gerais
+    termos_pt: [agritech, agro digital, indústria 4.0, healthtech, edtech, fintech, agricultura de precisão]
+    termos_en: [agtech, industry 4.0, healthtech, edtech, fintech]
+    termos_licitacao: [telemedicina, plataforma educacional, agricultura de precisão]
+
+  careers:
+    nome: Carreira e formação
+    peso: 1
+    termos_pt: [carreira em tecnologia, bootcamp, curso de programação, mulheres na tecnologia, feira de empregos]
+    termos_en: [tech careers, bootcamp, women in tech]
+    cnae: ["8599-6/03"]
+    termos_licitacao: [capacitação em tecnologia, curso de informática]

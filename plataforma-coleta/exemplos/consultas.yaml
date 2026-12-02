@@ -1,0 +1,62 @@
+# Modelos de consulta para a busca na web (Brave) e regras de orçamento.
+# A geração de consultas combina:
+#   territorios.csv (prioridade) × temas.yaml (peso) × formatos × modelos × janela de datas
+# e ordena por prioridade × peso × rendimento histórico (acervo/buscas/), cortando pelo orçamento.
+
+versao: 1
+
+orcamento:
+  consultas_por_mes: 3000          # ~US$ 10/mês na Brave, contando o crédito gratuito (confirmar na fase 0)
+  reserva_percentual: 10           # sobra para campanhas e testes
+  cache_dias: 7                    # mesma consulta normalizada não é paga duas vezes na semana
+  parar_ao_atingir: true
+  distribuicao:                    # fatias do orçamento mensal (doc 08)
+    eventos: 1800
+    planejador: 600
+    noticias: 300
+  limite_por_celula: 6             # máximo de consultas por (território, tema) no mês
+
+# Variáveis disponíveis: {tema} (termos_pt/termos_en), {cidade}, {uf}, {regiao}, {formato}, {mes}, {ano}
+colecoes:
+  eventos:
+    formatos: [conferência, congresso, meetup, hackathon, workshop, "demo day", feira, summit, "semana acadêmica"]
+    janela: { de: hoje, ate: hoje+180d }
+    modelos:
+      - id: formato-tema-cidade
+        texto: "{formato} {tema} {cidade} {ano}"
+        territorios: { tipo: [municipio], prioridade_minima: 2 }
+      - id: inscricoes-uf
+        texto: "inscrições {formato} {tema} {uf} {mes} {ano}"
+        territorios: { tipo: [uf], prioridade_minima: 2 }
+      - id: regiao
+        texto: "evento de tecnologia {regiao} {ano}"
+        territorios: { tipo: [regiao], prioridade_minima: 3 }
+      - id: plataforma-sympla
+        texto: "site:sympla.com.br {tema} {cidade}"
+        territorios: { tipo: [municipio], prioridade_minima: 3 }
+      - id: plataforma-even3
+        texto: "site:even3.com.br {tema} {uf}"
+        territorios: { tipo: [uf], prioridade_minima: 2 }
+      - id: nacional-en
+        texto: "{tema} conference Brazil {ano}"
+        territorios: { tipo: [pais] }
+        idioma: en
+
+  noticias:
+    janela: { de: hoje-7d, ate: hoje }
+    modelos:
+      - id: noticia-cidade
+        texto: "{tema} {cidade} notícia"
+        territorios: { tipo: [municipio, regiao], prioridade_minima: 3 }
+        parametros_brave: { freshness: pw }   # última semana
+
+# Reforços temporários: somam peso enquanto estiverem válidos.
+campanhas:
+  - id: fomento-pr-dezembro
+    descricao: Reforçar editais de fomento e programas de inovação no Paraná
+    valida_ate: 2026-12-31
+    colecoes: [noticias, eventos]
+    temas: { startups: +1, govtech: +1 }
+    territorios: { PR: +1 }
+    modelos_extras:
+      - texto: "edital inovação {uf} {ano} inscrições abertas"

@@ -24,13 +24,13 @@ de um agente de IA** para uma **plataforma de coleta contínua, escalável e aud
    (busca + crawler + feeds).
 3. **Google Vertex não é a peça certa para descobrir a web.** A *Custom Search JSON API* está fechada
    para novos clientes e será encerrada em 1º/01/2027. O Vertex AI Search (renomeado *Agent Search*
-   em 2026) indexa **o seu próprio conteúdo**, não a web inteira. Para descoberta, a recomendação é
-   uma API de busca independente (Brave, Serper ou Exa) **atrás de uma interface própria**, para que
-   o provedor possa ser trocado.
-4. **IA híbrida com roteamento por custo.** A maior parte do volume (triagem, extração, resumo) roda
-   em um modelo aberto local, o **gpt-oss-20b** (Apache 2.0, ~16 GB), servido com vLLM ou Ollama.
-   Casos difíceis, o planejador e as avaliações sobem para modelos maiores via **Vercel AI Gateway**,
-   que não cobra markup sobre tokens. As duas rotas usam a mesma interface compatível com OpenAI.
+   em 2026) indexa **o seu próprio conteúdo**, não a web inteira. A descoberta usa a **Brave Search
+   API** (~3.000 consultas/mês dentro do orçamento de **US$ 10/mês**), atrás de uma interface própria.
+   O foco em cidades e temas vem de arquivos de configuração expansíveis (doc 04).
+4. **Tudo local, sem banco.** Toda a IA roda no **gpt-oss-20b** (Apache 2.0, ~16 GB) numa GPU própria
+   de 16–24 GB, com Ollama ou vLLM, em níveis de raciocínio baixo, médio e alto. O acervo é um
+   conjunto de **arquivos (JSONL e Parquet) consultados com DuckDB**. A rota do Vercel AI Gateway
+   existe, mas fica desligada. Casos que o modelo não resolve vão para **voluntários da ATPG**.
 5. **Laço agêntico com orçamento.** Um *planejador* lê a matriz de cobertura (geografia × tema ×
    coleção), identifica lacunas e gera novas buscas e crawls, com limite de custo e critérios de
    parada. Ele substitui a rodada única do agente atual.
@@ -45,14 +45,15 @@ de um agente de IA** para uma **plataforma de coleta contínua, escalável e aud
 | 02 | [Arquitetura](02-arquitetura.md) | Componentes, fluxo de dados, filas, contratos entre etapas |
 | 03 | [Fontes por coleção](03-fontes-por-colecao.md) | Onde e como coletar cada coleção, frequência e método |
 | 04 | [Descoberta e crawling](04-descoberta-e-crawling.md) | APIs de busca (comparativo), crawler, politeness, deduplicação, detecção de mudanças |
-| 05 | [Pipeline de IA](05-pipeline-de-ia.md) | Tarefas atômicas, roteamento local × gateway, laço planejador, avaliação |
-| 06 | [Modelo de dados](06-modelo-de-dados.md) | Esquema Postgres, contratos JSON, proveniência, saída para o site |
-| 07 | [Governo: licitações e dados públicos](07-governo-licitacoes-e-dados-publicos.md) | PNCP, Compras.gov.br, diários oficiais, Receita Federal, alertas |
-| 08 | [Infraestrutura, custos e operação](08-infraestrutura-custos-e-operacao.md) | Onde roda cada peça, estimativas de custo, observabilidade |
-| 09 | [Qualidade, riscos e conformidade](09-qualidade-riscos-e-conformidade.md) | LGPD, direitos autorais, robots/ToS, alucinação, métricas de qualidade |
+| 05 | [Pipeline de IA](05-pipeline-de-ia.md) | Tarefas atômicas, níveis de raciocínio do modelo local, laço planejador, avaliação |
+| 06 | [Modelo de dados](06-modelo-de-dados.md) | Acervo em arquivos + DuckDB, contratos JSON, política de exibição, saída para o site |
+| 07 | [Governo: licitações e dados públicos](07-governo-licitacoes-e-dados-publicos.md) | PNCP, Compras.gov.br, diários oficiais, Receita Federal (CNPJ completo) |
+| 08 | [Infraestrutura, custos e operação](08-infraestrutura-custos-e-operacao.md) | Máquina local, orçamento de US$ 10/mês, agendamento, backup, observabilidade |
+| 09 | [Qualidade, riscos e conformidade](09-qualidade-riscos-e-conformidade.md) | Revisão por voluntários, LGPD, direitos autorais, robots/ToS, alucinação |
 | 10 | [Roadmap](10-roadmap.md) | Fases, entregas e critérios de aceite |
-| 11 | [Decisões em aberto](11-decisoes-em-aberto.md) | Perguntas que precisam de resposta antes ou durante a implementação |
+| 11 | [Decisões](11-decisoes-em-aberto.md) | Decisões tomadas e perguntas que ainda estão em aberto |
 | — | [exemplos/registro-de-fontes.yaml](exemplos/registro-de-fontes.yaml) | Exemplo do registro declarativo de fontes |
+| — | [exemplos/territorios.csv](exemplos/territorios.csv) · [temas.yaml](exemplos/temas.yaml) · [consultas.yaml](exemplos/consultas.yaml) | Configuração do foco: onde, sobre o quê e como buscar |
 
 ## Visão geral em uma imagem
 
@@ -72,12 +73,13 @@ flowchart LR
   X --> V[Verificação: regras e evidência]
   V --> E[Deduplicação e entidades]
   E --> N[Enriquecimento]
-  N --> DB[(Banco: itens publicáveis)]
+  N --> DB[(Acervo: arquivos + DuckDB)]
   DB --> Q[Avaliação e cobertura]
   Q --> P
   DB --> J[Exportação JSON e API]
   J --> Site[Site Radar Tech]
-  DB --> Al[Alertas]
+  V -->|dúvida| H[Voluntários ATPG]
+  H --> E
 ```
 
 ## Relação com o site atual

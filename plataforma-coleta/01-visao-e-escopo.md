@@ -56,10 +56,10 @@ e não texto no prompt.
 3. **Pipeline de IA em etapas atômicas**, reexecutáveis por documento e versionadas (prompt, modelo, esquema).
 4. **Identidade estável** dos itens entre execuções, com histórico de mudanças (data, local, status, preço).
 5. **Planejador** que gera novas buscas e crawls para lacunas de cobertura, com orçamento.
-6. **Fila de revisão humana** para baixa confiança e conflitos entre fontes.
+6. **Fila de revisão pelos voluntários da ATPG** para baixa confiança e conflitos entre fontes.
 7. **Exportação** no formato do site (`data/runs/*.json`) e uma API de leitura para as novas coleções.
 8. **Alertas** por coleção e filtro (ex.: “licitação de TI aberta em Ponta Grossa”), por e-mail,
-   RSS ou WhatsApp.
+   RSS ou WhatsApp. **Fora do escopo inicial** (decisão 11 do doc 11).
 
 ## Requisitos não funcionais
 
@@ -67,7 +67,7 @@ e não texto no prompt.
 | --- | --- |
 | Frescor | Licitações: diário. Eventos: diário para fontes conhecidas e semanal para descoberta. Notícias: de hora em hora. CNPJ: mensal |
 | Precisão | ≥ 95% dos campos essenciais corretos em amostra auditada (doc 09) |
-| Custo | Previsível e limitado por orçamento mensal configurável, com parada automática ao atingi-lo |
+| Custo | **US$ 10/mês** (busca Brave); IA local sem custo por token; parada automática ao atingir o limite |
 | Reprodutibilidade | Qualquer item publicado pode ser reconstruído a partir dos documentos brutos guardados |
 | Portabilidade | Provedores de busca e de modelo intercambiáveis por configuração |
 | Conformidade | Respeito a robots.txt e limites das fontes, LGPD e direitos autorais (doc 09) |

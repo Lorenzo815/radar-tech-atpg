@@ -1,5 +1,5 @@
 # Exemplo do registro declarativo de fontes.
-# Cada entrada descreve O QUE coletar; o estado da execução (ETag, cursor, erros) fica no banco.
+# Cada entrada descreve O QUE coletar; o estado da execução (ETag, cursor, erros) fica em acervo/estado/.
 # Campos comuns:
 #   id            identificador estável
 #   colecao       eventos | noticias | licitacoes | info_publica | empresas
@@ -31,7 +31,7 @@ fontes:
       tamanhoPagina: 50
     frequencia: "0 7,12,17 * * *"
     limites: { requisicoes_por_minuto: 30 }
-    pos_processamento: [classificar_tecnologia, alertas]
+    pos_processamento: [classificar_tecnologia]
 
   - id: pncp-publicacao-campos-gerais
     colecao: licitacoes
@@ -50,14 +50,16 @@ fontes:
     tipo: api
     descricao: Carga mensal dos dados abertos do CNPJ (Receita Federal)
     origem: https://www.gov.br/receitafederal/dados   # partir do repositório oficial; o link de download muda
-    filtros:
-      municipios: "{territorios_prioritarios.campos_gerais}"   # converter IBGE -> código Receita
-      cnae_prefixos: ["62", "63", "2610", "2621", "6110", "6120", "6190", "7210"]
-      situacao_cadastral: ativa
-      inicio_atividade: mes_de_referencia
-    publicacao:
-      nominal_apenas_para_pj: true      # empresário individual e MEI apenas em agregados (LGPD)
-      ocultar: [telefone, email, socios]
+    # Coleta: carga COMPLETA (todas as UFs, inclusive Sócios) em Parquet em acervo/cnpj/AAAA-MM/.
+    # Os filtros abaixo definem apenas as VISÕES geradas a partir do acervo.
+    visoes:
+      - id: tecnologia-campos-gerais
+        municipios: "{territorios_prioritarios.campos_gerais}"   # converter IBGE -> código Receita
+        cnae: "{temas.*.cnae}"                                    # CNAEs vêm de temas.yaml
+        situacao_cadastral: ativa
+        inicio_atividade: mes_de_referencia
+    # O que aparece no site é decidido em config/publicacao.yaml (docs 06 e 09).
+    # Decisão atual: listar todas as empresas por nome, inclusive MEI; sem sócios e contatos.
     frequencia: "0 3 10 * *"
 
   # ---------- Informações públicas ----------
@@ -98,10 +100,8 @@ fontes:
       - "{formato} {tema} {cidade} {ano}"
       - "inscrições {formato} {tema} {uf} {mes} {ano}"
       - "site:sympla.com.br {tema} {cidade}"
-    dimensoes:
-      territorios: prioridade >= 2
-      temas: taxonomia_12_temas
-      formatos: [conferência, meetup, hackathon, workshop, "demo day", "chamada"]
-    orcamento: { consultas_por_semana: 3000, resultados_por_consulta: 10 }
+    # Territórios, temas, modelos de consulta e orçamento vêm de territorios.csv, temas.yaml e consultas.yaml.
+    configuracao: { territorios: territorios.csv, temas: temas.yaml, consultas: consultas.yaml }
+    orcamento: { consultas_por_mes: 1800, resultados_por_consulta: 10 }   # parte dos ~3.000/mês (doc 08)
     cache_dias: 7
     frequencia: "0 2 * * 0"

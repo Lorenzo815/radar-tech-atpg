@@ -18,7 +18,7 @@ O objetivo de longo prazo é que **a busca na web encolha**: cada descoberta boa
 | Provedor | Índice | Preço de referência | Prós | Contras |
 | --- | --- | --- | --- | --- |
 | **Google Custom Search JSON API** | Google (filtrado) | US$ 5 / 1.000 | Qualidade Google | **Fechada a novos clientes; encerra em 01/01/2027.** Descartada |
-| **Vertex AI Search** (renomeado *Agent Search*) | **Seus dados** (sites próprios ou até ~50 domínios) | US$ 1,50 (Standard) a 4,00 (Enterprise) / 1.000 + armazenamento | Busca semântica sobre um conjunto **fixo** de sites | **Não busca a web aberta.** Útil só para indexar um corpus que já temos, o que Postgres FTS e pgvector também fazem |
+| **Vertex AI Search** (renomeado *Agent Search*) | **Seus dados** (sites próprios ou até ~50 domínios) | US$ 1,50 (Standard) a 4,00 (Enterprise) / 1.000 + armazenamento | Busca semântica sobre um conjunto **fixo** de sites | **Não busca a web aberta.** Útil só para indexar um corpus que já temos, o que o DuckDB sobre o acervo também faz |
 | Grounding com Google Search (Gemini) | Google | ~US$ 14 / 1.000 após cota gratuita | Respostas com fontes | Devolve resposta, não lista de resultados; caro para descoberta em massa |
 | **Brave Search API** | Independente | ~US$ 5 / 1.000 (há créditos gratuitos mensais) | Índice próprio, termos de uso claros, bom para pt-BR | Cobertura local menor que a do Google em sites pequenos |
 | **Serper** (resultados Google via SERP) | Google | ~US$ 0,30–1,00 / 1.000 conforme plano | Muito barato, resultados “do Google” | Raspagem de SERP: zona cinzenta jurídica e de ToS |
@@ -28,32 +28,52 @@ O objetivo de longo prazo é que **a busca na web encolha**: cada descoberta boa
 
 > Preços mudam com frequência; confirmar na fase 0. As fontes usadas estão nas [referências](#referências).
 
-### Recomendação
+### Decisão
 
-- **Interface `SearchProvider`** com `search(query, locale, recency, site?) -> list[Result]`.
-- **Primário: Brave** (independente e com termos claros). **Secundário: Serper** para
-  comparação de qualidade numa amostra, decidindo depois se vale manter. **Exa** opcional para
-  “encontre páginas parecidas com estas 20 fontes boas”.
-- **Cache de consultas** (chave: consulta normalizada + provedor + janela de 7 dias) e
-  **deduplicação de URLs** antes de qualquer download.
-- Vertex (*Agent Search*) só faz sentido se quisermos busca semântica **sobre o nosso próprio
-  acervo** sem manter pgvector. Hoje não recomendamos.
+- **Provedor único: Brave**, atrás de uma interface `SearchProvider`
+  (`search(query, locale, recency, site?) -> list[Result]`), para que outro provedor possa ser
+  adicionado no futuro sem mexer no restante.
+- **Orçamento: US$ 10/mês.** Com ~US$ 5 por 1.000 consultas mais o crédito gratuito mensal
+  (equivalente a ~1.000 consultas; confirmar na fase 0), são **~3.000 consultas/mês, ~100/dia**.
+  Isso obriga a priorizar: fontes fixas primeiro, busca só para descoberta e lacunas.
+- **Cache de consultas** (consulta normalizada, válida por 7 dias) e **deduplicação de URLs** antes de qualquer download.
+- **Vertex não entra.** Veja a explicação abaixo.
 
-## Geração de consultas
+### Por que o Vertex não ajuda a “focar” a busca
 
-As consultas são geradas a partir de **dados**, não de um prompt gigante:
+O Vertex AI Search (*Agent Search*) é um **mecanismo de busca sobre conteúdo que você mesmo
+indexa** (seus documentos ou até ~50 sites escolhidos). Ele **não** descobre páginas novas na web e
+**não** decide sobre quais cidades ou temas buscar. O que você quer (adicionar um tema ou uma cidade
+e o sistema passar a buscar mais sobre isso) é responsabilidade da **nossa configuração**, explicada a seguir.
+
+## Foco expansível: temas, territórios e consultas como configuração
+
+Toda a estratégia de busca nasce de três arquivos (veja os [exemplos](exemplos/)):
+
+| Arquivo | O que define | Exemplo de mudança | Efeito automático |
+| --- | --- | --- | --- |
+| [`territorios.csv`](exemplos/territorios.csv) | Cidades e regiões, código IBGE, hierarquia, **prioridade**, apelidos | Adicionar Guarapuava com prioridade 2 | Novas consultas de busca para eventos e notícias; filtros de licitações (PNCP por município) e de CNPJ; busca no diário oficial; nova linha na matriz de cobertura |
+| [`temas.yaml`](exemplos/temas.yaml) | Temas com palavras-chave pt/en, sinônimos, **CNAEs**, termos de licitação e **peso** | Adicionar o tema “energia solar” ou aumentar o peso de “agritech” | Novas consultas; classificador de licitações e notícias passa a reconhecer o tema; empresas desses CNAEs entram no filtro |
+| [`consultas.yaml`](exemplos/consultas.yaml) | Modelos de consulta por coleção, formatos de evento, **orçamento por célula** | Adicionar o modelo `"{tema} {cidade} meetup"` | Passa a ser usado na próxima rodada, com rendimento medido |
+
+A combinação gera as consultas:
 
 ```text
-territórios (IBGE, prioridade)  ×  temas (taxonomia)  ×  formatos (evento, chamada, hackathon…)
-×  idiomas (pt, en)  ×  janela (mês atual, próximos 3 meses, ano)
+territórios (prioridade)  ×  temas (peso)  ×  formatos  ×  modelos de consulta  ×  janela de datas
+→ lista de consultas ordenada por (prioridade × peso × rendimento histórico)
+→ cortada pelo orçamento do mês
 ```
 
-- Modelos de consulta por coleção, ex.: `"{formato} {tema} {cidade} {ano}"`,
-  `"inscrições {formato} {tema} {estado} {mês} {ano}"`, `site:sympla.com.br {tema} {cidade}`.
-- **Orçamento por célula**: Ponta Grossa e Campos Gerais recebem mais consultas que um estado
-  sem histórico de eventos.
-- **Aprendizado**: guardar o rendimento de cada consulta (itens publicáveis ÷ resultados). Modelos de
-  baixo rendimento perdem prioridade, e o planejador propõe variações para os de alto rendimento.
+- **Prioridade e peso definem o foco.** Ponta Grossa (prioridade 3) × agritech (peso 2) recebe
+  muito mais consultas que um estado distante × um tema de peso 1. Para “focar” em algo novo, basta
+  aumentar a prioridade ou o peso.
+- **Aprendizado**: o rendimento de cada consulta (itens publicáveis ÷ resultados) fica em
+  `acervo/buscas/`. Modelos de baixo rendimento perdem espaço no orçamento; o planejador propõe
+  variações dos que rendem bem.
+- **Foco temporário**: `consultas.yaml` aceita campanhas com data de validade, por exemplo
+  “dezembro: reforçar editais de fomento no PR”.
+- **Os mesmos arquivos valem para todas as coleções**, inclusive as que não usam busca: os
+  territórios filtram o PNCP, o CNPJ e os diários oficiais; os temas alimentam os classificadores.
 
 ## Crawler
 
@@ -97,6 +117,39 @@ territórios (IBGE, prioridade)  ×  temas (taxonomia)  ×  formatos (evento, ch
 Itens **em análise** (sem data ou local) e eventos futuros são **revisitados** com frequência
 decrescente: diária na primeira semana, depois semanal. Mudanças relevantes (data, local, status
 “cancelado”, abertura de inscrições) geram nova extração e entram no histórico do item.
+
+## Plataformas de inscrição (Sympla, Even3, Doity, Meetup, Luma)
+
+Na execução atual, ~90 eventos vieram dessas plataformas. **Decisão**: coletar as **páginas
+públicas de eventos** em **baixa frequência** e, em paralelo, buscar uma **parceria via ATPG**.
+
+**Como coletamos**
+
+- Só páginas públicas de evento e listagens públicas por cidade ou categoria; nada atrás de login.
+- Respeito a `robots.txt`; no máximo uma visita por página por dia (eventos futuros) e
+  semanal para listagens; poucas requisições simultâneas por domínio; User-Agent identificado
+  com contato da ATPG.
+- Prioridade para dados estruturados que a própria página publica (JSON-LD `schema.org/Event`, Open Graph).
+- Se uma plataforma pedir para parar, paramos (lista de bloqueio no `fontes.yaml`).
+
+**O que é a “parceria via ATPG”**
+
+A ATPG é uma associação que representa o ecossistema de tecnologia de Ponta Grossa. Isso lhe dá
+legitimidade para pedir às plataformas uma forma **oficial** de acesso, em vez de depender só da coleta:
+
+1. **Contato formal** (e-mail ou ofício da ATPG) explicando o Radar Tech: gratuito, sem fins
+   comerciais, divulga eventos e leva público às páginas de inscrição delas.
+2. **O que pedir** (qualquer uma das opções resolve):
+   - autorização por escrito para coletar as páginas públicas de eventos de tecnologia;
+   - acesso a uma **API, feed ou exportação** de eventos por categoria e cidade, se a plataforma tiver ou puder oferecer;
+   - um programa de parceiros ou afiliados, se existir.
+3. **Contrapartidas que a ATPG pode oferecer**: link direto e atribuição para a página de
+   inscrição, divulgação dos eventos nos canais da associação e relatórios de cliques.
+4. **Plano B com organizadores**: pedir a universidades, comunidades e à prefeitura que enviem
+   seus eventos (formulário no site ou feed RSS da agenda deles), reduzindo a dependência das plataformas.
+
+Benefícios: segurança jurídica (sem dúvida sobre termos de uso), dados melhores (preço, imagem,
+vagas) e menos crawling. Enquanto não houver resposta, a coleta de baixa frequência continua.
 
 ## Referências
 
