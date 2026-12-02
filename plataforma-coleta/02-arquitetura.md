@@ -163,16 +163,18 @@ plataforma-coleta/
     temas.yaml            # taxonomia: palavras-chave pt/en, CNAEs, termos de licitação
     territorios.csv       # IBGE, hierarquia, prioridade, apelidos
     consultas.yaml        # modelos de consulta e orçamento por célula
+    gatilhos.yaml         # regras que geram novas passadas (doc 12)
     publicacao.yaml       # política de exibição por coleção e destino
   radar/
     conectores/           # pncp.py, compras_gov.py, querido_diario.py, rfb_cnpj.py, rss.py
     busca/                # interface + brave.py
     crawler/              # fetch http, render navegador, robots, limites por domínio
     ia/
-      tarefas/            # triagem, extracao, verificacao, resolucao, resumo, planejador
+      tarefas/            # triagem, extracao, verificacao, resolucao, resumo, proximos_passos, planejador
       esquemas/           # modelos Pydantic por coleção
       prompts/            # prompts versionados (arquivo + hash)
       cliente.py          # LLMClient (local; gateway desligado)
+    passadas/             # gatilhos, fila de tarefas, deduplicação, cotas e profundidade
     acervo/               # leitura e escrita atômica de arquivos, consultas DuckDB
     exportar/             # site (data/runs e data/<colecao>), revisão
     cli.py

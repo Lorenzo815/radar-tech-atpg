@@ -26,7 +26,7 @@ gantt
 
 **Entregas**
 - Projeto Python (`radar`), com linha de comando, escrita atômica de arquivos e leitura via DuckDB.
-- `config/` com `territorios.csv`, `temas.yaml`, `consultas.yaml`, `fontes.yaml` e `publicacao.yaml`.
+- `config/` com `territorios.csv`, `temas.yaml`, `consultas.yaml`, `fontes.yaml`, `gatilhos.yaml` e `publicacao.yaml`.
 - `LLMClient` apontando para o Ollama ou vLLM local, com saída estruturada validada por Pydantic.
 - `SearchProvider` com Brave, contador de orçamento e cache.
 - **Medições**: vazão do gpt-oss-20b na GPU (documentos por hora em triagem e extração),
@@ -47,7 +47,10 @@ Fontes fixas, **pouca ou nenhuma IA**, tudo no acervo:
 | Empresas | Carga mensal completa do CNPJ em Parquet; visões por território e CNAE |
 | Informações públicas | Querido Diário (ou crawler do diário de Ponta Grossa) com termos de `temas.yaml`; editais de fomento por RSS e crawler |
 | Notícias | RSS de uma lista curada de veículos e órgãos regionais |
-| Eventos | Revisita das URLs da execução atual e JSON-LD/Open Graph das plataformas, em baixa frequência |
+| Eventos | Revisita das URLs da execução atual e JSON-LD/Open Graph das páginas públicas das plataformas, em baixa frequência |
+
+Novas passadas só **por regra** nesta fase ([doc 12](12-extracao-enriquecimento-e-novas-passadas.md)):
+detalhes, anexos e atualizações de licitações de tecnologia; diferenças mensais do CNPJ; revisitas de eventos.
 
 **Aceite**
 - As cinco coleções acumulam dados no acervo diariamente (com a máquina ligada).
@@ -58,6 +61,7 @@ Fontes fixas, **pouca ou nenhuma IA**, tudo no acervo:
 **Entregas**
 - Triagem, extração, verificação por evidência literal, resolução e resumo para eventos e notícias.
 - IA N1 para os casos ambíguos de licitações e informações públicas.
+- Tarefa `proximos_passos` (sugestão de novas passadas por item) e gatilhos de eventos e notícias (doc 12).
 - Descoberta de eventos por busca (território × tema) com o orçamento do mês.
 - **Exportador no formato `data/runs`**, para que o site funcione sem mudanças.
 - Rodar em **paralelo** com o agente atual por duas semanas e comparar.
@@ -89,7 +93,7 @@ Com os dados acumulados, **escolher o que exibir** e criar as páginas:
 ## Depois
 
 - Alertas (e-mail, RSS e WhatsApp), hoje fora do escopo.
-- Parcerias de dados com plataformas de eventos e com a prefeitura (doc 04).
+- Parcerias de dados com plataformas de eventos e com a prefeitura (opcional; nada depende disso).
 - Formulário para organizadores cadastrarem eventos.
 - Rota do AI Gateway para tarefas específicas, se a qualidade local não bastar.
 - Coleta 24/7 fora da máquina local (doc 08).

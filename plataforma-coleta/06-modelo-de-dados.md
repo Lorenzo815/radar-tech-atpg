@@ -34,11 +34,13 @@ acervo/                               # fora do repositório público (dados pri
   execucoes-ia/AAAA-MM-DD.jsonl       # auditoria de cada chamada de modelo
   buscas/AAAA-MM.jsonl                # consultas feitas, resultados e rendimento (cache e planejador)
   revisao/pendentes.jsonl             # itens aguardando voluntários
+  tarefas/fila.jsonl                  # novas passadas pendentes (doc 12)
+  tarefas/AAAA-MM.jsonl               # tarefas executadas: gerador, geração, custo, resultado
   estado/fontes.json                  # por fonte: último sucesso, ETag, cursor, erros
   cnpj/AAAA-MM/                       # carga mensal da Receita convertida para Parquet (por UF)
   orcamento/AAAA-MM.json              # gasto acumulado de buscas no mês
 config/                               # versionado no repositório
-  fontes.yaml  temas.yaml  territorios.csv  consultas.yaml
+  fontes.yaml  temas.yaml  territorios.csv  consultas.yaml  gatilhos.yaml  publicacao.yaml
 exportacoes/ → repositório do site     # só o que for publicado (ver abaixo)
 ```
 

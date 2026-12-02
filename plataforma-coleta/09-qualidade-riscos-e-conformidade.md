@@ -81,7 +81,8 @@ Como a plataforma roda localmente, os voluntários não acessam a máquina. A fi
 
 - Respeitar `robots.txt` e os limites de taxa; User-Agent identificado com contato.
 - Ler os **termos de uso** das plataformas de inscrição (Sympla, Even3, Meetup…) antes de crawls
-  regulares e buscar a **parceria via ATPG** descrita no [doc 04](04-descoberta-e-crawling.md#plataformas-de-inscrição-sympla-even3-doity-meetup-luma).
+  regulares. A coleta é **somente consulta pública** (sem login, sem APIs internas, sem contornar
+  bloqueios), descrita no [doc 04](04-descoberta-e-crawling.md#plataformas-de-inscrição-sympla-even3-doity-meetup-luma).
 - Evitar raspagem de SERP do Google: preferir APIs de busca com termos claros (doc 04).
 - Dados governamentais: APIs públicas (PNCP, Compras.gov.br, Querido Diário) e dados abertos
   (Receita) têm uso livre, desde que atribuídos. Citar as fontes no site (página “Sobre os dados”).

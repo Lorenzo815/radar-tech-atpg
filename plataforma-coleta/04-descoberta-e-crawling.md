@@ -120,37 +120,41 @@ decrescente: diária na primeira semana, depois semanal. Mudanças relevantes (d
 
 ## Plataformas de inscrição (Sympla, Even3, Doity, Meetup, Luma)
 
-Na execução atual, ~90 eventos vieram dessas plataformas. **Decisão**: coletar as **páginas
-públicas de eventos** em **baixa frequência** e, em paralelo, buscar uma **parceria via ATPG**.
+Na execução atual, ~90 eventos vieram dessas plataformas. **Decisão: somente consulta pública.**
+Não contamos com parceria, API privada ou autorização especial: o plano precisa funcionar só com o
+que qualquer visitante vê sem login.
 
-**Como coletamos**
+**Como descobrimos os eventos**
 
-- Só páginas públicas de evento e listagens públicas por cidade ou categoria; nada atrás de login.
-- Respeito a `robots.txt`; no máximo uma visita por página por dia (eventos futuros) e
-  semanal para listagens; poucas requisições simultâneas por domínio; User-Agent identificado
-  com contato da ATPG.
-- Prioridade para dados estruturados que a própria página publica (JSON-LD `schema.org/Event`, Open Graph).
-- Se uma plataforma pedir para parar, paramos (lista de bloqueio no `fontes.yaml`).
+| Caminho | Como | Custo |
+| --- | --- | --- |
+| Busca com `site:` | Modelos de `consultas.yaml` (ex.: `site:sympla.com.br {tema} {cidade}`) | Orçamento Brave |
+| Listagens públicas por cidade ou categoria | Só se o `robots.txt` permitir; leitura semanal | Requisições |
+| Links vindos de outras fontes | Agendas de universidades e comunidades, notícias, diários oficiais apontam para a página de inscrição | Zero (já coletado) |
+| Revisita de eventos conhecidos | As URLs das execuções anteriores e os itens em análise | Requisições |
 
-**O que é a “parceria via ATPG”**
+**Como coletamos cada página**
 
-A ATPG é uma associação que representa o ecossistema de tecnologia de Ponta Grossa. Isso lhe dá
-legitimidade para pedir às plataformas uma forma **oficial** de acesso, em vez de depender só da coleta:
+- Só páginas públicas de evento e listagens públicas; nada atrás de login, nada de APIs internas
+  do site (chamadas que o navegador faz por baixo), nada de contornar bloqueios ou CAPTCHA.
+- Respeito a `robots.txt`; no máximo uma visita por página por dia (eventos futuros) e semanal
+  para listagens; poucas requisições simultâneas por domínio; User-Agent identificado com contato da ATPG.
+- Prioridade para os dados estruturados que a própria página publica (JSON-LD `schema.org/Event`,
+  Open Graph), que existem justamente para serem lidos por buscadores.
+- Guardamos fatos (nome, datas, local, preço, link) e geramos **descrição própria**; não
+  republicamos textos e imagens além do necessário para identificar o evento (doc 09).
+- Se uma plataforma bloquear ou pedir para parar, paramos (lista de bloqueio no `fontes.yaml`).
 
-1. **Contato formal** (e-mail ou ofício da ATPG) explicando o Radar Tech: gratuito, sem fins
-   comerciais, divulga eventos e leva público às páginas de inscrição delas.
-2. **O que pedir** (qualquer uma das opções resolve):
-   - autorização por escrito para coletar as páginas públicas de eventos de tecnologia;
-   - acesso a uma **API, feed ou exportação** de eventos por categoria e cidade, se a plataforma tiver ou puder oferecer;
-   - um programa de parceiros ou afiliados, se existir.
-3. **Contrapartidas que a ATPG pode oferecer**: link direto e atribuição para a página de
-   inscrição, divulgação dos eventos nos canais da associação e relatórios de cliques.
-4. **Plano B com organizadores**: pedir a universidades, comunidades e à prefeitura que enviem
-   seus eventos (formulário no site ou feed RSS da agenda deles), reduzindo a dependência das plataformas.
+**Se uma plataforma ficar indisponível para nós**
 
-Benefícios: segurança jurídica (sem dúvida sobre termos de uso), dados melhores (preço, imagem,
-vagas) e menos crawling. Enquanto não houver resposta, a coleta de baixa frequência continua.
+O mesmo evento quase sempre existe fora dela: site do organizador, agenda da universidade ou da
+comunidade, notícia ou post público. Por isso a resolução de entidades (doc 05) junta várias fontes
+num item, e os gatilhos do [doc 12](12-extracao-enriquecimento-e-novas-passadas.md) procuram a
+**página oficial** de todo evento que só tem página de plataforma. A dependência de cada plataforma
+é medida no relatório semanal (percentual de eventos com fonte única nela).
 
+> **Parceria (fora do plano atual).** Uma conversa formal da ATPG com as plataformas pedindo
+> autorização ou um feed de eventos continua possível no futuro, mas não é premissa de nada aqui.
 ## Referências
 
 - Encerramento da Custom Search JSON API (fechada a novos clientes; fim em 01/01/2027): avisos

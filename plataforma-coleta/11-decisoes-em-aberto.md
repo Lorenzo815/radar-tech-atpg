@@ -13,7 +13,7 @@
 | 7 | Entrega ao site | **JSON no repositório**: eventos em `data/runs` (formato atual); novas coleções em `data/<colecao>` com `/api/<colecao>` no site | Site sem mudanças na fase 2; páginas novas na fase 4 |
 | 8 | Modelos hospedados (AI Gateway) | **Nenhum por enquanto** | Rota implementada, mas desligada; qualidade garantida por verificação e voluntários |
 | 9 | Empresas e dados pessoais | **Coletar e organizar tudo; decidir depois o que exibir** em cada plataforma | Acervo privado; política de exibição por destino (docs 06 e 09) |
-| 10 | Plataformas de inscrição | **Coleta de páginas públicas em baixa frequência + pedido de parceria via ATPG** | Detalhes e modelo de contato no doc 04 |
+| 10 | Plataformas de inscrição | **Somente consulta pública**, em baixa frequência; sem contar com parceria | Gatilhos buscam a página oficial de cada evento para reduzir a dependência (docs 04 e 12) |
 | 11 | Alertas | **Nenhum por enquanto** | Desenho mantido no doc 07 para o futuro |
 | 12 | Revisão humana | **Voluntários da ATPG** | Fila via GitHub Issues privado (recomendado) ou planilha (doc 09) |
 | 13 | Orçamento | **US$ 10/mês** | ~3.000 buscas Brave/mês; IA sem custo por token |
@@ -28,7 +28,7 @@
 | B | Quais campos de empresas exibir no site | Razão social, nome fantasia, CNAE, município, data de abertura e porte; sem sócios e contatos | Fase 4 |
 | C | Onde fica o acervo e o backup | Disco local fora do OneDrive + disco externo | Fase 0 |
 | D | Ollama ou vLLM | Ollama para começar (Windows); vLLM no WSL2 se a vazão não bastar | Fase 0 |
-| E | Quem envia o pedido de parceria às plataformas | Diretoria da ATPG | Fase 1 |
+| E | Quais gatilhos ligar primeiro | Os de licitações e CNPJ (só regras, sem busca paga) na fase 1; eventos e notícias na fase 2 | Fase 1 |
 
 ## Itens a verificar na fase 0
 

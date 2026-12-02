@@ -1,0 +1,130 @@
+# Gatilhos de novas passadas (doc 12).
+# Cada gatilho observa os itens de uma coleção e, quando a condição vale, enfileira tarefas do
+# vocabulário fechado: revisitar, crawlear, consultar_api, baixar_anexo, buscar, consultar_cnpj,
+# derivar_item, reextrair, propor_fonte, revisar.
+# As condições são declarativas (sem código executável). Variáveis entre chaves vêm do item.
+
+versao: 1
+
+limites:
+  profundidade_maxima: 3
+  repetir_mesma_tarefa_apos_dias: 7
+  desligar_se_sem_rendimento_por_semanas: 4
+  tarefas_por_dia:
+    revisitar: 3000
+    crawlear: 1500
+    consultar_api: 5000
+    baixar_anexo: 300
+    buscar: 30            # debitado do orçamento mensal de consultas.yaml
+    consultar_cnpj: 2000
+    reextrair: 500
+
+gatilhos:
+  # ---------- Eventos ----------
+  - id: evento-sem-data
+    colecao: eventos
+    se: { status: em_analise, faltando_todos: [start_date, submission_deadline] }
+    tarefa: { tipo: revisitar, alvo: "{item.url_oficial}" }
+    agenda: ["1d", "3d", "7d", "14d", "30d"]
+    ao_esgotar: { tipo: buscar, consulta: "{item.nome} {ano} data", max: 1 }
+
+  - id: evento-so-plataforma
+    colecao: eventos
+    se: { sem_fonte_do_tipo: official_event_site }
+    tarefa: { tipo: buscar, consulta: "{item.nome} {item.organizador}", max: 1 }
+
+  - id: evento-futuro-monitorar
+    colecao: eventos
+    se: { status: scheduled }
+    tarefa: { tipo: revisitar, alvo: "{item.url_oficial}" }
+    agenda_relativa_a: start_date
+    agenda: ["-30d", "-7d", "-1d"]
+
+  - id: evento-proxima-edicao
+    colecao: eventos
+    se: { status: ended, recorrente: true }
+    tarefa: { tipo: buscar, consulta: "{item.serie} {ano+1}" }
+    agenda_relativa_a: end_date
+    agenda: ["30d", "90d", "150d"]
+    max_por_item: 3
+
+  - id: dominio-produtivo
+    colecao: eventos
+    se: { itens_publicaveis_do_dominio_minimo: 3, dominio_no_registro: false }
+    tarefa: { tipo: propor_fonte, alvo: "{dominio}" }
+
+  # ---------- Notícias ----------
+  - id: noticia-cita-evento
+    colecao: noticias
+    se: { entidade_citada: evento, sem_ligacao_com: eventos }
+    tarefa: { tipo: buscar, consulta: "{entidade.nome} {entidade.ano} inscrições", max: 1 }
+
+  - id: noticia-cita-empresa
+    colecao: noticias
+    se: { entidade_citada: empresa }
+    tarefa: { tipo: consultar_cnpj, razao_social: "{entidade.nome}", municipio: "{item.territorio}" }
+
+  - id: noticia-cita-licitacao
+    colecao: noticias
+    se: { entidade_citada: licitacao }
+    tarefa: { tipo: consultar_api, fonte: pncp-consulta, parametros: { cnpj: "{entidade.orgao_cnpj}" } }
+
+  - id: veiculo-novo
+    colecao: noticias
+    se: { itens_relevantes_do_dominio_minimo: 3, dominio_no_registro: false }
+    tarefa: { tipo: propor_fonte, alvo: "{dominio}", tipo_fonte: rss }
+
+  # ---------- Licitações ----------
+  - id: licitacao-tecnologia-detalhar
+    colecao: licitacoes
+    se: { classificacao: tecnologia }
+    tarefas:
+      - { tipo: consultar_api, fonte: pncp-detalhe, recurso: itens }
+      - { tipo: consultar_api, fonte: pncp-detalhe, recurso: arquivos }
+      - { tipo: baixar_anexo, alvo: "{item.edital_url}", tamanho_maximo_mb: 30 }
+
+  - id: licitacao-resultado
+    colecao: licitacoes
+    se: { classificacao: tecnologia, prazo_passou: dataEncerramentoProposta }
+    tarefa: { tipo: consultar_api, fonte: pncp-detalhe, recurso: resultados }   # confirmar endpoint na fase 0
+    agenda_relativa_a: dataEncerramentoProposta
+    agenda: ["15d", "30d", "60d"]
+
+  - id: licitacao-vencedor
+    colecao: licitacoes
+    se: { tem_campo: fornecedor_cnpj }
+    tarefa: { tipo: consultar_cnpj, cnpj: "{item.fornecedor_cnpj}" }
+
+  # ---------- Informações públicas ----------
+  - id: ato-cortado
+    colecao: info_publica
+    se: { trecho_incompleto: true }
+    tarefa: { tipo: baixar_anexo, alvo: "{item.url_diario}" }
+
+  - id: consulta-publica-vira-evento
+    colecao: info_publica
+    se: { tipo_ato: [consulta_publica, audiencia_publica, chamamento], tem_campo: prazo }
+    tarefa: { tipo: derivar_item, colecao_destino: eventos, tipo_evento: call_for_participation }
+
+  - id: aviso-de-licitacao
+    colecao: info_publica
+    se: { tipo_ato: aviso_licitacao }
+    tarefa: { tipo: consultar_api, fonte: pncp-consulta, parametros: { cnpj: "{item.orgao_cnpj}" } }
+    ao_esgotar: { tipo: revisar, motivo: "aviso sem par no PNCP após 5 dias", apos: "5d" }
+
+  - id: edital-sem-link
+    colecao: info_publica
+    se: { tipo_ato: edital_fomento, faltando_todos: [url_oficial] }
+    tarefa: { tipo: buscar, consulta: "{item.orgao} edital {item.titulo} {ano}", max: 1 }
+
+  # ---------- Empresas ----------
+  - id: empresa-tech-nova-prioritaria
+    colecao: empresas
+    se: { diferenca_mes: nova, tem_tema: true, territorio_prioridade_minima: 3 }
+    tarefa: { tipo: buscar, consulta: "{item.nome_fantasia} {item.municipio}", max: 1 }
+    teto_mensal: 60
+
+  - id: empresa-site
+    colecao: empresas
+    se: { tem_campo: site }
+    tarefa: { tipo: crawlear, alvo: "{item.site}", profundidade: 1, max_paginas: 5 }

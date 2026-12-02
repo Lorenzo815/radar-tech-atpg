@@ -132,6 +132,10 @@ Na maioria sem IA (N0):
 
 ### 8. Planejador (laço agêntico com orçamento)
 
+> O planejador é um dos geradores de novas passadas. Os outros são os gatilhos por regra e a
+> sugestão por item (`proximos_passos`); os três estão detalhados por coleção no
+> [doc 12](12-extracao-enriquecimento-e-novas-passadas.md).
+
 O planejador é a “IA de alto nível” que você descreveu: ela lê **resumos**, não páginas.
 
 - **Entrada**: matriz de cobertura, rendimento das consultas, itens em análise, eventos que acabaram

@@ -52,8 +52,10 @@ de um agente de IA** para uma **plataforma de coleta contínua, escalável e aud
 | 09 | [Qualidade, riscos e conformidade](09-qualidade-riscos-e-conformidade.md) | Revisão por voluntários, LGPD, direitos autorais, robots/ToS, alucinação |
 | 10 | [Roadmap](10-roadmap.md) | Fases, entregas e critérios de aceite |
 | 11 | [Decisões](11-decisoes-em-aberto.md) | Decisões tomadas e perguntas que ainda estão em aberto |
+| 12 | [Extração, enriquecimento e novas passadas](12-extracao-enriquecimento-e-novas-passadas.md) | Como cada coleção é extraída e enriquecida, e como os resultados geram novas coletas |
 | — | [exemplos/registro-de-fontes.yaml](exemplos/registro-de-fontes.yaml) | Exemplo do registro declarativo de fontes |
 | — | [exemplos/territorios.csv](exemplos/territorios.csv) · [temas.yaml](exemplos/temas.yaml) · [consultas.yaml](exemplos/consultas.yaml) | Configuração do foco: onde, sobre o quê e como buscar |
+| — | [exemplos/gatilhos.yaml](exemplos/gatilhos.yaml) | Regras que transformam sinais dos itens em novas passadas |
 
 ## Visão geral em uma imagem
 
