@@ -1,5 +1,21 @@
 # 10 · Roadmap
 
+## Situação em 04/12/2026
+
+| Entrega | Situação |
+| --- | --- |
+| Site Next.js na Vercel (agenda, páginas de evento, `.ics`, `/api/eventos`, transparência) | ✅ No ar, alimentado pelo agente semanal (`data/runs`) |
+| Documentação da plataforma (docs 01–13) | ✅ |
+| **v1 local da coleta** (notícias, eventos, licitações; IA local; execuções manuais) | ✅ Windows e Linux, instaladores que reparam, autoverificação |
+| Fontes de Ponta Grossa ao mundo (29 feeds, 12 fontes de eventos com sitemaps de plataformas, 17 de licitações) | ✅ |
+| Exportador da v1 para o site | ⏳ Próximo (opção B do doc 13) |
+| Contribuições da comunidade (`/contribuir` + fila) | ⏳ Desenhado (doc 13) |
+| Agendamento, planejador com Brave, informações públicas e CNPJ | v2 |
+| Rota opcional da OpenAI (nuvem), embeddings, “Pergunte ao Radar” | Em decisão (doc 11) |
+
+A v1 antecipou parte das fases 0–2 abaixo (cliente de IA com esquema validado, acervo em arquivos,
+coleta mínima de três coleções, verificação por evidência e novas passadas por regra e por IA).
+
 **Decisão: todas as coleções desde o início.** Para isso caber em uma pessoa e numa máquina, a
 ordem é por **camada**, não por coleção: primeiro o núcleo comum, depois a coleta mínima de todas
 as coleções, e só então a IA e o planejador.
@@ -94,6 +110,6 @@ Com os dados acumulados, **escolher o que exibir** e criar as páginas:
 
 - Alertas (e-mail, RSS e WhatsApp), hoje fora do escopo.
 - Parcerias de dados com plataformas de eventos e com a prefeitura (opcional; nada depende disso).
-- Formulário para organizadores cadastrarem eventos.
-- Rota do AI Gateway para tarefas específicas, se a qualidade local não bastar.
+- Formulário para a comunidade e organizadores enviarem eventos, notícias e fontes (desenho no doc 13).
+- Rota do AI Gateway ou da OpenAI para tarefas específicas, se a qualidade local não bastar (doc 13).
 - Coleta 24/7 fora da máquina local (doc 08).

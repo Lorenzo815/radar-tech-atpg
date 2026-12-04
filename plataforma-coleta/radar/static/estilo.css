@@ -276,7 +276,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 .abas-painel { display: flex; gap: .25rem; padding: 0 1.4rem; border-bottom: 1px solid var(--borda); overflow-x: auto; }
 .abas-painel button { border: 0; background: none; padding: .6rem .75rem; font: inherit; font-size: .85rem; font-weight: 550; color: var(--texto-2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .abas-painel button[aria-selected="true"] { color: var(--marca); border-bottom-color: var(--marca); }
-.painel-corpo { flex: 1; overflow: auto; padding: 1.2rem 1.4rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.painel-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1.2rem 1.4rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+/* Em coluna flex os filhos encolheriam para caber; aqui eles mantêm a altura e o corpo rola. */
+.painel-corpo > * { flex-shrink: 0; }
+.painel-topo, .abas-painel { flex-shrink: 0; }
+body:has(.painel:not([hidden])) { overflow: hidden; }
 .capa { width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--borda); }
 .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1px; background: var(--borda); border: 1px solid var(--borda); border-radius: var(--raio-sm); overflow: hidden; }
 .campos > div { background: var(--superficie); padding: .55rem .75rem; min-width: 0; }

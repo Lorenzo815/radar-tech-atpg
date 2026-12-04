@@ -29,6 +29,11 @@
 | C | Onde fica o acervo e o backup | Disco local fora do OneDrive + disco externo | Fase 0 |
 | D | Ollama ou vLLM | Ollama para começar (Windows); vLLM no WSL2 se a vazão não bastar | Fase 0 |
 | E | Quais gatilhos ligar primeiro | Os de licitações e CNPJ (só regras, sem busca paga) na fase 1; eventos e notícias na fase 2 | Fase 1 |
+| F | Ligar a rota da OpenAI? | Sim, desligada por padrão, só para máquinas sem GPU e itens “revisar”, com teto mensal dentro dos US$ 10 (doc 13) | Antes do exportador |
+| G | Onde fica a fila de contribuições | GitHub Issues privado, a mesma ferramenta da revisão (doc 13) | Com a página `/contribuir` |
+| H | Como publicar com mais frequência | JSON no repositório agora; Vercel Blob + revalidação quando passar de uma publicação por semana (doc 13) | Fase 2 |
+| I | Bônus de ranking local nas notícias | Exigir 2+ termos de tecnologia para o bônus de Ponta Grossa/Paraná, para notícia local sem tecnologia não passar à frente | Próxima rodada da v1 |
+| J | Sympla | Manter desligado enquanto o sitemap estiver parado (desde 15/04/2026); reavaliar mensalmente | Mensal |
 
 ## Itens a verificar na fase 0
 
