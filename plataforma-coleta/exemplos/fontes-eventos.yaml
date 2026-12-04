@@ -1,11 +1,24 @@
 # Fontes de eventos (conferidas em 04/12/2026; todas públicas e permitidas pelo robots.txt).
 #
 #   tipo            pagina (padrão: HTML; JSON-LD primeiro, IA se faltar) · confs-tech (JSON aberto)
+#                   · sitemap (plataformas de inscrição: lê o sitemap público e visita poucas páginas)
 #   abrangencia     local · parana · brasil · mundo (usada quando o evento não diz onde é)
 #   tema_garantido  a fonte já é filtrada por tecnologia (ex.: categoria de tecnologia do Meetup)
 #
-# Sympla, Even3, Luma, Eventbrite e dev.events foram testados e ficaram de fora: as listagens são
-# montadas por JavaScript (não há eventos no HTML) ou o acesso automatizado é recusado (403/405).
+# Campos do tipo sitemap:
+#   url               sitemap de eventos ou índice de sitemaps
+#   filtro_sitemaps   regex dos sitemaps filhos a seguir (quando url é um índice)
+#   max_sitemaps      quantos sitemaps filhos ler no máximo
+#   padrao_url        regex que separa páginas de evento das demais
+#   excluir_padrao_url regex de endereços a ignorar (ex.: e-books e PDFs vendidos como "evento")
+#   max_por_execucao  páginas de evento visitadas por execução (as com termos de tecnologia no endereço,
+#                     locais e mais recentes primeiro)
+#   revisitar_dias    não volta à mesma página antes disso
+#   cache_horas       o sitemap é baixado de novo só depois disso
+#
+# As listagens de Sympla, Even3 e Eventbrite são montadas por JavaScript, por isso usamos o sitemap que
+# elas publicam para buscadores. Ficaram de fora: Luma (sitemap só com códigos aleatórios, sem nome do
+# evento no endereço), Doity (sitemap só com páginas de categoria em JavaScript) e dev.events (403).
 
 fontes:
   # ---------- Ponta Grossa e Campos Gerais ----------
@@ -58,6 +71,44 @@ fontes:
     incluir_online: true
     abrangencia: brasil
     ativo: true
+  - id: sympla-sitemap
+    nome: Sympla · eventos de tecnologia (sitemap)
+    tipo: sitemap
+    url: "https://www.sympla.com.br/sitemap-eventos.xml"
+    padrao_url: "__\\d+$"
+    excluir_padrao_url: "e-?book|-pdf|apostila|material-gratuito"
+    max_por_execucao: 20
+    revisitar_dias: 14
+    cache_horas: 24
+    abrangencia: brasil
+    ativo: false
+    descricao: >-
+      Desligada: o sitemap do Sympla não é atualizado desde 15/04/2026 (quase todos os eventos já passaram) e o
+      robots.txt responde 503. O conector já lê os dados da página do evento (sem IA); ligue se o sitemap voltar a ser atualizado.
+  - id: even3-sitemap
+    nome: Even3 · eventos de tecnologia (sitemap)
+    tipo: sitemap
+    url: "https://www.even3.com.br/sitemap2/sitemap/"
+    filtro_sitemaps: "eventoindividual-futuros"
+    max_sitemaps: 60
+    max_por_execucao: 15
+    revisitar_dias: 14
+    cache_horas: 24
+    abrangencia: brasil
+    ativo: true
+    descricao: Eventos futuros (acadêmicos e técnicos); JSON-LD na página do evento (sem IA)
+  - id: eventbrite-sitemap
+    nome: Eventbrite Brasil · eventos de tecnologia (sitemap)
+    tipo: sitemap
+    url: "https://www.eventbrite.com.br/sitemap_xml/sitemap_index.xml"
+    filtro_sitemaps: "event_pages"
+    padrao_url: "/e/"
+    max_por_execucao: 10
+    revisitar_dias: 14
+    cache_horas: 24
+    abrangencia: brasil
+    ativo: true
+    descricao: JSON-LD na página do evento (sem IA)
 
   # ---------- Mundo ----------
   - id: confs-tech-mundo

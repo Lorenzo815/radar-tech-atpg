@@ -110,7 +110,8 @@ const ROTULOS = {
   classificacao_tecnologia: "tecnologia", classificacao_ambigua: "ambíguas", classificacao_fora: "fora do tema",
   passadas_detalhe: "anexos buscados", entradas_rss: "entradas RSS", feeds_com_erro: "feeds com erro", fontes_com_erro: "fontes com erro",
   novas_passadas_sugeridas: "novas passadas", novas_passadas_listagem: "links de listagens", buscas_pagas: "buscas pagas",
-  buscas_cache: "buscas em cache", eventos_jsonld: "eventos via JSON-LD", campos_sem_evidencia: "campos sem evidência",
+  buscas_cache: "buscas em cache", eventos_jsonld: "eventos via JSON-LD", eventos_estruturados: "eventos com dados estruturados",
+  candidatos_sitemap: "páginas escolhidas nos sitemaps", passados_ignorados: "eventos já encerrados (ignorados)", campos_sem_evidencia: "campos sem evidência",
   passos_sem_evidencia: "passos descartados", fora_do_tema: "páginas fora do tema", paginas_com_erro: "páginas com erro",
   bloqueadas_robots: "bloqueadas por robots.txt", conferencias_confs_tech: "conferências (confs.tech)",
 };
@@ -600,13 +601,14 @@ const EXPLICACAO = {
   ],
   eventos: [
     "Fontes já filtradas por tecnologia (Meetup, confs.tech) entram como tecnologia; nas demais, o JSON-LD é usado sem IA e a relevância vem dos termos.",
+    "Plataformas de inscrição (Even3, Eventbrite, Sympla) via sitemap: só entram eventos futuros, com data real e um termo de tecnologia no nome ou na descrição.",
     "Sem JSON-LD, a IA decide se a página é de eventos de tecnologia pelos critérios abaixo e justifica; páginas fora do tema não geram itens.",
     "Cada campo extraído pela IA só é mantido com um trecho literal da página que o comprove.",
   ],
 };
 const AJUDA_FONTES = {
   noticias: "Feeds RSS/Atom. Ao adicionar, o feed é baixado e validado (o robots.txt é respeitado).",
-  eventos: "Páginas visitadas em toda execução (Meetup, agendas de universidades e associações) e conjuntos de dados abertos (confs.tech).",
+  eventos: "Páginas visitadas em toda execução (Meetup, agendas de universidades e associações), conjuntos de dados abertos (confs.tech) e sitemaps de plataformas de inscrição (Even3, Eventbrite, Sympla).",
   licitacoes: "Municípios (código IBGE, conferido no IBGE) ou UFs inteiras consultadas no PNCP. Cada fonte ativa custa páginas de consulta.",
 };
 const ORDEM_ABRANGENCIA = ["local", "parana", "brasil", "online", "mundo"];
@@ -689,6 +691,7 @@ function itemFonte(f) {
     el("div", { class: "metas" },
       f.url ? link(f.url, new URL(f.url).hostname.replace(/^www\./, "")) : el("span", { text: `${f.tipo === "uf" ? "UF" : "IBGE"} ${f.codigo}` }),
       f.tipo === "confs-tech" && el("span", { text: `dados abertos · ${f.temas?.length ?? 0} temas${f.paises?.length ? ` · ${f.paises.join(", ")}${f.incluir_online ? " + online" : ""}` : " · todos os países"}` }),
+      f.tipo === "sitemap" && el("span", { text: `sitemap · até ${f.max_por_execucao ?? 20} páginas por execução · revisita em ${f.revisitar_dias ?? 14} dias` }),
       f.tema_garantido && el("span", { text: "já filtrada por tecnologia" }),
       f.idioma === "en" && el("span", { text: "em inglês" }),
       f.filtrar_por_termos === false && el("span", { text: "sem filtro por termos" }),

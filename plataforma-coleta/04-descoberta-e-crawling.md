@@ -132,6 +132,32 @@ que qualquer visitante vê sem login.
 | Listagens públicas por cidade ou categoria | Só se o `robots.txt` permitir; leitura semanal | Requisições |
 | Links vindos de outras fontes | Agendas de universidades e comunidades, notícias, diários oficiais apontam para a página de inscrição | Zero (já coletado) |
 | Revisita de eventos conhecidos | As URLs das execuções anteriores e os itens em análise | Requisições |
+| Sitemap público da plataforma (v1) | O sitemap que a plataforma publica para buscadores (indicado no `robots.txt`); escolhemos pelo endereço da página | Requisições (sitemap em cache por 24 h) |
+
+**Sitemaps na v1 (conferidos em 04/12/2026)**
+
+As listagens dessas plataformas são montadas por JavaScript (não há eventos no HTML), mas a página
+de cada evento traz os dados no próprio HTML. Por isso a v1 usa o sitemap (fonte `tipo: sitemap`):
+
+1. Baixa o sitemap (ou os sitemaps filhos de um índice) e guarda a lista por 24 h.
+2. Escolhe páginas cujo **endereço** tem um termo de tecnologia de uma lista estrita (IA,
+   programação, dados, cloud, hackathon…); palavras genéricas de evento (simpósio, congresso,
+   networking, inovação) não bastam, porque as plataformas misturam saúde, direito, vendas etc.
+3. Visita poucas por execução (10–20): metade para endereços com cidades do Paraná, o resto para
+   os IDs mais novos (o sitemap não traz a data do evento).
+4. Lê JSON-LD (Even3, Eventbrite) ou os dados embutidos na página (Sympla), sem IA. Só salva
+   evento **futuro**, com data real (até 2 anos à frente) e termo de tecnologia no nome ou na descrição.
+5. Páginas de eventos encerrados, removidas (404) ou fora do tema não são visitadas de novo; as
+   demais só depois de 14 dias.
+
+| Plataforma | Situação |
+| --- | --- |
+| Even3 | Ligada. Índice com sitemaps `eventoindividual-futuros` (~5 mil eventos futuros); JSON-LD `Event` |
+| Eventbrite Brasil | Ligada. `event_pages` (gzip, poucas dezenas de eventos); JSON-LD `Event` |
+| Sympla | Conector pronto, **desligado**: o sitemap não é atualizado desde 15/04/2026 (quase tudo já passou) e o `robots.txt` responde 503 |
+| Luma | Fora: o sitemap só tem códigos aleatórios, sem o nome do evento no endereço |
+| Doity | Fora: o sitemap só lista páginas de categoria montadas por JavaScript |
+| Meetup | Páginas públicas de busca por cidade na categoria tecnologia (JSON-LD), não via sitemap |
 
 **Como coletamos cada página**
 

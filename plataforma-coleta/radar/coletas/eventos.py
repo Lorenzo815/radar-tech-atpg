@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -165,6 +168,8 @@ def _de_jsonld(item: dict) -> dict:
 
 def _status(dados: dict) -> str:
     hoje = date.today().isoformat()
+    if dados.get("cancelado"):
+        return "canceled"
     referencia = dados.get("end_date") or dados.get("start_date")
     if referencia and referencia < hoje:
         return "ended"
@@ -182,11 +187,150 @@ def _termos_tecnologia(extras: list[str]) -> list[str]:
     return termos
 
 
+# ---------- Plataformas via sitemap (Sympla, Even3, Eventbrite) ----------
+# As listagens dessas plataformas são montadas por JavaScript, mas cada uma publica um sitemap para
+# buscadores (indicado no robots.txt) e as páginas de evento trazem os dados no próprio HTML. O conector
+# lê o sitemap (cache de 24 h), escolhe pelos termos de tecnologia no endereço, mais locais e mais
+# recentes primeiro, e visita poucas páginas por execução, sem repetir páginas visitadas há pouco.
+
+# Lista estrita: nas plataformas há de tudo (saúde, direito, vendas), então palavras genéricas de evento
+# (simpósio, congresso, networking, inovação) não bastam; é preciso um termo de tecnologia de fato.
+TERMOS_PLATAFORMA = [
+    "tecnologia", "tecnologia da informacao", "ti", "tech", "hackathon", "game jam", "startup", "startups", "startup weekend",
+    "software", "programacao", "programador", "programadores", "desenvolvedor", "desenvolvedores", "dev", "devs",
+    "desenvolvimento de software", "desenvolvimento web", "engenharia de software", "computacao", "ciencia da computacao",
+    "sistemas de informacao", "python", "javascript", "typescript", "java", "golang", "rust", "react", "node js", "nodejs",
+    "devops", "cloud", "aws", "azure", "google cloud", "kubernetes", "docker", "linux", "open source", "codigo aberto",
+    "ciencia de dados", "engenharia de dados", "analise de dados", "big data", "data science", "machine learning",
+    "deep learning", "inteligencia artificial", "ia", "ai", "ia generativa", "chatgpt", "llm", "agentes de ia",
+    "ciberseguranca", "seguranca da informacao", "cybersecurity", "seguranca cibernetica", "blockchain", "web3",
+    "robotica", "iot", "internet das coisas", "transformacao digital", "governo digital", "cidades inteligentes",
+    "smart city", "lgpd", "automacao", "rpa", "low code", "no code", "ux", "ui ux", "agile", "scrum", "meetup",
+    "gamedev", "jogos digitais", "dados abertos", "fintech", "edtech", "agtech", "agritech", "healthtech",
+]
+LOCAIS_ENDERECO = ["ponta grossa", "campos gerais", "curitiba", "parana", "londrina", "maringa", "cascavel", "guarapuava",
+                   "castro", "carambei", "telemaco borba", "uepg", "utfpr"]
+VISITAS_SITEMAP = "estado/sitemaps-visitas.json"
+
+
+def _ler_xml(ctx: Contexto, url: str) -> str:
+    resposta = ctx.nav.get(url)
+    resposta.raise_for_status()
+    corpo = resposta.content
+    if corpo[:2] == b"\x1f\x8b":
+        corpo = gzip.decompress(corpo)
+    return corpo.decode("utf-8", "replace")
+
+
+def _urls_sitemap(ctx: Contexto, fonte: dict) -> list[str]:
+    cache = acervo.raiz() / "cache" / "sitemaps" / f"{fonte['id']}.json"
+    guardado = acervo.ler_json(cache)
+    horas = float(fonte.get("cache_horas", 24))
+    if guardado and datetime.fromisoformat(guardado["em"]) > datetime.now().astimezone() - timedelta(hours=horas):
+        return guardado["urls"]
+    texto = _ler_xml(ctx, fonte["url"])
+    locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", texto)
+    if "<sitemapindex" in texto:
+        filtro = fonte.get("filtro_sitemaps")
+        filhos = [l for l in locs if not filtro or re.search(filtro, l)][: int(fonte.get("max_sitemaps", 60))]
+        locs = []
+        for i, filho in enumerate(filhos, 1):
+            ctx.checar()
+            ctx.processando(f"{fonte['nome']} · sitemap {i}/{len(filhos)}")
+            try:
+                locs += re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", _ler_xml(ctx, filho))
+            except Exception as erro:
+                ctx.log(f"  sitemap {filho}: {erro}")
+    padrao = fonte.get("padrao_url")
+    urls = [unescape(l) for l in locs if not padrao or re.search(padrao, l)]
+    acervo.escrever_json(cache, {"em": acervo.agora(), "urls": urls})
+    return urls
+
+
+def _candidatos_sitemap(ctx: Contexto, fonte: dict) -> list[dict]:
+    try:
+        urls = _urls_sitemap(ctx, fonte)
+    except Exception as erro:
+        ctx.log(f"{fonte['nome']}: sitemap indisponível ({erro})")
+        ctx.contar("fontes_com_erro")
+        return []
+    visitas = acervo.ler_json(acervo.raiz() / VISITAS_SITEMAP, {}) or {}
+    limite = (date.today() - timedelta(days=int(fonte.get("revisitar_dias", 14)))).isoformat()
+    excluir = fonte.get("excluir_padrao_url")
+    candidatos = []
+    for url in urls:
+        visita = visitas.get(url, "")
+        if visita == "fim" or visita >= limite or (excluir and re.search(excluir, url)):
+            continue
+        endereco = normalizar(re.sub(r"[-_/.]+", " ", urlsplit(url).path))
+        achados = termos_encontrados(endereco, TERMOS_PLATAFORMA)
+        if not achados:
+            continue
+        local = any(re.search(rf"(?<![a-z]){t}(?![a-z])", endereco) for t in LOCAIS_ENDERECO)
+        numero = max((int(n) for n in re.findall(r"\d{4,}", url)), default=0)  # IDs maiores = eventos mais novos
+        candidatos.append({"url": url, "termos": achados, "local": local, "numero": numero})
+    # Metade das visitas para eventos do Paraná, o resto para os mais novos (sitemaps não trazem a data do evento).
+    limite_execucao = int(fonte.get("max_por_execucao", 20))
+    candidatos.sort(key=lambda c: c["numero"], reverse=True)
+    escolhidos = [c for c in candidatos if c["local"]][: limite_execucao // 2]
+    escolhidos += [c for c in candidatos if c not in escolhidos][: limite_execucao - len(escolhidos)]
+    ctx.log(f"{fonte['nome']}: {len(urls)} eventos no sitemap · {len(candidatos)} com termos de tecnologia no endereço "
+            f"(ainda não vistos) · {len(escolhidos)} nesta execução ({sum(c['local'] for c in escolhidos)} do Paraná)")
+    ctx.contar("candidatos_sitemap", len(escolhidos))
+    return [{"url": c["url"], "geracao": 0, "origem": f"sitemap: {fonte['nome']}", "abrangencia": fonte.get("abrangencia"),
+             "tema_garantido": False, "termos_endereco": c["termos"], "sitemap": True} for c in escolhidos]
+
+
+def _registrar_visita(url: str, definitiva: bool) -> None:
+    """Páginas encerradas, removidas ou fora do tema não são visitadas de novo; as demais, após revisitar_dias."""
+    with acervo._trava:
+        caminho = acervo.raiz() / VISITAS_SITEMAP
+        visitas = acervo.ler_json(caminho, {}) or {}
+        visitas[url] = "fim" if definitiva else date.today().isoformat()
+        acervo.escrever_json(caminho, visitas)
+
+
+def _de_sympla(html_texto: str) -> dict | None:
+    """A página do evento no Sympla traz os dados do próprio evento no HTML (__NEXT_DATA__)."""
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html_texto, re.S)
+    if not m:
+        return None
+    try:
+        ev = json.loads(m.group(1))["props"]["pageProps"]["hydrationData"]["eventHydration"]["event"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(ev, dict) or not ev.get("name"):
+        return None
+    endereco = ev.get("eventsAddress") or {}
+    online = bool(ev.get("onlineInfo"))
+    inicio, fim = str(ev.get("startDate") or ""), str(ev.get("endDate") or "")
+    pagamento = ev.get("paymentEventType")
+    anfitriao = ev.get("eventsHost") or {}
+    return {
+        "event_name": ev["name"],
+        "start_date": inicio[:10] or None,
+        "start_time": inicio[11:16] or None,
+        "end_date": fim[:10] or None,
+        "end_time": fim[11:16] or None,
+        "venue_name": endereco.get("name"),
+        "city": endereco.get("city"),
+        "state_abbreviation": endereco.get("state"),
+        "country": endereco.get("country"),
+        "format": "hybrid" if online and endereco.get("city") else "online" if online else "physical",
+        "pricing_status": "free" if pagamento == "free" else "paid" if pagamento == "paid" else None,
+        "organizer_name": anfitriao.get("name") if isinstance(anfitriao, dict) else None,
+        "registration_url": ev.get("newUrl") or ev.get("oldUrl"),
+        "short_description_pt": re.sub(r"\s+", " ", unescape(ev.get("strippedDetail") or ""))[:300] or None,
+        "categoria_plataforma": (ev.get("eventsCategory") or {}).get("name") if isinstance(ev.get("eventsCategory"), dict) else None,
+        "cancelado": bool(ev.get("cancelled")),
+    }
+
+
 def coletar(ctx: Contexto) -> None:
     usar_busca = bool(ctx.parametros.get("usar_busca", False))
     max_consultas = int(ctx.parametros.get("max_consultas", 3))
     usar_ia = bool(ctx.parametros.get("usar_ia", True))
-    max_paginas = int(ctx.parametros.get("max_paginas", 8))
+    max_paginas = int(ctx.parametros.get("max_paginas", 40))
     modelo = ctx.parametros.get("modelo") or None
     urls_informadas = [u.strip() for u in str(ctx.parametros.get("urls", "")).splitlines() if u.strip()]
     criterios = ajustes.criterios("eventos")
@@ -200,6 +344,7 @@ def coletar(ctx: Contexto) -> None:
 
     paginas = [f for f in fontes if f.get("tipo", "pagina") == "pagina"]
     conectores = [f for f in fontes if f.get("tipo") == "confs-tech"]
+    sitemaps = [f for f in fontes if f.get("tipo") == "sitemap"]
     if conectores:
         ctx.etapa("Conferências (confs.tech, JSON)", len(conectores))
         for fonte in conectores:
@@ -213,6 +358,13 @@ def coletar(ctx: Contexto) -> None:
          "tema_garantido": bool(f.get("tema_garantido"))}
         for f in paginas
     ]
+    if sitemaps:
+        ctx.etapa("Sitemaps das plataformas", len(sitemaps))
+        for fonte in sitemaps:
+            ctx.checar()
+            ctx.processando(fonte["nome"])
+            fila += _candidatos_sitemap(ctx, fonte)
+            ctx.avancar()
     fila += [{"url": u, "geracao": 0, "origem": "manual"} for u in urls_informadas]
     if conectores and not fila and not usar_busca:
         return
@@ -261,6 +413,8 @@ def coletar(ctx: Contexto) -> None:
         try:
             _processar_pagina(ctx, alvo, url, fila, usar_ia, modelo, sistema, criterios, termos)
         finally:
+            if alvo.get("sitemap"):
+                _registrar_visita(url, alvo.get("visita_definitiva", False))
             ctx.avancar(total=min(max_paginas, processadas + len(fila)))
 
     if fila:
@@ -281,6 +435,7 @@ def _processar_pagina(ctx: Contexto, alvo: dict, url: str, fila: list[dict], usa
         return
     if resposta.status_code != 200 or "html" not in resposta.headers.get("content-type", ""):
         ctx.log(f"  ignorada: HTTP {resposta.status_code} {resposta.headers.get('content-type', '')}")
+        alvo["visita_definitiva"] = resposta.status_code in (404, 410)
         return
     bruto = acervo.salvar_bruto(resposta.content, "html")
     acervo.registrar_documento(url, "eventos-web", "eventos", bruto, discovered_by=alvo["origem"])
@@ -289,27 +444,53 @@ def _processar_pagina(ctx: Contexto, alvo: dict, url: str, fila: list[dict], usa
 
     eventos_jsonld = [i for i in pagina["jsonld"] if any(t.endswith("Event") for t in tipo_jsonld(i))]
     extraidos: list[tuple[dict, dict, str, dict]] = []
-    if eventos_jsonld:
-        for ev in eventos_jsonld[:40]:  # sem IA: sem custo, então sem o limite de 5
-            dados = _de_jsonld(ev)
-            if dados.get("event_name"):
-                achados = termos_encontrados(normalizar(f"{dados['event_name']} {dados.get('short_description_pt') or ''}"), termos)
-                if alvo.get("tema_garantido"):
-                    justificativa = f"Fonte já filtrada por tecnologia ({alvo['origem']})" + (f"; termos: {', '.join(achados)}" if achados else "")
-                elif achados:
-                    justificativa = f"Termos de tecnologia no nome ou na descrição: {', '.join(achados)}"
-                else:
-                    justificativa = "Nenhum termo de tecnologia no nome ou na descrição; não avaliado pela IA"
-                relevancia = {
-                    "metodo": "fonte de tecnologia (JSON-LD)" if alvo.get("tema_garantido") else "termos (JSON-LD, sem IA)",
-                    "e_tecnologia": bool(achados) or bool(alvo.get("tema_garantido")),
-                    "termos": achados,
-                    "justificativa": justificativa,
-                    "criterios_versao": criterios["versao"],
-                }
-                extraidos.append((dados, {c: "json-ld" for c, v in dados.items() if v is not None}, "json-ld", relevancia))
-        ctx.log(f"  JSON-LD: {len(extraidos)} evento(s)")
-        ctx.contar("eventos_jsonld", len(extraidos))
+    estruturados = [(_de_jsonld(ev), "json-ld") for ev in eventos_jsonld[:40]]  # sem IA: sem custo, sem o limite de 5
+    if not estruturados and "sympla.com.br" in _dominio(url):
+        dados_sympla = _de_sympla(html_texto)
+        if dados_sympla:
+            dados_sympla["image"] = pagina["opengraph"].get("image")
+            estruturados = [(dados_sympla, "dados da página (Sympla)")]
+    if estruturados:
+        passados = fora = 0
+        horizonte = date.today().replace(year=date.today().year + 2).isoformat()
+        for dados, metodo in estruturados:
+            if not dados.get("event_name"):
+                continue
+            texto_evento = normalizar(f"{dados['event_name']} {dados.get('short_description_pt') or ''}")
+            if alvo.get("sitemap"):
+                # Plataformas misturam tudo: só fica evento futuro, com data real e termo de tecnologia no nome ou descrição.
+                if _status(dados) == "ended":
+                    passados += 1
+                    continue
+                if (dados.get("start_date") or "") > horizonte or not termos_encontrados(texto_evento, TERMOS_PLATAFORMA):
+                    fora += 1
+                    continue
+            achados = termos_encontrados(texto_evento, TERMOS_PLATAFORMA if alvo.get("sitemap") else termos)
+            if alvo.get("tema_garantido"):
+                justificativa = f"Fonte já filtrada por tecnologia ({alvo['origem']})" + (f"; termos: {', '.join(achados)}" if achados else "")
+            elif achados:
+                justificativa = f"Termos de tecnologia no nome ou na descrição: {', '.join(achados)}"
+            elif alvo.get("termos_endereco"):
+                justificativa = f"Termos de tecnologia no endereço da página: {', '.join(alvo['termos_endereco'])}"
+            else:
+                justificativa = "Nenhum termo de tecnologia no nome ou na descrição; não avaliado pela IA"
+            relevancia = {
+                "metodo": f"fonte de tecnologia ({metodo})" if alvo.get("tema_garantido") else f"termos ({metodo}, sem IA)",
+                "e_tecnologia": bool(achados) or bool(alvo.get("tema_garantido")) or bool(alvo.get("termos_endereco")),
+                "termos": achados or alvo.get("termos_endereco") or [],
+                "justificativa": justificativa,
+                "criterios_versao": criterios["versao"],
+            }
+            extraidos.append((dados, {c: metodo for c, v in dados.items() if v not in (None, False)}, metodo, relevancia))
+        avisos = (f" · {passados} já encerrado(s)" if passados else "") + (f" · {fora} fora do tema ou sem data real" if fora else "")
+        ctx.log(f"  {estruturados[0][1]}: {len(extraidos)} evento(s){avisos}")
+        ctx.contar("eventos_estruturados", len(extraidos))
+        if passados:
+            ctx.contar("passados_ignorados", passados)
+        if fora:
+            ctx.contar("fora_do_tema", fora)
+        if alvo.get("sitemap") and not extraidos:
+            alvo["visita_definitiva"] = True
     elif usar_ia:
         texto = f"Título: {pagina['titulo']}\nURL: {url}\n\n{pagina['texto']}"[:8000]
         ctx.log("  IA · extraindo campos")

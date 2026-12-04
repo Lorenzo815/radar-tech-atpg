@@ -62,13 +62,13 @@
 
             <form class="cartao coleta" data-coleta="eventos">
               <div class="coleta-topo"><span class="icone-coleta" data-icone="eventos"></span><div><h2>Eventos</h2><p class="fontes-ativas" data-fontes="eventos"></p></div></div>
-              <p class="descricao">Meetup e páginas de agendas (JSON-LD sem IA), conferências do confs.tech e descoberta opcional pela Brave. A IA só entra em páginas sem dados estruturados.</p>
+              <p class="descricao">Meetup e páginas de agendas (JSON-LD sem IA), conferências do confs.tech, plataformas de inscrição (Even3, Eventbrite) via sitemap e descoberta opcional pela Brave. A IA só entra em páginas sem dados estruturados.</p>
               <label class="campo">URLs extras só nesta execução
                 <textarea name="urls" rows="2" placeholder="https://… (uma por linha)"></textarea>
               </label>
               <div class="opcoes">
                 <label class="interruptor"><input type="checkbox" name="usar_ia" checked><span></span>Usar IA</label>
-                <label class="campo-num">Páginas <input type="number" name="max_paginas" value="10" min="1" max="100"></label>
+                <label class="campo-num">Páginas <input type="number" name="max_paginas" value="40" min="1" max="150"></label>
                 <label class="interruptor"><input type="checkbox" name="usar_busca"><span></span>Buscar na Brave</label>
                 <label class="campo-num">Consultas <input type="number" name="max_consultas" value="3" min="1" max="50"></label>
               </div>
