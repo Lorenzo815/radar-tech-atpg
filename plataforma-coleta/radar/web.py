@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import mimetypes
+import os
 import re
+import shutil
+import subprocess
+import sys
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -9,19 +14,23 @@ from urllib.parse import urlsplit
 
 import feedparser
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import acervo, ajustes, busca, hardware, ia
 from .coletas import COLETAS
-from .config import config
+from .config import ARQUIVO_ENV, RAIZ, config, recarregar_env
 from .execucoes import Gerenciador
 from .rede import AcessoBloqueado
 from .texto import extrair_html
 
 ESTATICOS = Path(__file__).parent / "static"
+# Tipos fixos: o Python lê as tabelas do sistema (registro do Windows, /etc/mime.types), que podem estar erradas,
+# e o navegador recusa CSS ou módulo JS com tipo errado (a página fica sem estilo e sem funcionar).
+for _tipo, _extensao in [("text/css", ".css"), ("text/javascript", ".js"), ("image/png", ".png"), ("image/svg+xml", ".svg")]:
+    mimetypes.add_type(_tipo, _extensao)
 UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}
 
 class _Estaticos(StaticFiles):
@@ -70,22 +79,54 @@ class Criterios(BaseModel):
 
 @app.get("/")
 def pagina() -> FileResponse:
-    return FileResponse(ESTATICOS / "index.html")
+    return FileResponse(ESTATICOS / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/status")
 def status() -> dict:
+    recarregar_env()
     cfg = config()
     return {
         "ollama": ia.status_ollama(),
         "modelo_padrao": ia.modelo_padrao(),
         "brave": {"configurada": bool(cfg.brave_key), "uso_mes": busca.uso_do_mes(), "limite_mes": busca.limite_do_mes()},
         "acervo": str(cfg.acervo),
+        "arquivo_env": str(ARQUIVO_ENV),
         "itens": {c: acervo.contar_itens(c) for c in COLETAS},
         "fontes_ativas": {c: len(ajustes.fontes_ativas(c)) for c in ajustes.COLECOES},
         "execucao_ativa": next((e.id for e in gerenciador.execucoes.values() if e.status == "rodando"), None),
         "tarefas_pendentes": sum(1 for t in acervo.ler_jsonl("tarefas/fila.jsonl") if t.get("status") == "pendente"),
     }
+
+
+@app.post("/api/abrir/{alvo}")
+def abrir(alvo: str, request: Request) -> dict:
+    """Abre o .env (para colar a chave da Brave) ou a pasta do acervo no programa padrão do sistema."""
+    # Cabeçalho próprio: outro site aberto no navegador não consegue enviar (o navegador exige CORS).
+    if request.headers.get("x-radar") != "1":
+        raise HTTPException(403)
+    if alvo == "env":
+        caminho = ARQUIVO_ENV
+        if not caminho.exists():
+            shutil.copyfile(RAIZ / "exemplo.env", caminho)
+    elif alvo == "acervo":
+        caminho = config().acervo
+        caminho.mkdir(parents=True, exist_ok=True)
+    else:
+        raise HTTPException(404)
+    try:
+        if os.name == "nt":
+            if alvo == "env":
+                subprocess.Popen(["notepad.exe", str(caminho)])
+            else:
+                os.startfile(caminho)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", "-t", str(caminho)] if alvo == "env" else ["open", str(caminho)])
+        else:
+            subprocess.Popen(["xdg-open", str(caminho)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as erro:
+        raise HTTPException(501, f"não consegui abrir {caminho}: {erro}")
+    return {"caminho": str(caminho)}
 
 
 # ---------- Execuções ----------
@@ -175,10 +216,12 @@ def tarefas() -> list[dict]:
     cache: dict[tuple[str, str], dict | None] = {}
     for tarefa in lista:
         colecao, origem = tarefa.get("origem_colecao"), tarefa.get("origem")
-        if colecao in COLETAS and origem:
+        # Tarefas antigas não guardavam a coleção de origem; procura o item em todas.
+        candidatas = [colecao] if colecao in COLETAS else list(COLETAS) if not colecao else []
+        if candidatas and origem and "://" not in origem:
             chave = (colecao, origem)
             if chave not in cache:
-                item = acervo.ler_item(colecao, origem)
+                item, colecao = next(((i, c) for c in candidatas if (i := acervo.ler_item(c, origem))), (None, colecao))
                 cache[chave] = item and {
                     "item_id": item["item_id"],
                     "colecao": colecao,

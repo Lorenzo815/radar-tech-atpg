@@ -10,18 +10,57 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parent.parent
+ARQUIVO_ENV = RAIZ / ".env"
+_do_env: set[str] = set()  # chaves que vieram do .env (variáveis do sistema têm prioridade e não são trocadas)
+_env_mtime: float | None = None
+# Mudar estas exige reiniciar (porta já aberta, acervo em uso).
+_SO_NO_INICIO = {"RADAR_PORTA", "RADAR_ACERVO"}
 
 
-def _carregar_env() -> None:
-    arquivo = RAIZ / ".env"
-    if not arquivo.exists():
-        return
-    for linha in arquivo.read_text(encoding="utf-8").splitlines():
+def _ler_env() -> dict[str, str]:
+    valores = {}
+    for linha in ARQUIVO_ENV.read_text(encoding="utf-8").splitlines():
         linha = linha.strip()
         if not linha or linha.startswith("#") or "=" not in linha:
             continue
         chave, valor = linha.split("=", 1)
-        os.environ.setdefault(chave.strip(), valor.strip().strip('"'))
+        valores[chave.strip()] = valor.strip().strip('"')
+    return valores
+
+
+def _carregar_env() -> None:
+    global _env_mtime
+    if not ARQUIVO_ENV.exists():
+        return
+    _env_mtime = ARQUIVO_ENV.stat().st_mtime
+    for chave, valor in _ler_env().items():
+        if chave not in os.environ:
+            os.environ[chave] = valor
+            _do_env.add(chave)
+
+
+def recarregar_env() -> bool:
+    """Relê o .env se ele mudou (ex.: chave da Brave colada com a coleta aberta). Retorna True se recarregou."""
+    global _env_mtime
+    try:
+        mtime = ARQUIVO_ENV.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    if mtime == _env_mtime:
+        return False
+    _env_mtime = mtime
+    valores = _ler_env()
+    for chave in list(_do_env - set(valores) - _SO_NO_INICIO):
+        os.environ.pop(chave, None)
+        _do_env.discard(chave)
+    for chave, valor in valores.items():
+        if chave in _SO_NO_INICIO and chave in os.environ:
+            continue
+        if chave not in os.environ or chave in _do_env:
+            os.environ[chave] = valor
+            _do_env.add(chave)
+    config.cache_clear()
+    return True
 
 
 _carregar_env()

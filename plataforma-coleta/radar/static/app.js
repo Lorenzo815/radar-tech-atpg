@@ -32,6 +32,8 @@ const ICONES = {
   fechar: "M18 6 6 18M6 6l12 12",
   externo: "M14 4h6v6M10 14 20 4M20 14v6H4V4h6",
   imagem: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15 9h.01",
+  sol: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  lua: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
 
 function icone(nome) {
@@ -45,6 +47,19 @@ function icone(nome) {
   return svg;
 }
 document.querySelectorAll("[data-icone]").forEach((n) => n.replaceChildren(icone(n.dataset.icone)));
+
+// Tema claro por padrão; a escolha fica salva no navegador.
+function mostrarBotaoTema() {
+  const escuro = document.documentElement.dataset.tema === "escuro";
+  $("#alternar-tema").replaceChildren(icone(escuro ? "sol" : "lua"), escuro ? "Tema claro" : "Tema escuro");
+}
+$("#alternar-tema").addEventListener("click", () => {
+  const novo = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
+  document.documentElement.dataset.tema = novo;
+  localStorage.setItem("radar-tema", novo);
+  mostrarBotaoTema();
+});
+mostrarBotaoTema();
 
 function urlSegura(url) {
   try {
@@ -64,13 +79,33 @@ function imagem(url, classe, alt = "") {
 }
 
 async function api(caminho, opcoes = {}) {
-  const resposta = await fetch(caminho, { headers: { "Content-Type": "application/json" }, ...opcoes });
+  const resposta = await fetch(caminho, { headers: { "Content-Type": "application/json", "X-Radar": "1" }, ...opcoes });
   if (!resposta.ok) {
     let detalhe = await resposta.text();
     try { detalhe = JSON.parse(detalhe).detail ?? detalhe; } catch { /* texto puro */ }
     throw new Error(typeof detalhe === "string" ? detalhe : JSON.stringify(detalhe));
   }
   return resposta.json();
+}
+
+async function copiar(texto, mensagem = "Copiado.") {
+  try {
+    await navigator.clipboard.writeText(texto);
+    aviso(mensagem);
+  } catch {
+    // Sem permissão de área de transferência: mostra para copiar à mão.
+    window.prompt("Copie com Ctrl+C:", texto);
+  }
+}
+
+async function abrirEnv(caminho) {
+  try {
+    const r = await api("/api/abrir/env", { method: "POST" });
+    aviso(`Abrindo ${r.caminho}. Cole a chave em BRAVE_API_KEY= e salve; a página detecta sozinha.`);
+  } catch {
+    // Sem programa para abrir (ex.: servidor sem tela): entrega o caminho para abrir à mão.
+    copiar(caminho, `Não deu para abrir sozinho; caminho copiado: ${caminho}`);
+  }
 }
 
 function aviso(texto, tipo = "") {
@@ -157,12 +192,19 @@ async function carregarStatus() {
   try {
     const s = await api("/api/status");
     ultimoStatus = s;
-    const linha = (estado, texto, titulo) => el("div", { class: "status-linha", title: titulo ?? texto }, el("span", { class: `ponto ${estado}` }), el("span", { text: texto }));
+    const linha = (estado, texto, titulo, acao) => {
+      const conteudo = [el("span", { class: `ponto ${estado}` }), el("span", { text: texto })];
+      if (!acao) return el("div", { class: "status-linha", title: titulo ?? texto }, ...conteudo);
+      const b = el("button", { type: "button", class: "status-linha clicavel", title: titulo ?? texto }, ...conteudo);
+      b.addEventListener("click", acao);
+      return b;
+    };
     $("#status").replaceChildren(
       linha(s.ollama.online ? "ok" : "erro", s.ollama.online ? `Ollama ${s.ollama.versao}` : "Ollama desligado"),
       linha(s.ollama.online ? "ok" : "", `Modelo: ${s.modelo_padrao}`),
-      linha(s.brave.configurada ? "ok" : "aviso", s.brave.configurada ? `Brave ${s.brave.uso_mes}/${s.brave.limite_mes} no mês` : "Brave sem chave (busca desligada)"),
-      linha("", s.acervo, `Acervo: ${s.acervo}`),
+      linha(s.brave.configurada ? "ok" : "aviso", s.brave.configurada ? `Brave ${s.brave.uso_mes}/${s.brave.limite_mes} no mês` : "Brave sem chave (busca desligada)",
+        `Clique para abrir ${s.arquivo_env} e colar a chave em BRAVE_API_KEY`, () => abrirEnv(s.arquivo_env)),
+      linha("", s.acervo, `Acervo: ${s.acervo} · clique para copiar o caminho`, () => copiar(s.acervo, "Caminho do acervo copiado.")),
     );
     const contador = $("#contador-tarefas");
     contador.hidden = !s.tarefas_pendentes;
@@ -858,6 +900,14 @@ async function carregarTarefas() {
     ver?.addEventListener("click", () => abrirItemPorId(item.colecao, item.item_id));
     const titulo = item?.titulo ?? t.origem_titulo ?? t.origem;
     const url = item?.url ?? t.origem_url ?? (urlSegura(t.origem) ? t.origem : null);
+    let origem;
+    if (item) {
+      origem = el("button", { type: "button", class: "link-item", title: "Abrir o item que gerou esta passada", text: titulo });
+      origem.addEventListener("click", () => abrirItemPorId(item.colecao, item.item_id));
+    } else {
+      origem = url ? link(url, titulo) : titulo;
+    }
+    const externo = item && url ? el("a", { href: urlSegura(url), target: "_blank", rel: "noopener noreferrer", title: "Abrir a página original", class: "botao fantasma pequeno" }, icone("externo")) : null;
     return el("div", { class: "linha-item", style: "cursor:default" },
       el("span", { class: "sem-imagem" }, icone("tarefas")),
       el("div", {},
@@ -865,7 +915,7 @@ async function carregarTarefas() {
         el("div", { class: "linha-porque" }, el("strong", { text: "Por quê: " }), t.motivo ?? "—"),
         t.evidencia && el("blockquote", { class: "citacao", style: "margin-top:.35rem" }, `“${t.evidencia}”`),
         el("div", { class: "linha-meta" },
-          el("span", {}, "Origem: ", el("span", { class: "selo contorno", text: NOMES[t.origem_colecao] ?? t.origem_colecao ?? "?" }), " ", url ? link(url, titulo) : titulo),
+          el("span", {}, "Origem: ", el("span", { class: "selo contorno", text: NOMES[item?.colecao ?? t.origem_colecao] ?? t.origem_colecao ?? "página" }), " ", origem, externo),
           el("span", { text: GERADORES[t.gerador] ?? t.gerador }), el("span", { text: `destino: ${NOMES[t.colecao] ?? t.colecao ?? "?"}` }),
           el("span", { text: `geração ${t.geracao}` }), el("span", { text: dataHora(t.criada_em) }), t.agenda && el("span", { text: `agenda ${t.agenda.join(", ")}` }))),
       el("div", { class: "linha-selos" }, selo(t.status), ver, botao));

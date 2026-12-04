@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <script>document.documentElement.dataset.tema = localStorage.getItem("radar-tema") === "escuro" ? "escuro" : "claro";</script>
   <title>Radar Tech · Coleta</title>
   <link rel="icon" href="/static/atpg-logo.png">
   <link rel="stylesheet" href="/static/estilo.css">
@@ -24,6 +25,7 @@
         <button data-pagina="historico"><span data-icone="historico"></span>Histórico</button>
       </nav>
       <div id="status" class="status-lateral" aria-live="polite"></div>
+      <button type="button" id="alternar-tema" class="botao fantasma pequeno tema-botao"></button>
     </aside>
 
     <div class="principal">

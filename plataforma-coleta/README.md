@@ -106,6 +106,9 @@ de Ponta Grossa ao mundo. Informações públicas e CNPJ ficam para a v2.
 | | Windows | Linux |
 | --- | --- | --- |
 | Instalar (Python, dependências, Ollama, modelo recomendado) | `.\instalar.ps1` | `./instalar.sh` |
+| Atualizar ou reparar (depois de `git pull`) | `.\instalar.ps1` de novo | `./instalar.sh` de novo |
+| Recriar o ambiente Python do zero | `.\instalar.ps1 -Limpo` | `./instalar.sh --limpo` |
+| Conferir a instalação | `python -m radar.verificar` | `python3 -m radar.verificar` |
 | Forçar um modelo | `.\instalar.ps1 -Modelo qwen3.5:4b` | `./instalar.sh --modelo qwen3.5:4b` |
 | Ver hardware e recomendação | `python -m radar.hardware` | `python3 -m radar.hardware` |
 | Iniciar | `.\iniciar.ps1` | `./iniciar.sh` (`--sem-navegador` em servidores) |
@@ -115,10 +118,17 @@ de Ponta Grossa ao mundo. Informações públicas e CNPJ ficam para a v2.
 
 Depois de iniciar, abra **http://127.0.0.1:8765**. A página só aceita conexões locais e não tem login.
 
+**Rodar o instalador de novo atualiza e repara** (Windows e Linux): para a coleta em execução (e o
+serviço systemd, que volta ao final), recria o ambiente Python se ele não rodar mais (ex.: o sistema
+atualizou o Python), atualiza as dependências, apaga bytecode antigo, completa o `.env` com chaves novas
+sem mexer nas existentes e roda `radar.verificar`, que sobe a aplicação em memória com um acervo
+temporário e confere página, CSS/JS (tipo e cache), fontes e critérios; se falhar, recria o ambiente e
+confere de novo. Se a página ainda abrir com a aparência antiga, recarregue sem cache (Ctrl+Shift+R).
+
 ### Interface
 
 Navegação lateral, lista compacta e painel de detalhes (padrão Linear), escala de cinzas semântica e bordas
-desenhadas uma vez (Vercel Geist), cores e logo da ATPG, tema claro e escuro automático e layout responsivo.
+desenhadas uma vez (Vercel Geist), cores e logo da ATPG, tema claro por padrão (escuro no botão da barra lateral, salvo no navegador) e layout responsivo.
 **Todos os dados** de qualquer item abrem num visualizador de JSON próprio: árvore com renderização sob
 demanda (escala para objetos grandes), linhas de aninhamento, cores por tipo, datas legíveis, links seguros,
 busca que abre os ramos com resultados, listas de objetos como tabela, JSON bruto colorido, copiar e
@@ -132,7 +142,7 @@ navegação por teclado (padrão TreeView do GitHub Primer).
 | Resultados | Lista por coleção com filtros de status, abrangência e busca. Clicar num item abre o painel com as abas **Resumo** (justificativa, campos), **Evidências** (trechos literais), **Todos os dados** (visualizador de JSON) e **Auditoria** (mudanças, chamadas de IA com tokens, tempo e tentativas, passadas geradas) |
 | Fontes e critérios | Por coleção: **adicionar fontes** (feeds RSS, páginas de eventos, municípios/UFs do PNCP; tudo é validado antes de salvar), ativar/desativar e remover; editar os **critérios de relevância** que vão no prompt da IA e os termos extras do filtro |
 | Modelos | **Hardware detectado** (GPU/VRAM, RAM, núcleos; Windows e Linux), modelo recomendado, catálogo com encaixe e velocidade esperada, download com progresso e escolha do modelo padrão |
-| Novas passadas | Tarefas sugeridas por regras e pela IA, com **o item que as gerou**, o motivo e o trecho que justifica; podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente |
+| Novas passadas | Tarefas sugeridas por regras e pela IA, com **o item que as gerou** (clique no título para abrir o item), o motivo e o trecho que justifica; podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente |
 | Histórico | Execuções anteriores (inclusive “interrompida”, se o servidor caiu), parâmetros, resumo e log |
 
 ### Modelos por hardware (tamanhos da biblioteca do Ollama, Q4_K_M)
@@ -158,6 +168,9 @@ navegação por teclado (padrão TreeView do GitHub Primer).
   `acervo/execucoes-ia/`.
 - **Desempenho**: sem GPU, o gpt-oss-20b leva ~2–3 min por notícia (CPU de 8 núcleos); com GPU, segundos.
 - **Configuração**: `.env` (criado a partir de `exemplo.env`): `BRAVE_API_KEY`, `RADAR_MODELO`,
-  `OLLAMA_URL`, `RADAR_ACERVO`. O `.env` e o acervo nunca vão para o repositório.
+  `OLLAMA_URL`, `RADAR_ACERVO`. O `.env` e o acervo nunca vão para o repositório. Na barra lateral,
+  clicar em **“Brave sem chave”** abre o `.env` no editor do sistema (Bloco de Notas no Windows,
+  `xdg-open` no Linux; sem editor, o caminho é copiado); ao salvar, a página detecta a chave sem
+  reiniciar (porta e acervo exigem reiniciar). Clicar no caminho do acervo copia o caminho.
 - **Foco e fontes padrão**: `exemplos/territorios.csv`, `temas.yaml`, `consultas.yaml`, `criterios.yaml`,
   `feeds-noticias.yaml`, `fontes-eventos.yaml` e `fontes-licitacoes.yaml`.
