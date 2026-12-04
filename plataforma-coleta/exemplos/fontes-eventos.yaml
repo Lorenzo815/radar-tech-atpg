@@ -1,0 +1,7 @@
+# Páginas visitadas em toda execução de eventos: agendas de universidades, comunidades e associações,
+# ou páginas de eventos específicos que queremos acompanhar. Adicione pela aba "Fontes e critérios"
+# da página (fica no acervo local) ou aqui (versionado). Só páginas públicas; o robots.txt é respeitado.
+#
+#   - { id: agenda-exemplo, nome: Agenda de exemplo, url: "https://exemplo.org/eventos", ativo: true }
+
+fontes: []

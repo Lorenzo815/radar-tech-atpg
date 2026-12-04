@@ -18,6 +18,8 @@
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="executar" aria-selected="true">Executar</button>
     <button role="tab" data-aba="resultados" aria-selected="false">Resultados</button>
+    <button role="tab" data-aba="fontes" aria-selected="false">Fontes e critérios</button>
+    <button role="tab" data-aba="modelos" aria-selected="false">Modelos</button>
     <button role="tab" data-aba="tarefas" aria-selected="false">Novas passadas</button>
     <button role="tab" data-aba="historico" aria-selected="false">Histórico</button>
   </nav>
@@ -27,23 +29,20 @@
       <div class="grade">
         <form class="cartao" data-coleta="licitacoes">
           <h2>Licitações <span class="fonte">PNCP</span></h2>
-          <p>Contratações com propostas abertas. Regras classificam o que é tecnologia; a IA decide os casos ambíguos e resume. Itens de tecnologia ganham a lista de anexos (nova passada automática).</p>
-          <label>Território
-            <select name="escopo">
-              <option value="ponta_grossa">Ponta Grossa</option>
-              <option value="campos_gerais">Campos Gerais (16 municípios)</option>
-            </select>
-          </label>
-          <label>Páginas por município (50 por página) <input type="number" name="max_paginas" value="3" min="1" max="20"></label>
+          <p>Contratações com propostas abertas nas fontes ativas (municípios ou UFs). Regras classificam o que é tecnologia; a IA decide os casos ambíguos, aplica os critérios e justifica. Itens de tecnologia ganham a lista de anexos.</p>
+          <p class="fontes-ativas" data-fontes="licitacoes"></p>
+          <label>Páginas por fonte (50 por página) <input type="number" name="max_paginas" value="3" min="1" max="20"></label>
           <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
           <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
           <label class="linha"><input type="checkbox" name="detalhar" checked> Buscar anexos dos itens de tecnologia</label>
+          <label class="linha"><input type="checkbox" name="reanalisar"> Reanalisar com a IA o que já foi analisado</label>
           <button type="submit">Executar licitações</button>
         </form>
 
         <form class="cartao" data-coleta="noticias">
           <h2>Notícias <span class="fonte">RSS</span></h2>
-          <p>Feeds de <code>exemplos/feeds-noticias.yaml</code>. Filtro por termos de <code>temas.yaml</code>; a IA classifica, resume, cita entidades com evidência e sugere novas passadas.</p>
+          <p>Feeds ativos. Filtro por termos (temas.yaml + termos extras); as mais pontuadas vão para a IA, que decide a relevância pelos critérios, justifica, resume, cita entidades com evidência e sugere novas passadas.</p>
+          <p class="fontes-ativas" data-fontes="noticias"></p>
           <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
           <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
           <label class="linha"><input type="checkbox" name="reanalisar"> Reanalisar notícias já analisadas</label>
@@ -52,9 +51,10 @@
 
         <form class="cartao" data-coleta="eventos">
           <h2>Eventos <span class="fonte">Web + Brave</span></h2>
-          <p>Páginas informadas e/ou descobertas pela busca. JSON-LD primeiro; a IA só extrai o que falta e cada campo precisa de evidência literal. Listagens geram novas passadas.</p>
-          <label>URLs (uma por linha)
-            <textarea name="urls" rows="4" placeholder="https://…"></textarea>
+          <p>Páginas das fontes ativas, URLs extras e/ou descoberta pela busca. JSON-LD primeiro; a IA extrai o que falta, decide se é tecnologia pelos critérios e justifica. Listagens geram novas passadas.</p>
+          <p class="fontes-ativas" data-fontes="eventos"></p>
+          <label>URLs extras só nesta execução (uma por linha)
+            <textarea name="urls" rows="3" placeholder="https://…"></textarea>
           </label>
           <label class="linha"><input type="checkbox" name="usar_busca"> Descobrir com a Brave (gasta orçamento)</label>
           <label>Consultas Brave nesta execução <input type="number" name="max_consultas" value="3" min="1" max="50"></label>
@@ -83,7 +83,14 @@
           <span id="execucao-status" class="selo"></span>
           <button id="cancelar" type="button" class="secundario">Cancelar</button>
         </div>
+        <div id="progresso" class="progresso" hidden>
+          <div class="progresso-linha"><strong id="progresso-etapa"></strong><span id="progresso-numeros"></span></div>
+          <div class="barra"><div id="progresso-barra"></div></div>
+          <div id="progresso-item" class="progresso-item"></div>
+          <div id="progresso-tempos" class="meta"></div>
+        </div>
         <dl id="execucao-resumo" class="resumo"></dl>
+        <details id="execucao-parametros-box"><summary>Parâmetros</summary><div id="execucao-parametros"></div></details>
         <pre id="execucao-log" class="log" aria-live="polite"></pre>
       </section>
     </section>
@@ -106,8 +113,70 @@
       <div id="lista" class="lista"></div>
     </section>
 
+    <section id="aba-fontes" class="aba" hidden>
+      <div class="filtros">
+        <label>Coleção
+          <select id="cfg-colecao">
+            <option value="noticias">Notícias</option>
+            <option value="eventos">Eventos</option>
+            <option value="licitacoes">Licitações</option>
+          </select>
+        </label>
+      </div>
+      <div class="duas-colunas">
+        <section class="cartao">
+          <h2>Fontes</h2>
+          <p id="fontes-ajuda" class="ajuda"></p>
+          <form id="fonte-form" class="fonte-form"></form>
+          <p id="fonte-mensagem" class="mensagem" aria-live="polite"></p>
+          <div id="fontes-lista" class="lista"></div>
+        </section>
+        <section class="cartao">
+          <h2>Critério de relevância <span id="criterio-versao" class="fonte"></span></h2>
+          <div id="criterio-explicacao" class="explicacao"></div>
+          <form id="criterio-form" class="criterio-form">
+            <label>Considerar RELEVANTE quando atender a pelo menos um (um por linha)
+              <textarea name="relevante_se" rows="5"></textarea>
+            </label>
+            <label>Considerar NÃO relevante quando o assunto principal for qualquer um destes (um por linha)
+              <textarea name="nao_relevante_se" rows="5"></textarea>
+            </label>
+            <label>Termos extras para o filtro por regras (um por linha)
+              <textarea name="termos_extras" rows="3" placeholder="ex.: agricultura de precisão"></textarea>
+            </label>
+            <label>Observações para a IA
+              <textarea name="observacoes" rows="2"></textarea>
+            </label>
+            <div class="acoes">
+              <button type="submit">Salvar critérios</button>
+              <button type="button" id="criterio-restaurar" class="secundario">Restaurar padrão</button>
+            </div>
+            <p id="criterio-mensagem" class="mensagem" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section id="aba-modelos" class="aba" hidden>
+      <div class="duas-colunas">
+        <section class="cartao">
+          <h2>Hardware detectado <button id="redetectar" type="button" class="secundario pequeno">Detectar de novo</button></h2>
+          <div id="hardware"></div>
+        </section>
+        <section class="cartao">
+          <h2>Recomendação</h2>
+          <div id="recomendacao"></div>
+        </section>
+      </div>
+      <h2 class="titulo-secao">Modelos do catálogo</h2>
+      <p class="ajuda">Tamanhos da biblioteca oficial do Ollama (quantização padrão Q4_K_M). “Necessidade” soma os pesos, o contexto de ~8 mil tokens e a folga do runtime. O padrão escolhido aqui vale para todas as execuções (cada execução ainda pode escolher outro na aba Executar).</p>
+      <div id="catalogo" class="lista"></div>
+      <h2 class="titulo-secao">Outros modelos instalados</h2>
+      <div id="outros-modelos" class="lista"></div>
+    </section>
+
     <section id="aba-tarefas" class="aba" hidden>
-      <p class="ajuda">Tarefas sugeridas por regras e pela IA (doc 12). Na v1 elas ficam registradas para você ver o que o laço faria; a execução automática vem na próxima versão. Tarefas removidas não voltam a ser sugeridas (podem ser restauradas).</p>
+      <p class="ajuda">Tarefas sugeridas por regras e pela IA (doc 12), cada uma com o item que a originou e o motivo. Na v1 elas ficam registradas para você ver o que o laço faria; a execução automática vem na próxima versão. Tarefas removidas não voltam a ser sugeridas (podem ser restauradas).</p>
       <div class="filtros">
         <label>Status
           <select id="filtro-tarefas">

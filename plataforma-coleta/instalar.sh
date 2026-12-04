@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Instala a v1 da coleta no Linux: ambiente Python, dependências, Ollama e o modelo local.
 #
-#   ./instalar.sh                        # gpt-oss:20b (~14 GB)
-#   ./instalar.sh --modelo qwen3:4b      # modelo menor, para máquinas sem GPU
+#   ./instalar.sh                        # escolhe o modelo pelo hardware detectado (GPU/VRAM, RAM, núcleos)
+#   ./instalar.sh --modelo qwen3.5:4b    # força um modelo específico
 #   ./instalar.sh --sem-modelo           # não baixa modelo
 #   ./instalar.sh --sem-ollama           # Ollama roda em outra máquina (ajuste OLLAMA_URL no .env)
 #   ./instalar.sh --servico              # também cria um serviço systemd de usuário (radartech)
 set -euo pipefail
 
-MODELO="gpt-oss:20b"
+MODELO=""
 SEM_MODELO=0
 SEM_OLLAMA=0
 SERVICO=0
@@ -73,6 +73,16 @@ fi
 "$VENV/bin/python" -m pip install --upgrade pip --quiet
 "$VENV/bin/python" -m pip install -r requirements.txt --quiet
 echo "Dependências instaladas."
+
+passo "Hardware e modelo"
+"$VENV/bin/python" -m radar.hardware --resumo
+RECOMENDADO="$("$VENV/bin/python" -m radar.hardware --recomendar)"
+if [[ -z "$MODELO" ]]; then
+  MODELO="$RECOMENDADO"
+  echo "Modelo recomendado para esta máquina: $MODELO (troque depois na aba Modelos)"
+else
+  echo "Modelo escolhido: $MODELO (recomendado seria $RECOMENDADO)"
+fi
 
 ollama_online() { curl -fsS --max-time 3 "$OLLAMA_URL/api/version" >/dev/null 2>&1; }
 

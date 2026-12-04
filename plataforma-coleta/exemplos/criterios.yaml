@@ -1,0 +1,40 @@
+# Critérios de relevância usados nos prompts da IA (v1).
+# A aba "Fontes e critérios" da página edita uma cópia local (acervo/config/ajustes.json);
+# "Restaurar padrão" volta a este arquivo.
+#
+#   relevante_se       quando a IA deve considerar o item relevante
+#   nao_relevante_se   quando NÃO deve (exclusões explícitas pesam muito para modelos pequenos)
+#   termos_extras      termos somados ao filtro por regras (notícias e licitações) e à checagem de
+#                      eventos via JSON-LD; os termos-base vêm de temas.yaml
+#   observacoes        instruções livres adicionais
+
+noticias:
+  relevante_se:
+    - o assunto principal é tecnologia, inovação, startups, ciência ou pesquisa
+    - ecossistema de tecnologia do Paraná e dos Campos Gerais (empresas, investimentos, programas, eventos, formação)
+    - políticas públicas, editais ou programas de inovação e transformação digital
+  nao_relevante_se:
+    - polícia, crimes, acidentes, saúde, política partidária, clima, trânsito, esportes ou economia geral, mesmo que citem redes sociais, aplicativos, vídeos ou câmeras
+    - notícias em que a tecnologia aparece só de passagem
+  termos_extras: []
+  observacoes: ""
+
+licitacoes:
+  relevante_se:
+    - compra ou contratação de software, serviços de TI, nuvem, redes de dados, telecomunicações de dados, equipamentos de informática, segurança da informação ou sistemas
+    - soluções de inovação, cidades inteligentes, telemedicina e plataformas digitais
+  nao_relevante_se:
+    - obras, alimentos, medicamentos, materiais hospitalares, transporte, limpeza e materiais comuns, mesmo que usem a palavra "sistema"
+    - '"sistema de registro de preços" é uma forma de compra, não tecnologia'
+  termos_extras: []
+  observacoes: ""
+
+eventos:
+  relevante_se:
+    - conferências, meetups, hackathons, workshops, cursos, feiras e chamadas sobre tecnologia, inovação, startups, dados, IA ou computação
+    - eventos acadêmicos e científicos de computação, engenharia e inovação
+  nao_relevante_se:
+    - eventos culturais, religiosos, esportivos, gastronômicos ou de saúde sem foco em tecnologia
+    - eventos de outras áreas que só usam plataformas online
+  termos_extras: []
+  observacoes: ""

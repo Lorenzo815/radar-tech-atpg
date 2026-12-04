@@ -1,0 +1,22 @@
+# Fontes de licitações (PNCP, contratações com propostas abertas). Códigos IBGE conferidos em 02/12/2026.
+# tipo: municipio (codigo = IBGE de 7 dígitos) ou uf (codigo = sigla). Novas fontes podem ser
+# adicionadas e ativadas/desativadas pela aba "Fontes e critérios" da página.
+
+fontes:
+  - { id: pncp-4119905, nome: Ponta Grossa, tipo: municipio, codigo: "4119905", ativo: true }
+  - { id: pncp-4101606, nome: Arapoti, tipo: municipio, codigo: "4101606", ativo: false }
+  - { id: pncp-4104659, nome: Carambeí, tipo: municipio, codigo: "4104659", ativo: false }
+  - { id: pncp-4104907, nome: Castro, tipo: municipio, codigo: "4104907", ativo: false }
+  - { id: pncp-4110102, nome: Imbituva, tipo: municipio, codigo: "4110102", ativo: false }
+  - { id: pncp-4110508, nome: Ipiranga, tipo: municipio, codigo: "4110508", ativo: false }
+  - { id: pncp-4112009, nome: Jaguariaíva, tipo: municipio, codigo: "4112009", ativo: false }
+  - { id: pncp-4117305, nome: Ortigueira, tipo: municipio, codigo: "4117305", ativo: false }
+  - { id: pncp-4117701, nome: Palmeira, tipo: municipio, codigo: "4117701", ativo: false }
+  - { id: pncp-4119400, nome: Piraí do Sul, tipo: municipio, codigo: "4119400", ativo: false }
+  - { id: pncp-4120101, nome: Porto Amazonas, tipo: municipio, codigo: "4120101", ativo: false }
+  - { id: pncp-4121703, nome: Reserva, tipo: municipio, codigo: "4121703", ativo: false }
+  - { id: pncp-4126306, nome: Sengés, tipo: municipio, codigo: "4126306", ativo: false }
+  - { id: pncp-4127007, nome: Teixeira Soares, tipo: municipio, codigo: "4127007", ativo: false }
+  - { id: pncp-4127106, nome: Telêmaco Borba, tipo: municipio, codigo: "4127106", ativo: false }
+  - { id: pncp-4127502, nome: Tibagi, tipo: municipio, codigo: "4127502", ativo: false }
+  - { id: pncp-uf-pr, nome: Paraná (todo o estado), tipo: uf, codigo: PR, ativo: false, descricao: "Muitas páginas; use com limite de páginas baixo" }

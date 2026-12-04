@@ -110,11 +110,6 @@ def consultas() -> dict:
     return _yaml("consultas.yaml")
 
 
-@lru_cache
-def feeds_noticias() -> list[dict]:
-    return _yaml("feeds-noticias.yaml")["feeds"]
-
-
 def ano_alvo(hoje: date | None = None) -> int:
     """No fim do ano, a maioria dos eventos que buscamos já é do ano seguinte."""
     hoje = hoje or date.today()

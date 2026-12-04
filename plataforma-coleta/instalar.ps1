@@ -2,15 +2,17 @@
 .SYNOPSIS
   Instala tudo o que a v1 da coleta precisa: ambiente Python, dependências, Ollama e o modelo local.
 .EXAMPLE
-  .\instalar.ps1                      # gpt-oss:20b (~14 GB)
-  .\instalar.ps1 -Modelo qwen3:4b     # modelo menor, para máquinas sem GPU
+  .\instalar.ps1                        # escolhe o modelo pelo hardware detectado (GPU/VRAM, RAM, núcleos)
+  .\instalar.ps1 -Modelo qwen3.5:4b     # força um modelo específico
 #>
 param(
-  [string]$Modelo = "gpt-oss:20b",
+  [string]$Modelo = "",
   [switch]$SemModelo
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$env:PYTHONIOENCODING = "utf-8"
 
 function Passo($texto) { Write-Host "`n==> $texto" -ForegroundColor Cyan }
 
@@ -29,6 +31,12 @@ if (-not (Test-Path "$venv\Scripts\python.exe")) { python -m venv $venv }
 & "$venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
 & "$venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet
 Write-Host "Dependências instaladas."
+
+Passo "Hardware e modelo"
+$recomendado = (& "$venv\Scripts\python.exe" -m radar.hardware --recomendar).Trim()
+& "$venv\Scripts\python.exe" -m radar.hardware --resumo
+if (-not $Modelo) { $Modelo = $recomendado; Write-Host "Modelo recomendado para esta máquina: $Modelo (troque depois na aba Modelos)" }
+else { Write-Host "Modelo escolhido: $Modelo (recomendado seria $recomendado)" }
 
 Passo "Ollama"
 $ollama = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
@@ -52,7 +60,7 @@ if (-not $SemModelo) {
 Passo "Configuração"
 if (-not (Test-Path .env)) {
   Copy-Item exemplo.env .env
-  if ($Modelo -ne "gpt-oss:20b") { (Get-Content .env) -replace "^RADAR_MODELO=.*", "RADAR_MODELO=$Modelo" | Set-Content .env -Encoding utf8 }
+  (Get-Content .env) -replace "^RADAR_MODELO=.*", "RADAR_MODELO=$Modelo" | Set-Content .env -Encoding utf8
   Write-Host "Criado .env (preencha BRAVE_API_KEY para ligar a busca)."
 }
 Write-Host "`nPronto. Inicie com .\iniciar.ps1" -ForegroundColor Green

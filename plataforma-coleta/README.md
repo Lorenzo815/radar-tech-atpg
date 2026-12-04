@@ -93,14 +93,16 @@ novas coleções ganham páginas próprias depois (veja o [roadmap](10-roadmap.m
 
 ## v1 local: execuções manuais com IA local
 
-Uma página web local dispara coletas manualmente, usa o **gpt-oss-20b via Ollama** e grava tudo no
-acervo em arquivos (doc 06). Cobre **licitações** (PNCP), **notícias** (RSS) e **eventos** (URLs
-informadas e descoberta opcional pela Brave). Informações públicas e CNPJ ficam para a v2.
+Uma página web local dispara coletas manualmente, usa um **modelo local via Ollama** (escolhido pelo
+hardware) e grava tudo no acervo em arquivos (doc 06). Cobre **licitações** (PNCP), **notícias** (RSS) e
+**eventos** (páginas de fontes, URLs informadas e descoberta opcional pela Brave). Informações públicas e
+CNPJ ficam para a v2.
 
 | | Windows | Linux |
 | --- | --- | --- |
-| Instalar (Python, dependências, Ollama, modelo) | `.\instalar.ps1` | `./instalar.sh` |
-| Modelo menor (máquina sem GPU) | `.\instalar.ps1 -Modelo qwen3:4b` | `./instalar.sh --modelo qwen3:4b` |
+| Instalar (Python, dependências, Ollama, modelo recomendado) | `.\instalar.ps1` | `./instalar.sh` |
+| Forçar um modelo | `.\instalar.ps1 -Modelo qwen3.5:4b` | `./instalar.sh --modelo qwen3.5:4b` |
+| Ver hardware e recomendação | `python -m radar.hardware` | `python3 -m radar.hardware` |
 | Iniciar | `.\iniciar.ps1` | `./iniciar.sh` (`--sem-navegador` em servidores) |
 | Serviço permanente | — | `./instalar.sh --servico` (systemd de usuário) |
 | Acervo (dados coletados) | `%LOCALAPPDATA%\RadarTech\acervo` | `~/.local/share/radartech/acervo` |
@@ -108,10 +110,40 @@ informadas e descoberta opcional pela Brave). Informações públicas e CNPJ fic
 
 Depois de iniciar, abra **http://127.0.0.1:8765**. A página só aceita conexões locais e não tem login.
 
+### Abas da página
+
+| Aba | O que faz |
+| --- | --- |
+| Executar | Dispara coletas. Mostra etapa, item em processamento, “X de N”, média por passo e **tempo estimado**; o log fica no servidor e em `execucoes/logs/<id>.log`, então recarregar a página retoma o acompanhamento |
+| Resultados | Todos os itens com justificativa da IA, evidências, termos do filtro, imagem e, em seções expansíveis, **todos os dados do item**, o histórico de mudanças, as chamadas de IA (tokens, tempo, tentativas) e as passadas geradas |
+| Fontes e critérios | Por coleção: **adicionar fontes** (feeds RSS, páginas de eventos, municípios/UFs do PNCP; tudo é validado antes de salvar), ativar/desativar e remover; editar os **critérios de relevância** que vão no prompt da IA e os termos extras do filtro |
+| Modelos | **Hardware detectado** (GPU/VRAM, RAM, núcleos; Windows e Linux), modelo recomendado, catálogo com encaixe e velocidade esperada, download com progresso e escolha do modelo padrão |
+| Novas passadas | Tarefas sugeridas por regras e pela IA, com **o item que as gerou**, o motivo e o trecho que justifica; podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente |
+| Histórico | Execuções anteriores (inclusive “interrompida”, se o servidor caiu), parâmetros, resumo e log |
+
+### Modelos por hardware (tamanhos da biblioteca do Ollama, Q4_K_M)
+
+| Hardware | Recomendado | Tamanho |
+| --- | --- | --- |
+| GPU de 24 GB (RTX 3090/4090) | `qwen3.8:27b` (27B denso) | 18 GB |
+| GPU de 16 GB | `gpt-oss:20b` (MoE, 3,6B ativos) | 14 GB |
+| GPU de 8 GB (notebooks) | `qwen3.5:9b` | 6,6 GB |
+| GPU de 6 GB | `qwen3.5:4b` | 3,4 GB |
+| Só CPU com ≥ 24 GB de RAM | `gpt-oss:20b` (em CPU, mesma velocidade medida do `qwen3.5:4b`, ~1,5–2,5 min por notícia, e mais qualidade) | 14 GB |
+| Só CPU com pouca RAM | `qwen3.5:4b` ou `qwen3.5:2b` | 3,4 / 2,7 GB |
+
+### Relevância e robustez da IA
+
+- **Critério de relevância**: editável na aba Fontes e critérios (padrão em `exemplos/criterios.yaml`;
+  ajustes locais em `acervo/config/ajustes.json`). Basta atender a um critério de “relevante” e a
+  nenhum de “não relevante”. A IA escreve uma **justificativa** antes de decidir, e cada análise guarda a
+  versão dos critérios usada. Notícias só ficam “relevante” se a IA citar um trecho de tecnologia que
+  exista no texto; senão vão para “revisar”.
+- **Retentativas**: saída fora do esquema, cortada por repetição ou erro temporário do Ollama são
+  repetidos até 3 vezes (temperatura e semente diferentes e um lembrete do erro); cada tentativa fica em
+  `acervo/execucoes-ia/`.
+- **Desempenho**: sem GPU, o gpt-oss-20b leva ~2–3 min por notícia (CPU de 8 núcleos); com GPU, segundos.
 - **Configuração**: `.env` (criado a partir de `exemplo.env`): `BRAVE_API_KEY`, `RADAR_MODELO`,
   `OLLAMA_URL`, `RADAR_ACERVO`. O `.env` e o acervo nunca vão para o repositório.
-- **Foco**: `exemplos/territorios.csv`, `temas.yaml`, `consultas.yaml` e `feeds-noticias.yaml`.
-- **Desempenho**: sem GPU, o gpt-oss-20b leva ~2–3 min por notícia (CPU de 8 núcleos). Use poucas
-  chamadas de IA por execução ou um modelo menor.
-- **Novas passadas**: as tarefas sugeridas por regras e pela IA (doc 12) ficam na aba “Novas
-  passadas”, onde podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente.
+- **Foco e fontes padrão**: `exemplos/territorios.csv`, `temas.yaml`, `consultas.yaml`, `criterios.yaml`,
+  `feeds-noticias.yaml`, `fontes-eventos.yaml` e `fontes-licitacoes.yaml`.
