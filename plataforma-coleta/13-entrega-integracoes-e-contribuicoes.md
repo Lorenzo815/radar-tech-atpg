@@ -5,8 +5,8 @@ campo, a justificativa da IA, a abrangência (Ponta Grossa → mundo) e o histó
 documento lista **como esse acervo chega às pessoas**, onde a **OpenAI** pode entrar e como a
 **comunidade pode enviar dados** que a coleta não encontrou.
 
-> Apresentação visual deste documento e da metodologia de coleta: página
-> [`/apresentacao`](../src/app/apresentacao/page.tsx) do site (radar-tech-atpg.vercel.app/apresentacao).
+> Apresentação visual deste documento e da metodologia de coleta:
+> [apresentacao/radar-coleta-v1.html](apresentacao/radar-coleta-v1.html) (também em `.pptx` na mesma pasta).
 
 ## 1. Princípio: um exportador, muitos destinos
 

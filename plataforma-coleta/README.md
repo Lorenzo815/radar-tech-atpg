@@ -54,7 +54,7 @@ de um agente de IA** para uma **plataforma de coleta contínua, escalável e aud
 | 11 | [Decisões](11-decisoes-em-aberto.md) | Decisões tomadas e perguntas que ainda estão em aberto |
 | 12 | [Extração, enriquecimento e novas passadas](12-extracao-enriquecimento-e-novas-passadas.md) | Como cada coleção é extraída e enriquecida, e como os resultados geram novas coletas |
 | 13 | [Entrega, integrações e contribuições](13-entrega-integracoes-e-contribuicoes.md) | Como os dados chegam ao site e a outros destinos, onde a OpenAI pode entrar e como a comunidade envia dados |
-| — | [Apresentação técnica](../src/app/apresentacao/page.tsx) | Metodologia de coleta e fluxos de dados, em `/apresentacao` no site |
+| — | [Apresentação técnica](apresentacao/radar-coleta-v1.html) ([.pptx](apresentacao/radar-coleta-v1.pptx)) | Metodologia de coleta e fluxos de dados em 23 slides; gerada por [apresentacao/gerar.py](apresentacao/gerar.py) |
 | — | [exemplos/registro-de-fontes.yaml](exemplos/registro-de-fontes.yaml) | Exemplo do registro declarativo de fontes |
 | — | [exemplos/territorios.csv](exemplos/territorios.csv) · [temas.yaml](exemplos/temas.yaml) · [consultas.yaml](exemplos/consultas.yaml) | Configuração do foco: onde, sobre o quê e como buscar |
 | — | [exemplos/gatilhos.yaml](exemplos/gatilhos.yaml) | Regras que transformam sinais dos itens em novas passadas |
@@ -126,6 +126,19 @@ atualizou o Python), atualiza as dependências, apaga bytecode antigo, completa 
 sem mexer nas existentes e roda `radar.verificar`, que sobe a aplicação em memória com um acervo
 temporário e confere página, CSS/JS (tipo e cache), fontes e critérios; se falhar, recria o ambiente e
 confere de novo. Se a página ainda abrir com a aparência antiga, recarregue sem cache (Ctrl+Shift+R).
+
+### Apresentação técnica
+
+[`apresentacao/radar-coleta-v1.html`](apresentacao/radar-coleta-v1.html) é um arquivo único (abre offline;
+as fontes do Google entram se houver internet): setas ou espaço para navegar, **F** tela cheia, **L** todos os
+slides em rolagem, e Ctrl+P imprime um slide por página (PDF). O mesmo conteúdo está em
+[`radar-coleta-v1.pptx`](apresentacao/radar-coleta-v1.pptx), com notas do apresentador. Para editar, mude o
+conteúdo em [`apresentacao/gerar.py`](apresentacao/gerar.py) e gere de novo:
+
+```bash
+pip install playwright python-pptx    # só para gerar o PPTX (usa o Edge ou o Chrome instalados)
+python apresentacao/gerar.py --pptx
+```
 
 ### Interface
 
