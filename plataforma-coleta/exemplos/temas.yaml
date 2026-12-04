@@ -6,6 +6,8 @@
 #   termos_licitacao      termos que marcam uma licitação ou ato público como deste tema
 #   excluir               termos que indicam falso positivo
 # Para focar em algo novo: aumente o peso ou adicione um tema. Nada mais precisa mudar.
+# Evite termos genéricos em termos_pt (ex.: "redes", "eletrônica", nomes de instituições): eles filtram notícias e
+# um termo amplo deixa passar polícia, saúde e política para a IA, gastando tempo de GPU/CPU.
 
 versao: 1
 
@@ -36,7 +38,7 @@ temas:
   cloud_infra:
     nome: Nuvem e infraestrutura
     peso: 1
-    termos_pt: [computação em nuvem, infraestrutura, redes, data center, telecomunicações]
+    termos_pt: [computação em nuvem, infraestrutura de TI, redes de computadores, data center, telecomunicações]
     termos_en: [cloud, kubernetes, infrastructure, networking]
     cnae: ["6110-8/01", "6120-5/01", "6190-6/01", "6190-6/99", "6319-4/00"]
     termos_licitacao: [computação em nuvem, data center, link de internet, fibra óptica, conectividade]
@@ -44,14 +46,14 @@ temas:
   security:
     nome: Segurança da informação
     peso: 1
-    termos_pt: [segurança da informação, cibersegurança, LGPD, privacidade]
+    termos_pt: [segurança da informação, cibersegurança, LGPD, proteção de dados]
     termos_en: [cybersecurity, infosec, security]
     termos_licitacao: [firewall, antivírus, segurança da informação, certificado digital]
 
   hardware:
     nome: Hardware, IoT e eletrônica
     peso: 1
-    termos_pt: [internet das coisas, IoT, eletrônica, robótica, sistemas embarcados, drones]
+    termos_pt: [internet das coisas, IoT, robótica, sistemas embarcados, drones, semicondutores]
     termos_en: [IoT, embedded, robotics, hardware]
     cnae: ["2610-8/00", "2621-3/00", "2622-1/00", "9511-8/00"]
     termos_licitacao: [computadores, notebooks, equipamentos de informática, sensores]
@@ -59,7 +61,7 @@ temas:
   startups:
     nome: Startups e inovação
     peso: 2
-    termos_pt: [startup, empreendedorismo, inovação, pitch, demo day, aceleração, investimento anjo]
+    termos_pt: [startup, inovação, pitch, demo day, aceleradora, investimento anjo, empreendedorismo inovador]
     termos_en: [startup, venture capital, pitch, accelerator]
     termos_licitacao: [inovação, startup, encomenda tecnológica, CPSI]
     excluir: [inovação em culinária]
@@ -74,7 +76,7 @@ temas:
   academic:
     nome: Ciência e pesquisa
     peso: 1
-    termos_pt: [congresso científico, simpósio, pesquisa em computação, semana acadêmica, UEPG, UTFPR]
+    termos_pt: [congresso científico, simpósio, pesquisa em computação, semana acadêmica, iniciação científica]
     termos_en: [conference, symposium, research]
     cnae: ["7210-0/00"]
     termos_licitacao: [pesquisa e desenvolvimento, P&D]

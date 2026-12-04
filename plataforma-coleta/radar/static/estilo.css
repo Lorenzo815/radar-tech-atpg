@@ -50,7 +50,7 @@ button.secundario { background: #eef1f6; color: #222; }
 .selo.rodando, .selo.na_fila { background: #fff4d6; color: var(--ambar); }
 .selo.concluida, .selo.tecnologia, .selo.relevante, .selo.scheduled, .selo.aberta { background: #dcf5e8; color: var(--verde); }
 .selo.erro, .selo.cancelada, .selo.irrelevante, .selo.fora, .selo.ended, .selo.encerrada { background: #fde7e5; color: var(--vermelho); }
-.selo.ambigua, .selo.under_review, .selo.candidata, .selo.pendente { background: #fff4d6; color: var(--ambar); }
+.selo.ambigua, .selo.under_review, .selo.candidata, .selo.pendente, .selo.revisar { background: #fff4d6; color: var(--ambar); }
 .resumo { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: .75rem 0; font-size: .85rem; }
 .resumo div { display: flex; gap: .35rem; }
 .resumo dt { color: var(--cinza); }

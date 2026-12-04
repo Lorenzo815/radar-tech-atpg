@@ -76,6 +76,7 @@ async function carregarStatus() {
 
 // ---------- Execução ----------
 let acompanhando = null;
+let rodadaAcompanhamento = 0;
 
 document.querySelectorAll("form[data-coleta]").forEach((form) => {
   form.addEventListener("submit", async (evento) => {
@@ -103,13 +104,16 @@ $("#cancelar").addEventListener("click", async () => {
 });
 
 async function acompanhar(id) {
+  // Cada chamada invalida a anterior; sem isso, dois laços acompanhavam a mesma execução e duplicavam o log.
+  const rodada = ++rodadaAcompanhamento;
   acompanhando = id;
   let desde = 0;
   $("#execucao").hidden = false;
   $("#execucao-log").textContent = "";
   $("#execucao").scrollIntoView({ behavior: "smooth", block: "start" });
-  while (acompanhando === id) {
+  while (rodada === rodadaAcompanhamento) {
     const e = await api(`/api/execucoes/${id}?desde=${desde}`);
+    if (rodada !== rodadaAcompanhamento) break;
     $("#execucao-titulo").textContent = `${NOMES[e.coleta] ?? e.coleta} · ${e.id}`;
     const selo = $("#execucao-status");
     selo.textContent = e.status.replace("_", " ");
@@ -135,7 +139,7 @@ async function acompanhar(id) {
 // ---------- Resultados ----------
 const FILTROS = {
   licitacoes: [["tecnologia", "Tecnologia"], ["ambigua", "Ambíguas"], ["fora", "Fora do tema"], ["", "Todas"]],
-  noticias: [["relevante", "Relevantes"], ["candidata", "Não analisadas"], ["irrelevante", "Irrelevantes"], ["", "Todas"]],
+  noticias: [["relevante", "Relevantes"], ["revisar", "Para revisar"], ["candidata", "Não analisadas"], ["irrelevante", "Irrelevantes"], ["", "Todas"]],
   eventos: [["", "Todos"], ["scheduled", "Agendados"], ["under_review", "Em análise"], ["ended", "Encerrados"]],
 };
 let itensCarregados = [];
@@ -192,12 +196,17 @@ function cartaoLicitacao(i) {
 
 function cartaoNoticia(i) {
   const d = i.data, a = i.analise;
+  const unicos = (lista) => [...new Set(lista ?? [])];
+  const temas = unicos(a?.temas), territorios = unicos(a?.territorios);
   return el("article", { class: "item" },
     el("div", { class: "item-topo" }, el("h3", {}, linkSeguro(d.url, d.titulo)), el("span", { class: `selo ${i.status}`, text: i.status })),
     el("div", { class: "meta" }, el("span", { text: d.veiculo }), d.publicado_em && el("span", { text: dataBr(d.publicado_em) }),
-      a && el("span", { text: a.tipo }), a?.temas?.length ? el("span", { text: a.temas.join(", ") }) : null,
-      a?.territorios?.length ? el("span", { text: a.territorios.join(", ") }) : null),
+      a && el("span", { text: a.tipo }), temas.length ? el("span", { text: temas.join(", ") }) : null,
+      territorios.length ? el("span", { text: territorios.join(", ") }) : null),
     el("p", { class: "texto", text: a?.resumo ?? d.resumo_feed }),
+    a?.evidencia_tecnologia && el("p", { class: "evid" }, "Por que é tecnologia: ", el("q", { text: a.evidencia_tecnologia })),
+    a?.motivo_revisao && el("p", { class: "evid", text: `Revisão: ${a.motivo_revisao}` }),
+    d.termos?.length ? el("p", { class: "evid", text: `Passou no filtro por: ${unicos(d.termos).join(", ")}` }) : null,
     a?.entidades?.length ? el("details", {}, el("summary", { text: `${a.entidades.length} entidade(s) com evidência` }),
       el("ul", {}, ...a.entidades.map((e) => el("li", {}, `${e.nome} (${e.tipo}): `, el("q", { text: e.evidencia }))))) : null);
 }

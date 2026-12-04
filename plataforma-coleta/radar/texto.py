@@ -26,9 +26,13 @@ def contem_evidencia(texto_normalizado: str, evidencia: str | None) -> bool:
 
 def termos_encontrados(texto_normalizado: str, termos: list[str]) -> list[str]:
     achados = []
+    vistos = set()
     for termo in termos:
         alvo = normalizar(termo)
-        if alvo and re.search(rf"(?<![a-z0-9]){re.escape(alvo)}(?![a-z0-9])", texto_normalizado):
+        if not alvo or alvo in vistos:
+            continue
+        vistos.add(alvo)
+        if re.search(rf"(?<![a-z0-9]){re.escape(alvo)}(?![a-z0-9])", texto_normalizado):
             achados.append(termo)
     return achados
 

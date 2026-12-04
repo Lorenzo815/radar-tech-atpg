@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from typing import Literal
 from urllib.parse import urlsplit
 
 import feedparser
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .. import acervo, ia
 from ..config import feeds_noticias, temas, territorios
@@ -31,26 +32,49 @@ class Passo(BaseModel):
 
 
 class AnaliseNoticia(BaseModel):
-    relevante: bool = Field(description="true se é sobre tecnologia, inovação ou ciência com ligação ao Brasil")
+    relevante: bool = Field(description="true SOMENTE se o assunto principal é tecnologia, inovação, startups, ciência ou pesquisa")
+    evidencia_tecnologia: str | None = Field(description="se relevante: trecho curto copiado literalmente do texto que mostra o assunto de tecnologia; senão null")
     tipo: Literal["investimento", "lancamento", "evento", "edital_programa", "politica_publica", "pesquisa", "premio", "outro"]
-    temas: list[TEMAS_IDS]
-    territorios: list[str] = Field(description="cidades ou estados citados")
+    temas: list[TEMAS_IDS] = Field(max_length=3, description="até 3 temas diferentes; vazio se não relevante")
+    territorios: list[str] = Field(max_length=5, description="até 5 cidades ou estados citados")
     resumo: str = Field(description="2 a 3 frases próprias, factuais, em português")
-    entidades: list[Entidade]
-    proximos_passos: list[Passo] = Field(description="até 3 coletas que completariam o que a notícia cita (ex.: página oficial de um evento citado)")
+    entidades: list[Entidade] = Field(max_length=6, description="até 6; vazio se não relevante")
+    proximos_passos: list[Passo] = Field(max_length=3, description="até 3 coletas que completariam o que a notícia cita; vazio se não relevante")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _limitar_listas(cls, valores: object) -> object:
+        """Se a gramática do Ollama não impuser maxItems, remove repetições e corta em vez de falhar."""
+        if isinstance(valores, dict):
+            limites = {"temas": 3, "territorios": 5, "entidades": 6, "proximos_passos": 3}
+            for campo, limite in limites.items():
+                lista = valores.get(campo)
+                if isinstance(lista, list):
+                    unicos = []
+                    for valor in lista:
+                        if valor not in unicos:
+                            unicos.append(valor)
+                    valores[campo] = unicos[:limite]
+        return valores
 
 
 SISTEMA = (
     "Você analisa notícias para o Radar Tech, da Associação de Tecnologia de Ponta Grossa (PR). "
-    "Responda só com JSON no esquema pedido, usando apenas o texto fornecido. Toda evidência deve ser um trecho "
-    "copiado literalmente do texto. O resumo deve ser seu, factual e sem opinião. "
-    "Em proximos_passos, sugira no máximo 3 coletas úteis e concretas (por exemplo, buscar a página oficial de um "
-    "evento, edital ou programa citado sem link); se nada for útil, deixe a lista vazia."
+    "Responda só com JSON no esquema pedido, usando apenas o texto fornecido, sem repetir itens. "
+    "relevante = true SOMENTE se o assunto principal da notícia é tecnologia, inovação, startups, ciência ou pesquisa; "
+    "notícias de polícia, saúde, política, clima, trânsito ou economia geral são relevante = false, mesmo que citem "
+    "redes sociais, aplicativos ou vídeos. Se relevante = false: temas, entidades e proximos_passos vazios e resumo de 1 frase. "
+    "tipo = evento só se a notícia anuncia um evento específico. Toda evidência deve ser um trecho copiado literalmente "
+    "do texto. O resumo deve ser seu, factual e sem opinião. Em proximos_passos, sugira no máximo 3 coletas úteis e "
+    "concretas (por exemplo, buscar a página oficial de um evento, edital ou programa citado sem link)."
 )
+
+# Termos genéricos demais ficam fora (ex.: "redes" casa com "redes sociais"; "ciência" com "tomar ciência").
+TERMOS_BASE = ["tecnologia", "inovacao", "startup", "software", "inteligencia artificial", "hackathon", "programacao", "pesquisa cientifica"]
 
 
 def _termos_tecnologia() -> list[str]:
-    termos = ["tecnologia", "inovacao", "startup", "software", "inteligencia artificial", "ciencia", "hackathon", "programacao"]
+    termos = list(TERMOS_BASE)
     for tema in temas().values():
         termos.extend(tema.get("termos_pt", []))
     return termos
@@ -62,6 +86,13 @@ def _territorios_citados(texto: str) -> list[str]:
         if t.tipo in ("municipio", "regiao") and t.nome in texto:
             nomes.append(t.nome)
     return nomes
+
+
+def _pontuacao(item: dict) -> int:
+    """Ordena o que vai para a IA: mais termos distintos e menção a territórios prioritários primeiro."""
+    prioridade = {t.nome: t.prioridade for t in territorios()}
+    dados = item["data"]
+    return 2 * len(set(dados["termos"])) + max((prioridade.get(n, 1) for n in dados["territorios_citados"]), default=0)
 
 
 def coletar(ctx: Contexto) -> None:
@@ -118,6 +149,7 @@ def coletar(ctx: Contexto) -> None:
                 }
             )
     ctx.log(f"{len(candidatas)} notícias passaram no filtro de termos.")
+    candidatas.sort(key=_pontuacao, reverse=True)
 
     usadas_ia = 0
     for item in candidatas:
@@ -148,9 +180,10 @@ def _analisar(ctx: Contexto, item: dict, buscar_texto: bool, modelo: str | None)
                     dados["imagem"] = pagina["opengraph"].get("image")
         except Exception as erro:
             ctx.log(f"  texto completo indisponível ({erro})")
-    texto = texto[:7000]
+    texto = texto[:6000]
     texto_norm = normalizar(texto)
     ctx.log(f"IA · {dados['titulo'][:90]}")
+    inicio = time.monotonic()
     try:
         analise = ia.gerar_json(
             "noticias.analisar",
@@ -160,7 +193,7 @@ def _analisar(ctx: Contexto, item: dict, buscar_texto: bool, modelo: str | None)
             modelo=modelo,
         )
     except ia.ErroIA as erro:
-        ctx.log(f"  falha na IA: {erro}")
+        ctx.log(f"  falha na IA ({time.monotonic() - inicio:.0f}s): {erro}")
         ctx.contar("falhas_ia")
         return
     ctx.contar("analisadas_ia")
@@ -172,8 +205,16 @@ def _analisar(ctx: Contexto, item: dict, buscar_texto: bool, modelo: str | None)
         "entidades_sem_evidencia": descartadas,
         "modelo": modelo or "padrão",
     }
-    item["status"] = "relevante" if analise.relevante else "irrelevante"
     if not analise.relevante:
+        item["status"] = "irrelevante"
+    elif contem_evidencia(texto_norm, analise.evidencia_tecnologia):
+        item["status"] = "relevante"
+    else:
+        # Sem trecho que comprove o assunto de tecnologia, não publica: vai para revisão.
+        item["status"] = "revisar"
+        item["analise"]["motivo_revisao"] = "IA marcou como relevante sem citar trecho de tecnologia encontrado no texto"
+    ctx.log(f"  {item['status']} · {analise.tipo} · {time.monotonic() - inicio:.0f}s")
+    if item["status"] != "relevante":
         return
     for passo in analise.proximos_passos[:3]:
         if not contem_evidencia(texto_norm, passo.evidencia):

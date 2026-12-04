@@ -44,15 +44,19 @@ def gerar_json(
     modelo: str | None = None,
     raciocinio: str = "low",
     contexto: int = 8192,
+    max_saida: int = 2048,
 ) -> M:
-    """Chama o modelo local com saída estruturada (JSON Schema do Pydantic) e registra a execução."""
+    """Chama o modelo local com saída estruturada (JSON Schema do Pydantic) e registra a execução.
+
+    max_saida limita os tokens gerados (raciocínio + resposta): se o modelo entrar em repetição,
+    a chamada falha em segundos/minutos em vez de gerar dezenas de milhares de caracteres."""
     modelo = modelo or config().modelo
     corpo: dict = {
         "model": modelo,
         "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}],
         "stream": False,
         "format": esquema.model_json_schema(),
-        "options": {"temperature": 0, "num_ctx": contexto},
+        "options": {"temperature": 0, "num_ctx": contexto, "num_predict": max_saida},
     }
     if modelo.startswith("gpt-oss"):
         corpo["think"] = raciocinio
@@ -67,11 +71,22 @@ def gerar_json(
             input_tokens=dados.get("prompt_eval_count"),
             output_tokens=dados.get("eval_count"),
             latency_ms=int((time.monotonic() - inicio) * 1000),
+            done_reason=dados.get("done_reason"),
+            output_chars=len(conteudo),
         )
         try:
             resultado = esquema.model_validate_json(conteudo)
         except ValidationError:
-            resultado = esquema.model_validate(json.loads(_primeiro_json(re.sub(r"```(json)?", "", conteudo))))
+            try:
+                resultado = esquema.model_validate(json.loads(_primeiro_json(re.sub(r"```(json)?", "", conteudo))))
+            except (ValidationError, ValueError) as erro:
+                registro["saida_inicio"] = conteudo[:300]
+                registro["saida_fim"] = conteudo[-300:]
+                if dados.get("done_reason") == "length":
+                    raise ValueError(
+                        f"resposta cortada no limite de {max_saida} tokens ({len(conteudo)} caracteres; o modelo provavelmente entrou em repetição)"
+                    ) from erro
+                raise
         registro["ok"] = True
         return resultado
     except (httpx.HTTPError, ValidationError, ValueError) as erro:
