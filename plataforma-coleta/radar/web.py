@@ -24,8 +24,17 @@ from .texto import extrair_html
 ESTATICOS = Path(__file__).parent / "static"
 UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}
 
+class _Estaticos(StaticFiles):
+    """Sem cache agressivo: depois de um git pull, o navegador pega o JS/CSS novos (revalida por ETag)."""
+
+    def file_response(self, *args, **kwargs):
+        resposta = super().file_response(*args, **kwargs)
+        resposta.headers["Cache-Control"] = "no-cache"
+        return resposta
+
+
 app = FastAPI(title="Radar Tech · Coleta v1")
-app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
+app.mount("/static", _Estaticos(directory=ESTATICOS), name="static")
 gerenciador = Gerenciador(COLETAS)
 
 
@@ -40,6 +49,8 @@ class NovaFonte(BaseModel):
     tipo: str = ""
     codigo: str = ""
     filtrar_por_termos: bool = True
+    abrangencia: str = "local"
+    idioma: str = "pt"
 
 
 class EstadoFonte(BaseModel):
@@ -72,6 +83,7 @@ def status() -> dict:
         "acervo": str(cfg.acervo),
         "itens": {c: acervo.contar_itens(c) for c in COLETAS},
         "fontes_ativas": {c: len(ajustes.fontes_ativas(c)) for c in ajustes.COLECOES},
+        "execucao_ativa": next((e.id for e in gerenciador.execucoes.values() if e.status == "rodando"), None),
         "tarefas_pendentes": sum(1 for t in acervo.ler_jsonl("tarefas/fila.jsonl") if t.get("status") == "pendente"),
     }
 
@@ -119,6 +131,15 @@ def _validar_colecao(colecao: str) -> None:
 def itens(colecao: str, limite: int = 300) -> list[dict]:
     _validar_colecao(colecao)
     return acervo.listar_itens(colecao)[:limite]
+
+
+@app.get("/api/itens/{colecao}/item")
+def item_unico(colecao: str, item_id: str) -> dict:
+    _validar_colecao(colecao)
+    item = acervo.ler_item(colecao, item_id)
+    if not item:
+        raise HTTPException(404, "item não encontrado")
+    return item
 
 
 @app.get("/api/itens/{colecao}/detalhes")
@@ -192,6 +213,10 @@ def listar_fontes(colecao: str) -> list[dict]:
     return ajustes.fontes(colecao)
 
 
+def _abrangencia(valor: str) -> str:
+    return valor if valor in ("local", "parana", "brasil", "online", "mundo") else "local"
+
+
 def _url_publica(url: str) -> str:
     url = url.strip()
     if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
@@ -213,7 +238,8 @@ def adicionar_fonte(colecao: str, pedido: NovaFonte) -> dict:
             if not feed.entries:
                 raise HTTPException(400, "o endereço respondeu, mas não parece um feed RSS/Atom com notícias")
             nome = pedido.nome.strip() or feed.feed.get("title") or urlsplit(url).netloc
-            fonte = {"id": ajustes.novo_id(colecao, url), "nome": nome, "url": url,
+            fonte = {"id": ajustes.novo_id(colecao, url), "nome": nome, "url": url, "abrangencia": _abrangencia(pedido.abrangencia),
+                     "idioma": "en" if pedido.idioma == "en" else "pt",
                      "filtrar_por_termos": pedido.filtrar_por_termos, "texto_completo": True,
                      "validacao": f"{len(feed.entries)} entradas no feed"}
         elif colecao == "eventos":
@@ -224,7 +250,7 @@ def adicionar_fonte(colecao: str, pedido: NovaFonte) -> dict:
             pagina = extrair_html(resposta.content, str(resposta.url))
             nome = pedido.nome.strip() or pagina["titulo"] or urlsplit(url).netloc
             eventos_jsonld = sum(1 for i in pagina["jsonld"] if "Event" in str(i.get("@type", "")))
-            fonte = {"id": ajustes.novo_id(colecao, url), "nome": nome[:120], "url": url,
+            fonte = {"id": ajustes.novo_id(colecao, url), "nome": nome[:120], "url": url, "abrangencia": _abrangencia(pedido.abrangencia),
                      "validacao": f"página acessível; {eventos_jsonld} evento(s) em JSON-LD"}
         else:
             codigo = pedido.codigo.strip().upper()

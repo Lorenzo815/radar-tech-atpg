@@ -66,7 +66,7 @@ SISTEMA_BASE = (
     "Escreva primeiro a justificativa, aplicando os critérios abaixo; depois decida relevante. "
     "Se relevante = false: temas, entidades e proximos_passos vazios e resumo de 1 frase. "
     "tipo = evento só se a notícia anuncia um evento específico. Toda evidência deve ser um trecho copiado literalmente "
-    "do texto. O resumo deve ser seu, factual e sem opinião. Em proximos_passos, sugira no máximo 3 coletas úteis e "
+    "do texto. O resumo deve ser seu, factual, sem opinião e SEMPRE em português, mesmo que a notícia esteja em inglês. Em proximos_passos, sugira no máximo 3 coletas úteis e "
     "concretas (por exemplo, buscar a página oficial de um evento, edital ou programa citado sem link)."
 )
 
@@ -78,10 +78,18 @@ def _sistema(c: dict) -> str:
 TERMOS_BASE = ["tecnologia", "inovacao", "startup", "software", "inteligencia artificial", "hackathon", "programacao", "pesquisa cientifica"]
 
 
-def _termos_tecnologia(extras: list[str] | None = None) -> list[str]:
+ABRANGENCIAS = ("local", "parana", "brasil", "mundo")
+BONUS_ABRANGENCIA = {"local": 6, "parana": 4, "brasil": 2, "mundo": 0}
+
+
+def _termos_tecnologia(extras: list[str] | None = None, ingles: bool = False) -> list[str]:
     termos = list(TERMOS_BASE) + list(extras or [])
     for tema in temas().values():
         termos.extend(tema.get("termos_pt", []))
+        if ingles:
+            termos.extend(tema.get("termos_en", []))
+    if ingles:
+        termos += ["technology", "startup", "software", "artificial intelligence", "AI", "cybersecurity", "chip", "robotics"]
     return termos
 
 
@@ -106,7 +114,8 @@ def _pontuacao(item: dict) -> int:
     """Ordena o que vai para a IA: mais termos distintos e menção a territórios prioritários primeiro."""
     prioridade = {t.nome: t.prioridade for t in territorios()}
     dados = item["data"]
-    return 2 * len(set(dados["termos"])) + max((prioridade.get(n, 1) for n in dados["territorios_citados"]), default=0)
+    return (2 * len(set(dados["termos"])) + max((prioridade.get(n, 1) for n in dados["territorios_citados"]), default=0)
+            + BONUS_ABRANGENCIA.get(dados.get("abrangencia"), 0))
 
 
 def coletar(ctx: Contexto) -> None:
@@ -117,9 +126,11 @@ def coletar(ctx: Contexto) -> None:
     criterios = ajustes.criterios("noticias")
     sistema = _sistema(criterios)
     termos = _termos_tecnologia(criterios["termos_extras"])
-    feeds = ajustes.fontes_ativas("noticias")
+    termos_en = _termos_tecnologia(criterios["termos_extras"], ingles=True)
+    abrangencias = ctx.parametros.get("abrangencias") or list(ABRANGENCIAS)
+    feeds = [f for f in ajustes.fontes_ativas("noticias") if f.get("abrangencia", "local") in abrangencias]
     if not feeds:
-        ctx.log("Nenhuma fonte ativa. Ative ou adicione feeds na aba Fontes e critérios.")
+        ctx.log(f"Nenhum feed ativo nas abrangências escolhidas ({', '.join(abrangencias)}). Ative feeds na aba Fontes e critérios.")
         return
     ctx.log(f"{len(feeds)} feed(s) ativo(s) · critérios versão {criterios['versao']}{' (personalizados)' if criterios['personalizado'] else ''}")
 
@@ -139,7 +150,7 @@ def coletar(ctx: Contexto) -> None:
             continue
         bruto = acervo.salvar_bruto(resposta.content, "xml")
         acervo.registrar_documento(feed["url"], feed["id"], "noticias", bruto)
-        entradas = feedparser.parse(resposta.content).entries
+        entradas = feedparser.parse(resposta.content).entries[: int(feed.get("max_entradas") or 30)]
         ctx.contar("entradas_rss", len(entradas))
         for entrada in entradas:
             link = entrada.get("link")
@@ -147,7 +158,7 @@ def coletar(ctx: Contexto) -> None:
                 continue
             resumo_feed = limpar_html(entrada.get("summary"))
             texto = f"{entrada.get('title', '')}. {resumo_feed}"
-            achados = termos_encontrados(normalizar(texto), termos)
+            achados = termos_encontrados(normalizar(texto), termos_en if feed.get("idioma") == "en" else termos)
             if feed.get("filtrar_por_termos", True) and not achados:
                 continue
             fonte = entrada.get("source", {}).get("title") if entrada.get("source") else None
@@ -166,6 +177,8 @@ def coletar(ctx: Contexto) -> None:
                         "termos": achados,
                         "territorios_citados": _territorios_citados(texto),
                         "feed": feed["id"],
+                        "abrangencia": feed.get("abrangencia", "local"),
+                        "idioma": feed.get("idioma", "pt"),
                     },
                     "sources": [{"url": link, "source_type": "rss", "accessed_at": acervo.agora()[:10]}],
                     "schema_version": "noticias@1",

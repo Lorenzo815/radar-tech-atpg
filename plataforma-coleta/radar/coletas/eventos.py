@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -89,9 +89,48 @@ def _texto_jsonld(valor) -> str | None:
     return valor if isinstance(valor, str) else None
 
 
+BRASILIA = timezone(timedelta(hours=-3))
+UFS = {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}
+
+
+def _data_hora(valor: str) -> tuple[str | None, str | None]:
+    """Datas com fuso (ex.: Meetup em UTC, "...Z") viram horário de Brasília; sem fuso, ficam como estão."""
+    if not valor:
+        return None, None
+    try:
+        momento = datetime.fromisoformat(valor.replace("Z", "+00:00"))
+    except ValueError:
+        return valor[:10] or None, valor[11:16] or None
+    if momento.tzinfo:
+        momento = momento.astimezone(BRASILIA)
+    hora = momento.strftime("%H:%M") if "T" in valor else None
+    return momento.date().isoformat(), hora
+
+
+def _abrangencia(dados: dict, padrao: str | None) -> str:
+    """local (Campos Gerais) · parana · brasil · online · mundo, a partir dos dados do evento."""
+    codigo = _codigo_territorio(dados.get("city"))
+    por_id = {t.id: t for t in territorios()}
+    if codigo and por_id[codigo].pai == "RG-CAMPOS-GERAIS":
+        return "local"
+    uf = (dados.get("state_abbreviation") or "").upper()
+    if uf == "PR" or (codigo and por_id[codigo].pai == "PR"):
+        return "parana"
+    pais = normalizar(dados.get("country"))
+    if uf in UFS or pais in ("brasil", "brazil", "br"):
+        return "brasil"
+    if dados.get("format") == "online" and not dados.get("city"):
+        return "online"
+    if pais:
+        return "mundo"
+    return padrao or "mundo"
+
+
 def _de_jsonld(item: dict) -> dict:
     """N0: schema.org/Event já traz os campos principais, sem IA."""
-    local = item.get("location") if isinstance(item.get("location"), dict) else {}
+    local = item.get("location")
+    local = local[0] if isinstance(local, list) and local else local
+    local = local if isinstance(local, dict) else {}
     endereco = local.get("address") if isinstance(local.get("address"), dict) else {}
     oferta = item.get("offers")
     oferta = oferta[0] if isinstance(oferta, list) and oferta else oferta if isinstance(oferta, dict) else {}
@@ -101,22 +140,24 @@ def _de_jsonld(item: dict) -> dict:
         preco = float(preco) if preco not in (None, "") else None
     except (TypeError, ValueError):
         preco = None
-    inicio = str(item.get("startDate") or "")
-    fim = str(item.get("endDate") or "")
+    inicio_data, inicio_hora = _data_hora(str(item.get("startDate") or ""))
+    fim_data, fim_hora = _data_hora(str(item.get("endDate") or ""))
+    pais = endereco.get("addressCountry")
     return {
         "event_name": _texto_jsonld(item.get("name")),
-        "start_date": inicio[:10] or None,
-        "end_date": fim[:10] or None,
-        "start_time": inicio[11:16] or None,
-        "end_time": fim[11:16] or None,
+        "start_date": inicio_data,
+        "end_date": fim_data,
+        "start_time": inicio_hora,
+        "end_time": fim_hora,
         "city": endereco.get("addressLocality"),
         "state_abbreviation": endereco.get("addressRegion"),
+        "country": _texto_jsonld(pais) if not isinstance(pais, str) else pais,
         "venue_name": local.get("name"),
         "format": "online" if "Online" in modo else "hybrid" if "Mixed" in modo else "physical" if "Offline" in modo else None,
         "organizer_name": _texto_jsonld(item.get("organizer")),
         "pricing_status": ("free" if preco == 0 else "paid") if preco is not None else None,
         "price_min": preco,
-        "registration_url": oferta.get("url"),
+        "registration_url": oferta.get("url") or item.get("url"),
         "short_description_pt": (item.get("description") or "")[:300] or None,
         "image": _texto_jsonld(item.get("image")) if not isinstance(item.get("image"), str) else item.get("image"),
     }
@@ -157,8 +198,24 @@ def coletar(ctx: Contexto) -> None:
         f"{criterios['versao']}{' (personalizados)' if criterios['personalizado'] else ''}"
     )
 
-    fila: list[dict] = [{"url": f["url"], "geracao": 0, "origem": f"fonte: {f['nome']}"} for f in fontes]
+    paginas = [f for f in fontes if f.get("tipo", "pagina") == "pagina"]
+    conectores = [f for f in fontes if f.get("tipo") == "confs-tech"]
+    if conectores:
+        ctx.etapa("Conferências (confs.tech, JSON)", len(conectores))
+        for fonte in conectores:
+            ctx.checar()
+            ctx.processando(fonte["nome"])
+            _coletar_confs_tech(ctx, fonte)
+            ctx.avancar()
+
+    fila: list[dict] = [
+        {"url": f["url"], "geracao": 0, "origem": f"fonte: {f['nome']}", "abrangencia": f.get("abrangencia"),
+         "tema_garantido": bool(f.get("tema_garantido"))}
+        for f in paginas
+    ]
     fila += [{"url": u, "geracao": 0, "origem": "manual"} for u in urls_informadas]
+    if conectores and not fila and not usar_busca:
+        return
 
     if usar_busca:
         if not config().brave_key:
@@ -233,18 +290,21 @@ def _processar_pagina(ctx: Contexto, alvo: dict, url: str, fila: list[dict], usa
     eventos_jsonld = [i for i in pagina["jsonld"] if any(t.endswith("Event") for t in tipo_jsonld(i))]
     extraidos: list[tuple[dict, dict, str, dict]] = []
     if eventos_jsonld:
-        for ev in eventos_jsonld[:5]:
+        for ev in eventos_jsonld[:40]:  # sem IA: sem custo, então sem o limite de 5
             dados = _de_jsonld(ev)
             if dados.get("event_name"):
                 achados = termos_encontrados(normalizar(f"{dados['event_name']} {dados.get('short_description_pt') or ''}"), termos)
+                if alvo.get("tema_garantido"):
+                    justificativa = f"Fonte já filtrada por tecnologia ({alvo['origem']})" + (f"; termos: {', '.join(achados)}" if achados else "")
+                elif achados:
+                    justificativa = f"Termos de tecnologia no nome ou na descrição: {', '.join(achados)}"
+                else:
+                    justificativa = "Nenhum termo de tecnologia no nome ou na descrição; não avaliado pela IA"
                 relevancia = {
-                    "metodo": "termos (JSON-LD, sem IA)",
-                    "e_tecnologia": bool(achados),
+                    "metodo": "fonte de tecnologia (JSON-LD)" if alvo.get("tema_garantido") else "termos (JSON-LD, sem IA)",
+                    "e_tecnologia": bool(achados) or bool(alvo.get("tema_garantido")),
                     "termos": achados,
-                    "justificativa": (
-                        f"Termos de tecnologia no nome ou na descrição: {', '.join(achados)}"
-                        if achados else "Nenhum termo de tecnologia no nome ou na descrição; não avaliado pela IA"
-                    ),
+                    "justificativa": justificativa,
                     "criterios_versao": criterios["versao"],
                 }
                 extraidos.append((dados, {c: "json-ld" for c, v in dados.items() if v is not None}, "json-ld", relevancia))
@@ -296,7 +356,7 @@ def _processar_pagina(ctx: Contexto, alvo: dict, url: str, fila: list[dict], usa
             ctx.contar("novas_passadas_listagem", len(novos))
 
     for dados, evidencias, metodo, relevancia in extraidos:
-        _salvar(ctx, dados, evidencias, metodo, url, pagina, alvo["origem"], relevancia)
+        _salvar(ctx, dados, evidencias, metodo, url, pagina, alvo["origem"], relevancia, alvo.get("abrangencia"))
 
 
 def _verificar(ev: EventoExtraido, texto_norm: str) -> tuple[dict, dict]:
@@ -314,7 +374,60 @@ def _verificar(ev: EventoExtraido, texto_norm: str) -> tuple[dict, dict]:
     return dados, evidencias
 
 
-def _salvar(ctx: Contexto, dados: dict, evidencias: dict, metodo: str, url: str, pagina: dict, origem: str, relevancia: dict) -> None:
+def _coletar_confs_tech(ctx: Contexto, fonte: dict) -> None:
+    """confs.tech publica conferências de tecnologia do mundo todo em JSON aberto (um arquivo por ano e tema)."""
+    hoje = date.today()
+    paises = {normalizar(p) for p in fonte.get("paises") or []}
+    vistos = 0
+    for ano in (hoje.year, hoje.year + 1):
+        for tema in fonte.get("temas") or ["general"]:
+            url = f"https://raw.githubusercontent.com/tech-conferences/conference-data/main/conferences/{ano}/{tema}.json"
+            try:
+                resposta = ctx.nav.get(url)
+                if resposta.status_code == 404:
+                    continue
+                resposta.raise_for_status()
+                conferencias = resposta.json()
+            except Exception as erro:
+                ctx.log(f"  confs.tech {ano}/{tema}: {erro}")
+                ctx.contar("fontes_com_erro")
+                continue
+            bruto = acervo.salvar_bruto(resposta.content, "json")
+            acervo.registrar_documento(url, fonte["id"], "eventos", bruto)
+            for c in conferencias:
+                fim = c.get("endDate") or c.get("startDate") or ""
+                if not c.get("name") or fim < hoje.isoformat():
+                    continue
+                pais = normalizar(c.get("country"))
+                online = bool(c.get("online"))
+                if paises and pais not in paises and not (online and fonte.get("incluir_online")):
+                    continue
+                dados = {
+                    "event_name": c["name"],
+                    "start_date": c.get("startDate"),
+                    "end_date": c.get("endDate"),
+                    "city": c.get("city"),
+                    "country": c.get("country"),
+                    "format": "hybrid" if online and c.get("city") else "online" if online else "physical",
+                    "registration_url": c.get("url"),
+                    "submission_deadline": c.get("cfpEndDate"),
+                    "cfp_url": c.get("cfpUrl"),
+                    "idiomas": c.get("locales"),
+                    "tema_confs_tech": tema,
+                }
+                relevancia = {"metodo": "fonte especializada (confs.tech)", "e_tecnologia": True,
+                              "justificativa": f"Conferência de tecnologia listada no confs.tech (tema {tema})."}
+                pagina = {"titulo": f"confs.tech · {ano}/{tema}", "opengraph": {}}
+                evidencias = {k: "confs.tech (JSON)" for k, v in dados.items() if v}
+                _salvar(ctx, dados, evidencias, "json (confs.tech)", c.get("url") or url, pagina, f"fonte: {fonte['nome']}",
+                        relevancia, fonte.get("abrangencia"), gerar_passadas=False)
+                vistos += 1
+    ctx.log(f"{fonte['nome']}: {vistos} conferência(s) futura(s)")
+    ctx.contar("conferencias_confs_tech", vistos)
+
+
+def _salvar(ctx: Contexto, dados: dict, evidencias: dict, metodo: str, url: str, pagina: dict, origem: str, relevancia: dict,
+            abrangencia_fonte: str | None = None, gerar_passadas: bool = True) -> None:
     dados = {k: v for k, v in dados.items() if v is not None}
     dados.setdefault("image", pagina["opengraph"].get("image"))
     item_id = _id_evento(dados["event_name"], dados.get("start_date"), dados.get("city"))
@@ -341,9 +454,12 @@ def _salvar(ctx: Contexto, dados: dict, evidencias: dict, metodo: str, url: str,
         "data": dados_finais,
         "sources": fontes,
         "relevancia": relevancia,
+        "abrangencia": _abrangencia(dados_finais, abrangencia_fonte),
         "schema_version": "eventos@1",
     }
     ctx.contar(acervo.salvar_item("eventos", item))
+    if not gerar_passadas:
+        return
     if item["status"] == "under_review":
         acervo.enfileirar_tarefa({"tipo": "revisitar", "alvo": url, "colecao": "eventos", "motivo": "evento sem data ou local confirmados (gatilho evento-sem-data)", "gerador": "regra", "geracao": 1, "origem": item_id, "origem_colecao": "eventos", "origem_titulo": item["title"], "origem_url": url, "agenda": ["1d", "3d", "7d", "14d", "30d"]})
     if all(f["source_type"] == "registration_platform" for f in fontes):

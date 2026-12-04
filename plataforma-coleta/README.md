@@ -94,9 +94,14 @@ novas coleções ganham páginas próprias depois (veja o [roadmap](10-roadmap.m
 ## v1 local: execuções manuais com IA local
 
 Uma página web local dispara coletas manualmente, usa um **modelo local via Ollama** (escolhido pelo
-hardware) e grava tudo no acervo em arquivos (doc 06). Cobre **licitações** (PNCP), **notícias** (RSS) e
-**eventos** (páginas de fontes, URLs informadas e descoberta opcional pela Brave). Informações públicas e
-CNPJ ficam para a v2.
+hardware) e grava tudo no acervo em arquivos (doc 06). Cobre **licitações** (PNCP), **notícias** e **eventos**
+de Ponta Grossa ao mundo. Informações públicas e CNPJ ficam para a v2.
+
+| Coleção | Fontes padrão (todas conferidas: respondem e o robots.txt permite) |
+| --- | --- |
+| Notícias | 29 feeds em quatro abrangências: **Ponta Grossa e região** (g1 Campos Gerais, aRede, DC Mais, Diário dos Campos, Prefeitura, UEPG, ACIPG, Portal Comunitário), **Paraná** (Bem Paraná, Tribuna, Sebrae PR, PUCPR), **Brasil** (Tecnoblog, Olhar Digital, Startups.com.br, Baguete, Convergência Digital, Folha Tec, Agência FAPESP, NeoFeed, g1 Tecnologia) e **mundo** (Rest of World, TechCrunch, The Verge, Ars Technica, MIT Technology Review, Wired, BBC, Hacker News). Cada execução escolhe as abrangências; as mais locais vão primeiro para a IA e notícias em inglês são resumidas em português |
+| Eventos | **Meetup** (categoria tecnologia: Ponta Grossa, Curitiba, São Paulo e online; JSON-LD, sem IA, horários convertidos para Brasília), **confs.tech** (conferências de tecnologia do mundo todo em JSON aberto; uma fonte para Brasil + online e outra para o mundo), agenda da **UEPG** (IA) e, desligadas por padrão, Sebrae PR e Linux Foundation. Sympla, Even3, Luma, Eventbrite e dev.events ficaram de fora: montam as listagens por JavaScript ou recusam acesso automatizado |
+| Licitações | PNCP de Ponta Grossa (ativa), dos demais municípios dos Campos Gerais e do PR inteiro (desativadas) |
 
 | | Windows | Linux |
 | --- | --- | --- |
@@ -110,12 +115,21 @@ CNPJ ficam para a v2.
 
 Depois de iniciar, abra **http://127.0.0.1:8765**. A página só aceita conexões locais e não tem login.
 
-### Abas da página
+### Interface
+
+Navegação lateral, lista compacta e painel de detalhes (padrão Linear), escala de cinzas semântica e bordas
+desenhadas uma vez (Vercel Geist), cores e logo da ATPG, tema claro e escuro automático e layout responsivo.
+**Todos os dados** de qualquer item abrem num visualizador de JSON próprio: árvore com renderização sob
+demanda (escala para objetos grandes), linhas de aninhamento, cores por tipo, datas legíveis, links seguros,
+busca que abre os ramos com resultados, listas de objetos como tabela, JSON bruto colorido, copiar e
+navegação por teclado (padrão TreeView do GitHub Primer).
+
+### Seções
 
 | Aba | O que faz |
 | --- | --- |
-| Executar | Dispara coletas. Mostra etapa, item em processamento, “X de N”, média por passo e **tempo estimado**; o log fica no servidor e em `execucoes/logs/<id>.log`, então recarregar a página retoma o acompanhamento |
-| Resultados | Todos os itens com justificativa da IA, evidências, termos do filtro, imagem e, em seções expansíveis, **todos os dados do item**, o histórico de mudanças, as chamadas de IA (tokens, tempo, tentativas) e as passadas geradas |
+| Executar | Indicadores, um cartão por coleção (abrangências, IA, limites) e o painel da execução: etapa, item em processamento, “X de N”, média por passo, **tempo estimado** e log colorido. O log fica no servidor e em `execucoes/logs/<id>.log`; recarregar a página (ou iniciar em outra aba) retoma o acompanhamento |
+| Resultados | Lista por coleção com filtros de status, abrangência e busca. Clicar num item abre o painel com as abas **Resumo** (justificativa, campos), **Evidências** (trechos literais), **Todos os dados** (visualizador de JSON) e **Auditoria** (mudanças, chamadas de IA com tokens, tempo e tentativas, passadas geradas) |
 | Fontes e critérios | Por coleção: **adicionar fontes** (feeds RSS, páginas de eventos, municípios/UFs do PNCP; tudo é validado antes de salvar), ativar/desativar e remover; editar os **critérios de relevância** que vão no prompt da IA e os termos extras do filtro |
 | Modelos | **Hardware detectado** (GPU/VRAM, RAM, núcleos; Windows e Linux), modelo recomendado, catálogo com encaixe e velocidade esperada, download com progresso e escolha do modelo padrão |
 | Novas passadas | Tarefas sugeridas por regras e pela IA, com **o item que as gerou**, o motivo e o trecho que justifica; podem ser removidas ou restauradas. Na v1 elas não são executadas automaticamente |

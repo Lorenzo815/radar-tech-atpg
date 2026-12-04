@@ -1,7 +1,75 @@
-# Páginas visitadas em toda execução de eventos: agendas de universidades, comunidades e associações,
-# ou páginas de eventos específicos que queremos acompanhar. Adicione pela aba "Fontes e critérios"
-# da página (fica no acervo local) ou aqui (versionado). Só páginas públicas; o robots.txt é respeitado.
+# Fontes de eventos (conferidas em 04/12/2026; todas públicas e permitidas pelo robots.txt).
 #
-#   - { id: agenda-exemplo, nome: Agenda de exemplo, url: "https://exemplo.org/eventos", ativo: true }
+#   tipo            pagina (padrão: HTML; JSON-LD primeiro, IA se faltar) · confs-tech (JSON aberto)
+#   abrangencia     local · parana · brasil · mundo (usada quando o evento não diz onde é)
+#   tema_garantido  a fonte já é filtrada por tecnologia (ex.: categoria de tecnologia do Meetup)
+#
+# Sympla, Even3, Luma, Eventbrite e dev.events foram testados e ficaram de fora: as listagens são
+# montadas por JavaScript (não há eventos no HTML) ou o acesso automatizado é recusado (403/405).
 
-fontes: []
+fontes:
+  # ---------- Ponta Grossa e Campos Gerais ----------
+  - id: meetup-ponta-grossa
+    nome: Meetup · tecnologia perto de Ponta Grossa
+    url: "https://www.meetup.com/find/?location=br--Ponta%20Grossa&source=EVENTS&categoryId=546"
+    abrangencia: local
+    tema_garantido: true
+    ativo: true
+  - id: uepg-eventos
+    nome: UEPG · eventos
+    url: "https://www.uepg.br/eventos/"
+    abrangencia: local
+    ativo: true
+    descricao: Sem JSON-LD; usa IA para extrair (gasta 1 chamada por página)
+
+  # ---------- Paraná ----------
+  - id: meetup-curitiba
+    nome: Meetup · tecnologia em Curitiba
+    url: "https://www.meetup.com/find/?location=br--Curitiba&source=EVENTS&categoryId=546"
+    abrangencia: parana
+    tema_garantido: true
+    ativo: true
+  - id: sebrae-pr-eventos
+    nome: Sebrae PR · eventos
+    url: "https://www.sebraepr.com.br/eventos/"
+    abrangencia: parana
+    ativo: false
+    descricao: Sem JSON-LD; usa IA e mistura temas além de tecnologia
+
+  # ---------- Brasil ----------
+  - id: meetup-sao-paulo
+    nome: Meetup · tecnologia em São Paulo
+    url: "https://www.meetup.com/find/?location=br--Sao%20Paulo&source=EVENTS&categoryId=546"
+    abrangencia: brasil
+    tema_garantido: true
+    ativo: true
+  - id: meetup-online
+    nome: Meetup · eventos online de tecnologia
+    url: "https://www.meetup.com/find/?source=EVENTS&eventType=online&categoryId=546"
+    abrangencia: online
+    tema_garantido: true
+    ativo: true
+  - id: confs-tech-brasil
+    nome: confs.tech · conferências no Brasil e online
+    tipo: confs-tech
+    url: "https://confs.tech/"
+    temas: [general, javascript, typescript, python, data, devops, sre, security, ux, product, opensource, java, kotlin, golang, dotnet, php, android, ios, api, testing, iot, leadership, accessibility, networking, tech-comm]
+    paises: [Brazil]
+    incluir_online: true
+    abrangencia: brasil
+    ativo: true
+
+  # ---------- Mundo ----------
+  - id: confs-tech-mundo
+    nome: confs.tech · conferências no mundo todo
+    tipo: confs-tech
+    url: "https://confs.tech/"
+    temas: [general, javascript, typescript, python, data, devops, sre, security, ux, product, opensource, java, kotlin, golang, dotnet, php, android, ios, api, testing, iot, leadership, accessibility, networking, tech-comm]
+    abrangencia: mundo
+    ativo: true
+  - id: linux-foundation-eventos
+    nome: Linux Foundation · eventos
+    url: "https://events.linuxfoundation.org/"
+    abrangencia: mundo
+    ativo: false
+    descricao: Sem JSON-LD; usa IA (página longa, em inglês)

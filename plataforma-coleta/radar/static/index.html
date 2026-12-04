@@ -3,198 +3,222 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Radar Tech · Coleta v1</title>
+  <meta name="color-scheme" content="light dark">
+  <title>Radar Tech · Coleta</title>
+  <link rel="icon" href="/static/atpg-logo.png">
   <link rel="stylesheet" href="/static/estilo.css">
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Radar Tech · Coleta v1</h1>
-      <p class="sub">Execuções manuais, IA local (Ollama) e acervo em arquivos.</p>
-    </div>
-    <div id="status" class="status" aria-live="polite">Carregando status…</div>
-  </header>
-
-  <nav class="abas" role="tablist">
-    <button role="tab" data-aba="executar" aria-selected="true">Executar</button>
-    <button role="tab" data-aba="resultados" aria-selected="false">Resultados</button>
-    <button role="tab" data-aba="fontes" aria-selected="false">Fontes e critérios</button>
-    <button role="tab" data-aba="modelos" aria-selected="false">Modelos</button>
-    <button role="tab" data-aba="tarefas" aria-selected="false">Novas passadas</button>
-    <button role="tab" data-aba="historico" aria-selected="false">Histórico</button>
-  </nav>
-
-  <main>
-    <section id="aba-executar" class="aba">
-      <div class="grade">
-        <form class="cartao" data-coleta="licitacoes">
-          <h2>Licitações <span class="fonte">PNCP</span></h2>
-          <p>Contratações com propostas abertas nas fontes ativas (municípios ou UFs). Regras classificam o que é tecnologia; a IA decide os casos ambíguos, aplica os critérios e justifica. Itens de tecnologia ganham a lista de anexos.</p>
-          <p class="fontes-ativas" data-fontes="licitacoes"></p>
-          <label>Páginas por fonte (50 por página) <input type="number" name="max_paginas" value="3" min="1" max="20"></label>
-          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
-          <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
-          <label class="linha"><input type="checkbox" name="detalhar" checked> Buscar anexos dos itens de tecnologia</label>
-          <label class="linha"><input type="checkbox" name="reanalisar"> Reanalisar com a IA o que já foi analisado</label>
-          <button type="submit">Executar licitações</button>
-        </form>
-
-        <form class="cartao" data-coleta="noticias">
-          <h2>Notícias <span class="fonte">RSS</span></h2>
-          <p>Feeds ativos. Filtro por termos (temas.yaml + termos extras); as mais pontuadas vão para a IA, que decide a relevância pelos critérios, justifica, resume, cita entidades com evidência e sugere novas passadas.</p>
-          <p class="fontes-ativas" data-fontes="noticias"></p>
-          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
-          <label>Máximo de chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
-          <label class="linha"><input type="checkbox" name="reanalisar"> Reanalisar notícias já analisadas</label>
-          <button type="submit">Executar notícias</button>
-        </form>
-
-        <form class="cartao" data-coleta="eventos">
-          <h2>Eventos <span class="fonte">Web + Brave</span></h2>
-          <p>Páginas das fontes ativas, URLs extras e/ou descoberta pela busca. JSON-LD primeiro; a IA extrai o que falta, decide se é tecnologia pelos critérios e justifica. Listagens geram novas passadas.</p>
-          <p class="fontes-ativas" data-fontes="eventos"></p>
-          <label>URLs extras só nesta execução (uma por linha)
-            <textarea name="urls" rows="3" placeholder="https://…"></textarea>
-          </label>
-          <label class="linha"><input type="checkbox" name="usar_busca"> Descobrir com a Brave (gasta orçamento)</label>
-          <label>Consultas Brave nesta execução <input type="number" name="max_consultas" value="3" min="1" max="50"></label>
-          <label>Máximo de páginas <input type="number" name="max_paginas" value="8" min="1" max="100"></label>
-          <label class="linha"><input type="checkbox" name="usar_ia" checked> Usar IA</label>
-          <button type="submit">Executar eventos</button>
-        </form>
-
-        <div class="cartao desligado">
-          <h2>Informações públicas <span class="fonte">v2</span></h2>
-          <p>Querido Diário e diários oficiais. Fora da v1: a API não respondeu desta máquina (falha de TLS) e precisa ser verificada.</p>
-        </div>
-        <div class="cartao desligado">
-          <h2>Empresas (CNPJ) <span class="fonte">v2</span></h2>
-          <p>Carga mensal da Receita (~8 GB compactados) em Parquet + DuckDB. Fora da v1 por ser um job pesado e mensal.</p>
-        </div>
+  <div class="app">
+    <aside class="lateral">
+      <div class="marca">
+        <img src="/static/atpg-logo.png" alt="ATPG" width="112" height="40">
+        <div class="marca-texto"><strong>Radar Tech</strong><span>Plataforma de coleta · v1</span></div>
       </div>
+      <nav class="menu" aria-label="Seções">
+        <button data-pagina="executar"><span data-icone="executar"></span>Executar</button>
+        <button data-pagina="resultados"><span data-icone="resultados"></span>Resultados</button>
+        <button data-pagina="fontes"><span data-icone="fontes"></span>Fontes e critérios</button>
+        <button data-pagina="modelos"><span data-icone="modelos"></span>Modelos</button>
+        <button data-pagina="tarefas"><span data-icone="tarefas"></span>Novas passadas<span id="contador-tarefas" class="contador" hidden></span></button>
+        <button data-pagina="historico"><span data-icone="historico"></span>Histórico</button>
+      </nav>
+      <div id="status" class="status-lateral" aria-live="polite"></div>
+    </aside>
 
-      <label class="modelo">Modelo para esta execução
-        <select id="modelo"></select>
-      </label>
-
-      <section id="execucao" class="execucao" hidden>
-        <div class="execucao-topo">
-          <h2 id="execucao-titulo">Execução</h2>
-          <span id="execucao-status" class="selo"></span>
-          <button id="cancelar" type="button" class="secundario">Cancelar</button>
+    <div class="principal">
+      <header class="topo">
+        <div>
+          <h1 id="titulo-pagina">Executar</h1>
+          <p id="subtitulo-pagina" class="subtitulo"></p>
         </div>
-        <div id="progresso" class="progresso" hidden>
-          <div class="progresso-linha"><strong id="progresso-etapa"></strong><span id="progresso-numeros"></span></div>
-          <div class="barra"><div id="progresso-barra"></div></div>
-          <div id="progresso-item" class="progresso-item"></div>
-          <div id="progresso-tempos" class="meta"></div>
-        </div>
-        <dl id="execucao-resumo" class="resumo"></dl>
-        <details id="execucao-parametros-box"><summary>Parâmetros</summary><div id="execucao-parametros"></div></details>
-        <pre id="execucao-log" class="log" aria-live="polite"></pre>
-      </section>
-    </section>
+        <label class="seletor-modelo">Modelo
+          <select id="modelo"></select>
+        </label>
+      </header>
 
-    <section id="aba-resultados" class="aba" hidden>
-      <div class="filtros">
-        <label>Coleção
-          <select id="colecao">
-            <option value="licitacoes">Licitações</option>
-            <option value="noticias">Notícias</option>
-            <option value="eventos">Eventos</option>
-          </select>
-        </label>
-        <label>Filtro
-          <select id="filtro"></select>
-        </label>
-        <label>Texto <input id="busca-texto" type="search" placeholder="filtrar…"></label>
-        <span id="contagem" class="contagem"></span>
-      </div>
-      <div id="lista" class="lista"></div>
-    </section>
+      <main>
+        <!-- Executar -->
+        <section id="pagina-executar" class="pagina">
+          <div id="indicadores" class="indicadores"></div>
+          <div class="grade-coletas">
+            <form class="cartao coleta" data-coleta="noticias">
+              <div class="coleta-topo"><span class="icone-coleta" data-icone="noticias"></span><div><h2>Notícias</h2><p class="fontes-ativas" data-fontes="noticias"></p></div></div>
+              <p class="descricao">Feeds RSS de Ponta Grossa ao mundo. Filtro por termos, as mais pontuadas (e mais locais) vão para a IA, que decide pelos critérios e justifica.</p>
+              <fieldset class="chips" aria-label="Abrangência">
+                <legend>Abrangência</legend>
+                <label class="chip"><input type="checkbox" name="abrangencias" value="local" checked><span>Ponta Grossa e região</span></label>
+                <label class="chip"><input type="checkbox" name="abrangencias" value="parana" checked><span>Paraná</span></label>
+                <label class="chip"><input type="checkbox" name="abrangencias" value="brasil" checked><span>Brasil</span></label>
+                <label class="chip"><input type="checkbox" name="abrangencias" value="mundo" checked><span>Mundo</span></label>
+              </fieldset>
+              <div class="opcoes">
+                <label class="interruptor"><input type="checkbox" name="usar_ia" checked><span></span>Usar IA</label>
+                <label class="campo-num">Chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
+                <label class="interruptor"><input type="checkbox" name="reanalisar"><span></span>Reanalisar já analisadas</label>
+              </div>
+              <button type="submit" class="botao primario">Executar notícias</button>
+            </form>
 
-    <section id="aba-fontes" class="aba" hidden>
-      <div class="filtros">
-        <label>Coleção
-          <select id="cfg-colecao">
-            <option value="noticias">Notícias</option>
-            <option value="eventos">Eventos</option>
-            <option value="licitacoes">Licitações</option>
-          </select>
-        </label>
-      </div>
-      <div class="duas-colunas">
-        <section class="cartao">
-          <h2>Fontes</h2>
-          <p id="fontes-ajuda" class="ajuda"></p>
-          <form id="fonte-form" class="fonte-form"></form>
-          <p id="fonte-mensagem" class="mensagem" aria-live="polite"></p>
-          <div id="fontes-lista" class="lista"></div>
-        </section>
-        <section class="cartao">
-          <h2>Critério de relevância <span id="criterio-versao" class="fonte"></span></h2>
-          <div id="criterio-explicacao" class="explicacao"></div>
-          <form id="criterio-form" class="criterio-form">
-            <label>Considerar RELEVANTE quando atender a pelo menos um (um por linha)
-              <textarea name="relevante_se" rows="5"></textarea>
-            </label>
-            <label>Considerar NÃO relevante quando o assunto principal for qualquer um destes (um por linha)
-              <textarea name="nao_relevante_se" rows="5"></textarea>
-            </label>
-            <label>Termos extras para o filtro por regras (um por linha)
-              <textarea name="termos_extras" rows="3" placeholder="ex.: agricultura de precisão"></textarea>
-            </label>
-            <label>Observações para a IA
-              <textarea name="observacoes" rows="2"></textarea>
-            </label>
-            <div class="acoes">
-              <button type="submit">Salvar critérios</button>
-              <button type="button" id="criterio-restaurar" class="secundario">Restaurar padrão</button>
+            <form class="cartao coleta" data-coleta="eventos">
+              <div class="coleta-topo"><span class="icone-coleta" data-icone="eventos"></span><div><h2>Eventos</h2><p class="fontes-ativas" data-fontes="eventos"></p></div></div>
+              <p class="descricao">Meetup e páginas de agendas (JSON-LD sem IA), conferências do confs.tech e descoberta opcional pela Brave. A IA só entra em páginas sem dados estruturados.</p>
+              <label class="campo">URLs extras só nesta execução
+                <textarea name="urls" rows="2" placeholder="https://… (uma por linha)"></textarea>
+              </label>
+              <div class="opcoes">
+                <label class="interruptor"><input type="checkbox" name="usar_ia" checked><span></span>Usar IA</label>
+                <label class="campo-num">Páginas <input type="number" name="max_paginas" value="10" min="1" max="100"></label>
+                <label class="interruptor"><input type="checkbox" name="usar_busca"><span></span>Buscar na Brave</label>
+                <label class="campo-num">Consultas <input type="number" name="max_consultas" value="3" min="1" max="50"></label>
+              </div>
+              <button type="submit" class="botao primario">Executar eventos</button>
+            </form>
+
+            <form class="cartao coleta" data-coleta="licitacoes">
+              <div class="coleta-topo"><span class="icone-coleta" data-icone="licitacoes"></span><div><h2>Licitações</h2><p class="fontes-ativas" data-fontes="licitacoes"></p></div></div>
+              <p class="descricao">PNCP: contratações com propostas abertas. Regras classificam o que é tecnologia; a IA decide as ambíguas, justifica e busca os anexos do edital.</p>
+              <div class="opcoes">
+                <label class="campo-num">Páginas por fonte <input type="number" name="max_paginas" value="3" min="1" max="20"></label>
+                <label class="interruptor"><input type="checkbox" name="usar_ia" checked><span></span>Usar IA</label>
+                <label class="campo-num">Chamadas de IA <input type="number" name="max_ia" value="5" min="0" max="200"></label>
+                <label class="interruptor"><input type="checkbox" name="detalhar" checked><span></span>Buscar anexos</label>
+                <label class="interruptor"><input type="checkbox" name="reanalisar"><span></span>Reanalisar</label>
+              </div>
+              <button type="submit" class="botao primario">Executar licitações</button>
+            </form>
+          </div>
+          <p class="nota-v2">Próximas coleções (v2): <strong>informações públicas</strong> (Querido Diário e diários oficiais) e <strong>empresas</strong> (carga mensal do CNPJ).</p>
+
+          <section id="execucao" class="cartao execucao" hidden>
+            <div class="execucao-topo">
+              <div><h2 id="execucao-titulo">Execução</h2><p id="execucao-sub" class="subtitulo"></p></div>
+              <span id="execucao-status" class="selo"></span>
+              <button id="cancelar" type="button" class="botao secundario pequeno">Cancelar</button>
             </div>
-            <p id="criterio-mensagem" class="mensagem" aria-live="polite"></p>
-          </form>
+            <div id="progresso" class="progresso" hidden>
+              <div class="progresso-linha"><strong id="progresso-etapa"></strong><span id="progresso-numeros"></span></div>
+              <div class="barra"><div id="progresso-barra"></div></div>
+              <div id="progresso-item" class="progresso-item"></div>
+              <div id="progresso-tempos" class="metas"></div>
+            </div>
+            <div id="execucao-resumo" class="estatisticas"></div>
+            <div class="log-cabecalho">
+              <span>Log</span>
+              <label class="interruptor pequeno"><input type="checkbox" id="log-seguir" checked><span></span>Seguir</label>
+              <button id="log-copiar" type="button" class="botao fantasma pequeno">Copiar</button>
+            </div>
+            <ol id="execucao-log" class="log" aria-live="polite"></ol>
+            <details class="secao"><summary>Parâmetros</summary><div id="execucao-parametros"></div></details>
+          </section>
         </section>
-      </div>
-    </section>
 
-    <section id="aba-modelos" class="aba" hidden>
-      <div class="duas-colunas">
-        <section class="cartao">
-          <h2>Hardware detectado <button id="redetectar" type="button" class="secundario pequeno">Detectar de novo</button></h2>
-          <div id="hardware"></div>
+        <!-- Resultados -->
+        <section id="pagina-resultados" class="pagina" hidden>
+          <div class="barra-ferramentas">
+            <div id="colecoes" class="segmentado" role="tablist"></div>
+            <div id="filtros-status" class="filtros-chips"></div>
+            <label class="busca"><span data-icone="busca"></span><input id="busca-texto" type="search" placeholder="Buscar em tudo…"></label>
+            <select id="filtro-abrangencia" aria-label="Abrangência">
+              <option value="">Todas as abrangências</option>
+              <option value="local">Ponta Grossa e região</option>
+              <option value="parana">Paraná</option>
+              <option value="brasil">Brasil</option>
+              <option value="online">Online</option>
+              <option value="mundo">Mundo</option>
+            </select>
+          </div>
+          <p id="contagem" class="contagem"></p>
+          <div id="lista" class="lista-itens"></div>
         </section>
-        <section class="cartao">
-          <h2>Recomendação</h2>
-          <div id="recomendacao"></div>
+
+        <!-- Fontes e critérios -->
+        <section id="pagina-fontes" class="pagina" hidden>
+          <div id="cfg-colecoes" class="segmentado" role="tablist"></div>
+          <div class="duas-colunas">
+            <section class="cartao">
+              <div class="cartao-topo"><h2>Fontes</h2><span id="fontes-contagem" class="selo neutro"></span></div>
+              <p id="fontes-ajuda" class="ajuda"></p>
+              <details id="fonte-nova" class="secao destaque"><summary>Adicionar fonte</summary>
+                <form id="fonte-form" class="formulario"></form>
+                <p id="fonte-mensagem" class="mensagem" aria-live="polite"></p>
+              </details>
+              <div id="fontes-lista" class="fontes"></div>
+            </section>
+            <section class="cartao">
+              <div class="cartao-topo"><h2>Critério de relevância</h2><span id="criterio-versao" class="selo neutro"></span></div>
+              <div id="criterio-explicacao" class="explicacao"></div>
+              <form id="criterio-form" class="formulario">
+                <label class="campo">Relevante quando atender a pelo menos um (um por linha)
+                  <textarea name="relevante_se" rows="5"></textarea>
+                </label>
+                <label class="campo">Não relevante quando o assunto principal for qualquer um destes
+                  <textarea name="nao_relevante_se" rows="4"></textarea>
+                </label>
+                <label class="campo">Termos extras para o filtro por regras
+                  <textarea name="termos_extras" rows="2" placeholder="ex.: agricultura de precisão"></textarea>
+                </label>
+                <label class="campo">Observações para a IA
+                  <textarea name="observacoes" rows="2"></textarea>
+                </label>
+                <div class="acoes">
+                  <button type="submit" class="botao primario">Salvar critérios</button>
+                  <button type="button" id="criterio-restaurar" class="botao secundario">Restaurar padrão</button>
+                </div>
+                <p id="criterio-mensagem" class="mensagem" aria-live="polite"></p>
+              </form>
+            </section>
+          </div>
         </section>
-      </div>
-      <h2 class="titulo-secao">Modelos do catálogo</h2>
-      <p class="ajuda">Tamanhos da biblioteca oficial do Ollama (quantização padrão Q4_K_M). “Necessidade” soma os pesos, o contexto de ~8 mil tokens e a folga do runtime. O padrão escolhido aqui vale para todas as execuções (cada execução ainda pode escolher outro na aba Executar).</p>
-      <div id="catalogo" class="lista"></div>
-      <h2 class="titulo-secao">Outros modelos instalados</h2>
-      <div id="outros-modelos" class="lista"></div>
-    </section>
 
-    <section id="aba-tarefas" class="aba" hidden>
-      <p class="ajuda">Tarefas sugeridas por regras e pela IA (doc 12), cada uma com o item que a originou e o motivo. Na v1 elas ficam registradas para você ver o que o laço faria; a execução automática vem na próxima versão. Tarefas removidas não voltam a ser sugeridas (podem ser restauradas).</p>
-      <div class="filtros">
-        <label>Status
-          <select id="filtro-tarefas">
-            <option value="pendente">Na fila (pendentes)</option>
-            <option value="descartada">Removidas</option>
-            <option value="">Todas</option>
-          </select>
-        </label>
-        <span id="contagem-tarefas" class="contagem"></span>
-      </div>
-      <div id="tarefas" class="lista"></div>
-    </section>
+        <!-- Modelos -->
+        <section id="pagina-modelos" class="pagina" hidden>
+          <div class="duas-colunas">
+            <section class="cartao">
+              <div class="cartao-topo"><h2>Hardware detectado</h2><button id="redetectar" type="button" class="botao fantasma pequeno">Detectar de novo</button></div>
+              <div id="hardware"></div>
+            </section>
+            <section class="cartao destaque-marca">
+              <div class="cartao-topo"><h2>Recomendação</h2></div>
+              <div id="recomendacao"></div>
+            </section>
+          </div>
+          <h2 class="titulo-secao">Catálogo</h2>
+          <p class="ajuda">Tamanhos da biblioteca oficial do Ollama (Q4_K_M). A barra compara a memória que o modelo precisa com a VRAM da GPU (ou a RAM, sem GPU).</p>
+          <div id="catalogo" class="grade-modelos"></div>
+          <h2 class="titulo-secao">Outros modelos instalados</h2>
+          <div id="outros-modelos" class="fontes"></div>
+        </section>
 
-    <section id="aba-historico" class="aba" hidden>
-      <div id="historico" class="lista"></div>
-    </section>
-  </main>
+        <!-- Novas passadas -->
+        <section id="pagina-tarefas" class="pagina" hidden>
+          <div class="barra-ferramentas">
+            <div id="filtro-tarefas" class="segmentado" role="tablist"></div>
+            <span id="contagem-tarefas" class="contagem"></span>
+          </div>
+          <div id="tarefas" class="lista-itens"></div>
+        </section>
 
-  <script src="/static/app.js"></script>
+        <!-- Histórico -->
+        <section id="pagina-historico" class="pagina" hidden>
+          <div id="historico" class="tabela-historico"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="painel-fundo" class="painel-fundo" hidden></div>
+  <aside id="painel" class="painel" hidden aria-modal="true" role="dialog" aria-labelledby="painel-titulo">
+    <header class="painel-topo">
+      <div class="painel-titulos"><p id="painel-colecao" class="sobretitulo"></p><h2 id="painel-titulo"></h2></div>
+      <div class="painel-acoes"><a id="painel-link" class="botao secundario pequeno" target="_blank" rel="noopener noreferrer">Abrir fonte</a>
+        <button id="painel-fechar" type="button" class="botao fantasma icone-so" aria-label="Fechar"><span data-icone="fechar"></span></button></div>
+    </header>
+    <nav id="painel-abas" class="abas-painel" role="tablist"></nav>
+    <div id="painel-corpo" class="painel-corpo"></div>
+  </aside>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

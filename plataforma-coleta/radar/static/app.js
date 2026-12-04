@@ -1,5 +1,6 @@
-"use strict";
+import { visualizadorJSON } from "./json.js";
 
+// ---------- Utilidades ----------
 const $ = (seletor) => document.querySelector(seletor);
 
 function el(tag, props = {}, ...filhos) {
@@ -8,7 +9,7 @@ function el(tag, props = {}, ...filhos) {
     if (valor === undefined || valor === null || valor === false) continue;
     if (chave === "class") no.className = valor;
     else if (chave === "text") no.textContent = valor;
-    else no.setAttribute(chave, valor);
+    else no.setAttribute(chave, valor === true ? "" : valor);
   }
   for (const filho of filhos.flat()) {
     if (filho === null || filho === undefined || filho === false || filho === "") continue;
@@ -16,6 +17,34 @@ function el(tag, props = {}, ...filhos) {
   }
   return no;
 }
+
+const ICONES = {
+  executar: "M7 4.5v15l12-7.5z",
+  resultados: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
+  fontes: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  modelos: "M9 9h6v6H9zM5 5h14v14H5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+  tarefas: "M6 3v12M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9",
+  historico: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
+  noticias: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3",
+  eventos: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
+  licitacoes: "M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h4",
+  busca: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+  fechar: "M18 6 6 18M6 6l12 12",
+  externo: "M14 4h6v6M10 14 20 4M20 14v6H4V4h6",
+  imagem: "M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15 9h.01",
+};
+
+function icone(nome) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "icone");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONES[nome] ?? "");
+  svg.append(path);
+  return svg;
+}
+document.querySelectorAll("[data-icone]").forEach((n) => n.replaceChildren(icone(n.dataset.icone)));
 
 function urlSegura(url) {
   try {
@@ -25,16 +54,13 @@ function urlSegura(url) {
     return null;
   }
 }
-
-function linkSeguro(url, texto) {
+function link(url, texto) {
   const href = urlSegura(url);
-  if (href) return el("a", { href, target: "_blank", rel: "noopener noreferrer", text: texto ?? href });
-  return document.createTextNode(texto ?? String(url ?? ""));
+  return href ? el("a", { href, target: "_blank", rel: "noopener noreferrer", text: texto ?? href }) : document.createTextNode(texto ?? String(url ?? ""));
 }
-
-function imagemSegura(url, alt = "") {
+function imagem(url, classe, alt = "") {
   const src = urlSegura(url);
-  return src ? el("img", { src, alt, class: "miniatura", loading: "lazy", referrerpolicy: "no-referrer" }) : null;
+  return src ? el("img", { src, alt, class: classe, loading: "lazy", referrerpolicy: "no-referrer" }) : null;
 }
 
 async function api(caminho, opcoes = {}) {
@@ -47,11 +73,16 @@ async function api(caminho, opcoes = {}) {
   return resposta.json();
 }
 
-const moeda = (v) => (typeof v === "number" ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : null);
-const dataBr = (v) => (v ? new Date(v).toLocaleDateString("pt-BR") : null);
-const dataHora = (v) => (v ? new Date(v).toLocaleString("pt-BR") : "—");
-const unicos = (lista) => [...new Set(lista ?? [])];
+function aviso(texto, tipo = "") {
+  const t = el("div", { class: `aviso-toast ${tipo}`, role: "status", text: texto });
+  $("#avisos").append(t);
+  setTimeout(() => t.remove(), 4200);
+}
 
+const moeda = (v) => (typeof v === "number" ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : null);
+const dataBr = (v) => (v ? new Date(v.length === 10 ? `${v}T12:00:00` : v).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) : null);
+const dataHora = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
+const unicos = (lista) => [...new Set(lista ?? [])];
 function duracao(segundos) {
   if (segundos === undefined || segundos === null) return "—";
   const s = Math.max(0, Math.round(segundos));
@@ -60,81 +91,108 @@ function duracao(segundos) {
   return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}min`;
 }
 
-// Mostra qualquer valor (objeto, lista, texto, URL) como árvore legível: usado em "Todos os dados".
-function renderValor(valor) {
-  if (valor === null || valor === undefined || valor === "") return el("span", { class: "nulo", text: "—" });
-  if (Array.isArray(valor)) {
-    return valor.length ? el("ol", { class: "arvore" }, ...valor.map((v) => el("li", {}, renderValor(v)))) : el("span", { class: "nulo", text: "lista vazia" });
-  }
-  if (typeof valor === "object") {
-    return el("dl", { class: "arvore" }, ...Object.entries(valor).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", {}, renderValor(v))]));
-  }
-  if (typeof valor === "string" && urlSegura(valor)) return linkSeguro(valor);
-  if (typeof valor === "boolean") return document.createTextNode(valor ? "sim" : "não");
-  return document.createTextNode(String(valor));
+const STATUS = {
+  relevante: ["ok", "relevante"], irrelevante: ["neutro", "irrelevante"], revisar: ["aviso", "revisar"], candidata: ["neutro", "não analisada"],
+  tecnologia: ["ok", "tecnologia"], ambigua: ["aviso", "ambígua"], fora: ["neutro", "fora do tema"], aberta: ["info", "aberta"], encerrada: ["neutro", "encerrada"],
+  scheduled: ["info", "agendado"], under_review: ["aviso", "em análise"], ended: ["neutro", "encerrado"],
+  concluida: ["ok", "concluída"], rodando: ["info", "rodando"], na_fila: ["aviso", "na fila"], erro: ["erro", "erro"], cancelada: ["neutro", "cancelada"], interrompida: ["aviso", "interrompida"],
+  pendente: ["aviso", "pendente"], descartada: ["neutro", "removida"],
+};
+function selo(status, texto) {
+  const [tipo, rotulo] = STATUS[status] ?? ["neutro", status ?? "?"];
+  return el("span", { class: `selo ${tipo}`, text: texto ?? rotulo });
 }
-
+const ABRANGENCIA = { local: "Ponta Grossa e região", parana: "Paraná", brasil: "Brasil", online: "Online", mundo: "Mundo" };
+const NOMES = { licitacoes: "Licitações", noticias: "Notícias", eventos: "Eventos", pagina: "Página web" };
+const GERADORES = { regra: "Regra automática", sugestao_ia: "Sugestão da IA", planejador: "Planejador", voluntario: "Voluntário" };
 const ROTULOS = {
   novo: "novos", atualizado: "atualizados", igual: "sem mudança", analisadas_ia: "analisados por IA", falhas_ia: "falhas de IA",
   classificacao_tecnologia: "tecnologia", classificacao_ambigua: "ambíguas", classificacao_fora: "fora do tema",
   passadas_detalhe: "anexos buscados", entradas_rss: "entradas RSS", feeds_com_erro: "feeds com erro", fontes_com_erro: "fontes com erro",
   novas_passadas_sugeridas: "novas passadas", novas_passadas_listagem: "links de listagens", buscas_pagas: "buscas pagas",
-  buscas_cache: "buscas em cache", eventos_jsonld: "eventos via JSON-LD", campos_sem_evidencia: "campos descartados (sem evidência)",
+  buscas_cache: "buscas em cache", eventos_jsonld: "eventos via JSON-LD", campos_sem_evidencia: "campos sem evidência",
   passos_sem_evidencia: "passos descartados", fora_do_tema: "páginas fora do tema", paginas_com_erro: "páginas com erro",
-  bloqueadas_robots: "bloqueadas por robots.txt",
+  bloqueadas_robots: "bloqueadas por robots.txt", conferencias_confs_tech: "conferências (confs.tech)",
 };
-const NOMES = { licitacoes: "Licitações", noticias: "Notícias", eventos: "Eventos", pagina: "Página web" };
-const GERADORES = { regra: "Regra automática", sugestao_ia: "Sugestão da IA", planejador: "Planejador", voluntario: "Voluntário" };
 
-// ---------- Abas (a aba atual fica no endereço, então sobrevive a recarregar a página) ----------
-function mostrarAba(nome) {
-  document.querySelectorAll(".abas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
-  document.querySelectorAll(".aba").forEach((s) => { s.hidden = s.id !== `aba-${nome}`; });
+// ---------- Navegação ----------
+const PAGINAS = {
+  executar: ["Executar", "Dispare coletas e acompanhe ao vivo. Uma execução por vez: a IA local usa toda a CPU/GPU."],
+  resultados: ["Resultados", "Tudo o que foi coletado, com justificativas e evidências. Clique num item para ver todos os detalhes."],
+  fontes: ["Fontes e critérios", "Onde coletar e como decidir o que é relevante, por coleção."],
+  modelos: ["Modelos", "Hardware detectado e o modelo local recomendado para ele."],
+  tarefas: ["Novas passadas", "Coletas sugeridas por regras e pela IA, com o item que as originou e o motivo."],
+  historico: ["Histórico", "Execuções anteriores, com parâmetros, resumo e log."],
+};
+
+function mostrarPagina(nome) {
+  if (!PAGINAS[nome]) nome = "executar";
+  document.querySelectorAll(".menu button").forEach((b) => { if (b.dataset.pagina === nome) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".pagina").forEach((s) => { s.hidden = s.id !== `pagina-${nome}`; });
+  $("#titulo-pagina").textContent = PAGINAS[nome][0];
+  $("#subtitulo-pagina").textContent = PAGINAS[nome][1];
+  document.title = `${PAGINAS[nome][0]} · Radar Tech`;
   history.replaceState(null, "", `#${nome}`);
-  if (nome === "resultados") carregarResultados();
-  if (nome === "fontes") carregarConfiguracao();
-  if (nome === "modelos") carregarModelos();
-  if (nome === "tarefas") carregarTarefas();
-  if (nome === "historico") carregarHistorico();
+  ({ resultados: carregarResultados, fontes: carregarConfiguracao, modelos: carregarModelos, tarefas: carregarTarefas, historico: carregarHistorico })[nome]?.();
 }
-document.querySelectorAll(".abas button").forEach((b) => b.addEventListener("click", () => mostrarAba(b.dataset.aba)));
+document.querySelectorAll(".menu button").forEach((b) => b.addEventListener("click", () => mostrarPagina(b.dataset.pagina)));
+window.addEventListener("hashchange", () => {
+  const nome = location.hash.slice(1);
+  if (PAGINAS[nome] && $(`#pagina-${nome}`).hidden) mostrarPagina(nome);
+});
+
+function segmentado(alvo, opcoes, atual, aoEscolher) {
+  alvo.replaceChildren(...opcoes.map(([valor, rotulo, n]) => {
+    const b = el("button", { type: "button", role: "tab", "aria-selected": String(valor === atual) }, rotulo, n !== undefined ? el("span", { class: "n", text: n }) : null);
+    b.addEventListener("click", () => aoEscolher(valor));
+    return b;
+  }));
+}
 
 // ---------- Status ----------
+let ultimoStatus = null;
+
 async function carregarStatus() {
   try {
     const s = await api("/api/status");
+    ultimoStatus = s;
+    const linha = (estado, texto, titulo) => el("div", { class: "status-linha", title: titulo ?? texto }, el("span", { class: `ponto ${estado}` }), el("span", { text: texto }));
     $("#status").replaceChildren(
-      el("span", { class: `pilula ${s.ollama.online ? "ok" : "erro"}`, text: s.ollama.online ? `Ollama ${s.ollama.versao}` : "Ollama desligado" }),
-      el("span", { class: `pilula ${s.brave.configurada ? "ok" : "erro"}`, text: s.brave.configurada ? `Brave ${s.brave.uso_mes}/${s.brave.limite_mes} no mês` : "Brave sem chave" }),
-      el("span", { class: "pilula", text: `${s.itens.licitacoes} licitações · ${s.itens.noticias} notícias · ${s.itens.eventos} eventos` }),
-      el("span", { class: "pilula", text: `${s.tarefas_pendentes} passadas pendentes` }),
-      el("span", { class: "pilula", title: "Pasta do acervo", text: s.acervo }),
+      linha(s.ollama.online ? "ok" : "erro", s.ollama.online ? `Ollama ${s.ollama.versao}` : "Ollama desligado"),
+      linha(s.ollama.online ? "ok" : "", `Modelo: ${s.modelo_padrao}`),
+      linha(s.brave.configurada ? "ok" : "aviso", s.brave.configurada ? `Brave ${s.brave.uso_mes}/${s.brave.limite_mes} no mês` : "Brave sem chave (busca desligada)"),
+      linha("", s.acervo, `Acervo: ${s.acervo}`),
     );
+    const contador = $("#contador-tarefas");
+    contador.hidden = !s.tarefas_pendentes;
+    contador.textContent = s.tarefas_pendentes;
     document.querySelectorAll("[data-fontes]").forEach((p) => {
       const n = s.fontes_ativas[p.dataset.fontes] ?? 0;
-      p.replaceChildren(`${n} fonte(s) ativa(s) · `, gerenciarFontes(p.dataset.fontes));
+      const a = el("a", { href: "#fontes", text: "gerenciar" });
+      a.addEventListener("click", (e) => { e.preventDefault(); colecaoConfig = p.dataset.fontes; mostrarPagina("fontes"); });
+      p.replaceChildren(`${n} fonte${n === 1 ? "" : "s"} ativa${n === 1 ? "" : "s"} · `, a);
     });
+    const ind = (rotulo, valor, detalhe) => el("div", { class: "indicador" }, el("span", { text: rotulo }), el("strong", { text: valor }), detalhe && el("small", { text: detalhe }));
+    $("#indicadores").replaceChildren(
+      ind("Notícias", s.itens.noticias.toLocaleString("pt-BR")),
+      ind("Eventos", s.itens.eventos.toLocaleString("pt-BR")),
+      ind("Licitações", s.itens.licitacoes.toLocaleString("pt-BR")),
+      ind("Passadas pendentes", s.tarefas_pendentes.toLocaleString("pt-BR")),
+      ind("Modelo local", s.modelo_padrao, s.ollama.online ? "Ollama online" : "Ollama desligado"),
+    );
+    const ultimaAcompanhada = acompanhando;
+    if (s.execucao_ativa && s.execucao_ativa !== ultimaAcompanhada) acompanhar(s.execucao_ativa);
     const seletor = $("#modelo");
     const atual = seletor.value;
     const modelos = s.ollama.modelos.length ? s.ollama.modelos : [s.modelo_padrao];
     seletor.replaceChildren(...modelos.map((m) => el("option", { value: m, text: m === s.modelo_padrao ? `${m} (padrão)` : m })));
     seletor.value = modelos.includes(atual) ? atual : modelos.includes(s.modelo_padrao) ? s.modelo_padrao : modelos[0];
   } catch (erro) {
-    $("#status").textContent = `Servidor indisponível: ${erro.message}`;
+    $("#status").replaceChildren(el("div", { class: "status-linha" }, el("span", { class: "ponto erro" }), el("span", { text: `Servidor indisponível: ${erro.message}` })));
   }
 }
 
-function gerenciarFontes(colecao) {
-  const a = el("a", { href: "#fontes", text: "gerenciar fontes e critérios" });
-  a.addEventListener("click", (e) => {
-    e.preventDefault();
-    $("#cfg-colecao").value = colecao;
-    mostrarAba("fontes");
-  });
-  return a;
-}
-
-// ---------- Execução ----------
+// ---------- Executar ----------
 let acompanhando = null;
 let rodadaAcompanhamento = 0;
 const CHAVE_EXECUCAO = "radar.execucao";
@@ -145,15 +203,26 @@ document.querySelectorAll("form[data-coleta]").forEach((form) => {
     const parametros = { modelo: $("#modelo").value };
     for (const campo of form.elements) {
       if (!campo.name) continue;
-      parametros[campo.name] = campo.type === "checkbox" ? campo.checked : campo.type === "number" ? Number(campo.value) : campo.value;
+      if (campo.name === "abrangencias") {
+        parametros.abrangencias ??= [];
+        if (campo.checked) parametros.abrangencias.push(campo.value);
+      } else {
+        parametros[campo.name] = campo.type === "checkbox" ? campo.checked : campo.type === "number" ? Number(campo.value) : campo.value;
+      }
+    }
+    if (parametros.abrangencias && !parametros.abrangencias.length) {
+      aviso("Escolha pelo menos uma abrangência.", "erro");
+      return;
     }
     const botao = form.querySelector("button[type=submit]");
     botao.disabled = true;
     try {
       const execucao = await api("/api/execucoes", { method: "POST", body: JSON.stringify({ coleta: form.dataset.coleta, parametros }) });
+      aviso(`${NOMES[form.dataset.coleta]}: execução ${execucao.status === "na_fila" ? "na fila" : "iniciada"}.`);
       acompanhar(execucao.id);
+      $("#execucao").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (erro) {
-      alert(`Não foi possível iniciar: ${erro.message}`);
+      aviso(`Não foi possível iniciar: ${erro.message}`, "erro");
     } finally {
       botao.disabled = false;
     }
@@ -163,34 +232,51 @@ document.querySelectorAll("form[data-coleta]").forEach((form) => {
 $("#cancelar").addEventListener("click", async () => {
   if (acompanhando) await api(`/api/execucoes/${acompanhando}/cancelar`, { method: "POST" });
 });
+$("#log-copiar").addEventListener("click", async () => {
+  await navigator.clipboard.writeText([...document.querySelectorAll("#execucao-log li")].map((li) => li.textContent).join("\n"));
+  aviso("Log copiado.");
+});
+
+function classeLog(texto) {
+  if (/ERRO|falha|falhou|ignorada|bloquead/i.test(texto)) return "falha";
+  if (/↻|tentativa/.test(texto)) return "retry";
+  if (/✓|relevante ·|tecnologia ·|Concluída/.test(texto) && !/irrelevante/.test(texto)) return "ok";
+  if (/^IA |· IA|IA \d/.test(texto)) return "ia";
+  if (/encontrad|ativa|passaram|irão para a IA|conferência/.test(texto)) return "etapa";
+  return "";
+}
+
+function linhaLog(linha) {
+  const hora = linha.slice(0, 8);
+  const texto = linha.slice(10);
+  return el("li", {}, el("time", { text: hora }), el("span", { class: classeLog(texto), text: texto }));
+}
 
 function desenharProgresso(e) {
   const p = e.progresso ?? {};
-  const caixa = $("#progresso");
-  caixa.hidden = !p.etapa;
+  $("#progresso").hidden = !p.etapa;
   if (!p.etapa) return;
   const ativa = ["rodando", "na_fila"].includes(e.status);
   $("#progresso-etapa").textContent = p.etapa;
   $("#progresso-numeros").textContent = p.total ? `${p.atual ?? 0} de ${p.total}` : "";
   $("#progresso-barra").style.width = p.total ? `${Math.min(100, (100 * (p.atual ?? 0)) / p.total)}%` : "0%";
-  $("#progresso-item").replaceChildren(...(p.item && ativa ? ["Processando: ", urlSegura(p.item) ? linkSeguro(p.item) : el("strong", { text: p.item })] : []));
+  $("#progresso-item").replaceChildren(...(p.item && ativa ? ["Processando ", urlSegura(p.item) ? link(p.item) : el("strong", { text: p.item })] : []));
   const tempos = [];
   if (p.decorrido_s !== undefined) tempos.push(el("span", { text: `etapa há ${duracao(p.decorrido_s)}` }));
   if (p.media_s !== undefined) tempos.push(el("span", { text: `média ${duracao(p.media_s)} por passo` }));
   if (ativa && p.eta_s !== undefined) tempos.push(el("span", { class: "eta", text: `termina em ~${duracao(p.eta_s)}` }));
   if (ativa && p.atual === 0 && p.total) tempos.push(el("span", { text: "estimativa após o primeiro passo" }));
-  if (e.inicio) tempos.push(el("span", { text: `execução iniciada ${dataHora(e.inicio)}` }));
   $("#progresso-tempos").replaceChildren(...tempos);
 }
 
 async function acompanhar(id) {
-  // Cada chamada invalida a anterior; sem isso, dois laços acompanhavam a mesma execução e duplicavam o log.
+  // Cada chamada invalida a anterior: um único laço por execução (sem log duplicado).
   const rodada = ++rodadaAcompanhamento;
   acompanhando = id;
   localStorage.setItem(CHAVE_EXECUCAO, id);
   let desde = 0;
   $("#execucao").hidden = false;
-  $("#execucao-log").textContent = "";
+  $("#execucao-log").replaceChildren();
   while (rodada === rodadaAcompanhamento) {
     let e;
     try {
@@ -200,23 +286,19 @@ async function acompanhar(id) {
       continue;
     }
     if (rodada !== rodadaAcompanhamento) break;
-    $("#execucao-titulo").textContent = `${NOMES[e.coleta] ?? e.coleta} · ${e.id}`;
-    const selo = $("#execucao-status");
-    selo.textContent = e.status.replace("_", " ");
-    selo.className = `selo ${e.status}`;
+    $("#execucao-titulo").textContent = `${NOMES[e.coleta] ?? e.coleta}`;
+    $("#execucao-sub").textContent = `Execução ${e.id} · criada ${dataHora(e.criada_em)}${e.fim ? ` · terminou ${dataHora(e.fim)}` : ""}`;
+    $("#execucao-status").replaceWith(Object.assign(selo(e.status), { id: "execucao-status" }));
     $("#cancelar").hidden = !["rodando", "na_fila"].includes(e.status);
     desenharProgresso(e);
-    if (desde === 0) $("#execucao-parametros").replaceChildren(renderValor(e.parametros));
+    if (desde === 0) $("#execucao-parametros").replaceChildren(visualizadorJSON(e.parametros, { nome: "parâmetros", abrirNivel: 2 }));
     if (e.logs.length) {
       const log = $("#execucao-log");
-      const noFim = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
-      log.textContent += e.logs.join("\n") + "\n";
-      if (noFim) log.scrollTop = log.scrollHeight;
+      log.append(...e.logs.map(linhaLog));
+      if ($("#log-seguir").checked) log.scrollTop = log.scrollHeight;
       desde = e.total_logs;
     }
-    $("#execucao-resumo").replaceChildren(
-      ...Object.entries(e.resumo).map(([k, v]) => el("div", {}, el("dt", { text: ROTULOS[k] ?? k }), el("dd", { text: v }))),
-    );
+    $("#execucao-resumo").replaceChildren(...Object.entries(e.resumo).map(([k, v]) => el("span", { class: "estatistica" }, el("strong", { text: v }), ROTULOS[k] ?? k)));
     if (!["rodando", "na_fila"].includes(e.status)) {
       carregarStatus();
       break;
@@ -225,37 +307,32 @@ async function acompanhar(id) {
   }
 }
 
-// Ao abrir ou recarregar a página: retoma a execução em andamento ou a última acompanhada.
 async function retomarExecucao() {
   try {
     const execucoes = await api("/api/execucoes");
     const ativa = execucoes.find((e) => ["rodando", "na_fila"].includes(e.status));
-    const guardada = localStorage.getItem(CHAVE_EXECUCAO);
-    const alvo = ativa ?? execucoes.find((e) => e.id === guardada);
+    const alvo = ativa ?? execucoes.find((e) => e.id === localStorage.getItem(CHAVE_EXECUCAO));
     if (alvo) acompanhar(alvo.id);
   } catch { /* servidor ainda subindo */ }
 }
 
 // ---------- Resultados ----------
 const FILTROS = {
-  licitacoes: [["tecnologia", "Tecnologia"], ["ambigua", "Ambíguas"], ["revisar", "Para revisar"], ["fora", "Fora do tema"], ["ia", "Analisadas pela IA"], ["", "Todas"]],
   noticias: [["relevante", "Relevantes"], ["revisar", "Para revisar"], ["candidata", "Não analisadas"], ["irrelevante", "Irrelevantes"], ["", "Todas"]],
   eventos: [["", "Todos"], ["scheduled", "Agendados"], ["under_review", "Em análise"], ["ended", "Encerrados"], ["fora_tema", "Sem sinal de tecnologia"]],
+  licitacoes: [["tecnologia", "Tecnologia"], ["ambigua", "Ambíguas"], ["revisar", "Para revisar"], ["ia", "Analisadas pela IA"], ["fora", "Fora do tema"], ["", "Todas"]],
 };
+let colecaoAtual = "noticias";
+let filtroAtual = "relevante";
 let itensCarregados = [];
 
-$("#colecao").addEventListener("change", () => { prepararFiltro(); carregarResultados(); });
-$("#filtro").addEventListener("change", desenharResultados);
 $("#busca-texto").addEventListener("input", desenharResultados);
+$("#filtro-abrangencia").addEventListener("change", desenharResultados);
 
-function prepararFiltro() {
-  const opcoes = FILTROS[$("#colecao").value];
-  $("#filtro").replaceChildren(...opcoes.map(([v, t]) => el("option", { value: v, text: t })));
-}
-
-async function carregarResultados() {
-  itensCarregados = await api(`/api/itens/${$("#colecao").value}`);
-  desenharResultados();
+function abrangenciaItem(colecao, item) {
+  if (colecao === "noticias") return item.data?.abrangencia;
+  if (colecao === "eventos") return item.abrangencia;
+  return null;
 }
 
 function chavesFiltro(colecao, item) {
@@ -267,200 +344,312 @@ function chavesFiltro(colecao, item) {
   return [item.status];
 }
 
-function desenharResultados() {
-  const colecao = $("#colecao").value;
-  const filtro = $("#filtro").value;
-  const texto = $("#busca-texto").value.trim().toLowerCase();
-  const visiveis = itensCarregados.filter((i) => (!filtro || chavesFiltro(colecao, i).includes(filtro)) && (!texto || JSON.stringify(i).toLowerCase().includes(texto)));
-  $("#contagem").textContent = `${visiveis.length} de ${itensCarregados.length}`;
-  const desenhar = { licitacoes: cartaoLicitacao, noticias: cartaoNoticia, eventos: cartaoEvento }[colecao];
-  $("#lista").replaceChildren(...(visiveis.length ? visiveis.slice(0, 200).map(desenhar) : [el("p", { class: "vazio", text: "Nada por aqui ainda. Rode uma execução na aba Executar." })]));
-}
-
-function mostrarItem(colecao, itemId) {
-  $("#colecao").value = colecao;
-  prepararFiltro();
-  $("#filtro").value = "";
-  $("#busca-texto").value = itemId;
-  mostrarAba("resultados");
-}
-
-function linhaPorque(rotulo, texto) {
-  return texto ? el("p", { class: "porque" }, el("strong", { text: `${rotulo}: ` }), texto) : null;
-}
-
-function evidencia(rotulo, trecho, verificada) {
-  if (!trecho) return null;
-  const marca = verificada === undefined ? "" : verificada ? " ✓ encontrada no texto" : " ✗ não encontrada no texto";
-  return el("p", { class: "evid" }, `${rotulo}${marca}: `, el("q", { text: trecho }));
-}
-
-// Detalhes comuns a todos os cartões: o item inteiro e o que está fora dele (mudanças, IA, passadas).
-function blocoDetalhes(colecao, item) {
-  const auditoria = el("details", { class: "auditoria" }, el("summary", { text: "Histórico de mudanças, chamadas de IA e passadas geradas" }));
-  let carregado = false;
-  auditoria.addEventListener("toggle", async () => {
-    if (!auditoria.open || carregado) return;
-    carregado = true;
-    const corpo = el("div", { class: "carregando", text: "Carregando…" });
-    auditoria.append(corpo);
-    try {
-      const d = await api(`/api/itens/${colecao}/detalhes?item_id=${encodeURIComponent(item.item_id)}`);
-      corpo.replaceChildren(
-        el("h4", { text: `Mudanças entre execuções (${d.historico.length})` }),
-        d.historico.length
-          ? el("ul", {}, ...d.historico.map((h) => el("li", {}, `${dataHora(h.em)}: `, ...Object.entries(h.mudancas).map(([campo, m]) =>
-            el("div", { class: "mudanca" }, el("code", { text: campo }), " ", el("span", { class: "antes", text: JSON.stringify(m.antes) }), " → ", el("span", { class: "depois", text: JSON.stringify(m.depois) }))))))
-          : el("p", { class: "nulo", text: "Nenhuma mudança registrada desde a primeira coleta." }),
-        el("h4", { text: `Chamadas de IA (${d.chamadas_ia.length})` }),
-        d.chamadas_ia.length
-          ? el("table", { class: "tabela" },
-            el("thead", {}, el("tr", {}, ...["quando", "tarefa", "modelo", "raciocínio", "tokens entrada/saída", "tempo", "fim", "resultado"].map((t) => el("th", { text: t })))),
-            el("tbody", {}, ...d.chamadas_ia.map((c) => el("tr", {},
-              el("td", { text: dataHora(c.em) }), el("td", { text: c.task }), el("td", { text: c.model }), el("td", { text: c.reasoning_effort }),
-              el("td", { text: `${c.input_tokens ?? "?"} / ${c.output_tokens ?? "?"}` }), el("td", { text: duracao((c.latency_ms ?? 0) / 1000) }),
-              el("td", { text: c.done_reason ?? "" }), el("td", { class: c.ok ? "ok" : "falha", text: c.ok ? "ok" : `falhou: ${c.erro ?? ""}` })))))
-          : el("p", { class: "nulo", text: "Nenhuma chamada de IA registrada para este item." }),
-        el("h4", { text: `Passadas geradas a partir deste item (${d.tarefas_geradas.length})` }),
-        d.tarefas_geradas.length
-          ? el("ul", {}, ...d.tarefas_geradas.map((t) => el("li", {}, el("strong", { text: `${t.tipo} · ${t.alvo}` }), ` — ${t.motivo ?? ""} (${t.status})`)))
-          : el("p", { class: "nulo", text: "Nenhuma." }),
-      );
-    } catch (erro) {
-      corpo.textContent = `Erro: ${erro.message}`;
-    }
+async function carregarResultados() {
+  const itens = ultimoStatus?.itens ?? {};
+  segmentado($("#colecoes"), [["noticias", "Notícias", itens.noticias], ["eventos", "Eventos", itens.eventos], ["licitacoes", "Licitações", itens.licitacoes]], colecaoAtual, (c) => {
+    colecaoAtual = c;
+    filtroAtual = FILTROS[c][0][0];
+    carregarResultados();
   });
+  $("#filtro-abrangencia").hidden = colecaoAtual === "licitacoes";
+  $("#lista").replaceChildren(el("div", { class: "vazio", text: "Carregando…" }));
+  itensCarregados = await api(`/api/itens/${colecaoAtual}?limite=5000`);
+  // Filtro padrão vazio (ex.: nada analisado ainda) → mostra todos, em vez de uma lista vazia.
+  if (filtroAtual && !itensCarregados.some((i) => chavesFiltro(colecaoAtual, i).includes(filtroAtual))) filtroAtual = "";
+  desenharResultados();
+}
+
+function desenharResultados() {
+  const contagens = {};
+  itensCarregados.forEach((i) => chavesFiltro(colecaoAtual, i).forEach((k) => { if (k) contagens[k] = (contagens[k] ?? 0) + 1; }));
+  $("#filtros-status").replaceChildren(...FILTROS[colecaoAtual].map(([valor, rotulo]) => {
+    const b = el("button", { type: "button", "aria-pressed": String(valor === filtroAtual) }, `${rotulo} `, el("span", { class: "n", text: valor ? contagens[valor] ?? 0 : itensCarregados.length }));
+    b.addEventListener("click", () => { filtroAtual = valor; desenharResultados(); });
+    return b;
+  }));
+  const texto = $("#busca-texto").value.trim().toLowerCase();
+  const abrangencia = $("#filtro-abrangencia").value;
+  const visiveis = itensCarregados.filter((i) =>
+    (!filtroAtual || chavesFiltro(colecaoAtual, i).includes(filtroAtual))
+    && (!abrangencia || abrangenciaItem(colecaoAtual, i) === abrangencia)
+    && (!texto || JSON.stringify(i).toLowerCase().includes(texto)));
+  $("#contagem").textContent = `${visiveis.length.toLocaleString("pt-BR")} de ${itensCarregados.length.toLocaleString("pt-BR")} itens${visiveis.length > 300 ? " · mostrando os 300 mais recentes" : ""}`;
+  $("#lista").replaceChildren(...(visiveis.length
+    ? visiveis.slice(0, 300).map((i) => linhaItem(colecaoAtual, i))
+    : [el("div", { class: "vazio" }, el("strong", { text: "Nada por aqui" }), "Mude os filtros ou rode uma execução na página Executar.")]));
+}
+
+function resumoLinha(colecao, i) {
+  const d = i.data ?? {};
+  if (colecao === "noticias") {
+    const a = i.analise;
+    return {
+      titulo: d.titulo, imagem: d.imagem,
+      meta: [d.veiculo, dataBr(d.publicado_em), ABRANGENCIA[d.abrangencia], a && unicos(a.temas).join(", ")],
+      porque: a?.justificativa ?? d.resumo_feed,
+      selos: [selo(i.status)],
+    };
+  }
+  if (colecao === "eventos") {
+    const r = i.relevancia ?? {};
+    const quando = [dataBr(d.start_date), d.start_time].filter(Boolean).join(" · ");
+    return {
+      titulo: d.event_name, imagem: d.image,
+      meta: [quando, [d.city, d.state_abbreviation ?? d.country].filter(Boolean).join(", "), ABRANGENCIA[i.abrangencia], d.organizer_name],
+      porque: d.short_description_pt ?? r.justificativa,
+      selos: [selo(i.status), r.e_tecnologia === false ? selo("fora", "sem sinal de tech") : null],
+    };
+  }
+  const c = i.classificacao ?? {};
+  return {
+    titulo: d.objeto ?? i.title, imagem: null,
+    meta: [d.orgao, `${d.municipio ?? ""}/${d.uf ?? ""}`, moeda(d.valor_estimado), d.encerramento_propostas && `até ${dataBr(d.encerramento_propostas)}`],
+    porque: c.resumo || c.justificativa || (c.termos?.length ? `Termos: ${c.termos.join(", ")}` : null),
+    selos: [selo(c.resultado), selo(i.status)],
+  };
+}
+
+function linhaItem(colecao, i) {
+  const r = resumoLinha(colecao, i);
+  const img = imagem(r.imagem, "miniatura");
+  const botao = el("button", { type: "button", class: "linha-item" },
+    img ?? el("span", { class: "sem-imagem" }, icone(colecao)),
+    el("div", {},
+      el("div", { class: "linha-titulo", text: r.titulo ?? "(sem título)" }),
+      el("div", { class: "linha-meta" }, ...r.meta.filter(Boolean).map((m) => el("span", { text: m }))),
+      r.porque && el("div", { class: "linha-porque", text: r.porque })),
+    el("div", { class: "linha-selos" }, ...r.selos));
+  botao.addEventListener("click", () => abrirPainel(colecao, i));
+  return botao;
+}
+
+// ---------- Painel de detalhes ----------
+let painelItem = null;
+
+function fecharPainel() {
+  $("#painel").hidden = true;
+  $("#painel-fundo").hidden = true;
+  painelItem = null;
+}
+$("#painel-fechar").addEventListener("click", fecharPainel);
+$("#painel-fundo").addEventListener("click", fecharPainel);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#painel").hidden) fecharPainel(); });
+
+function campos(pares) {
+  const validos = pares.filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length));
+  return validos.length ? el("dl", { class: "campos" }, ...validos.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", {}, v instanceof Node ? v : String(v))))) : null;
+}
+const bloco = (titulo, ...filhos) => (filhos.flat().some(Boolean) ? el("section", { class: "bloco" }, el("h3", { text: titulo }), ...filhos) : null);
+const citacao = (texto, nota) => (texto ? el("blockquote", { class: "citacao" }, `“${texto}”`, nota && el("small", { text: nota })) : null);
+
+function urlPrincipal(colecao, i) {
+  if (colecao === "noticias") return i.data?.url;
+  if (colecao === "eventos") return i.data?.registration_url ?? i.sources?.at(-1)?.url;
+  return i.sources?.[0]?.url;
+}
+
+function abrirPainel(colecao, item) {
+  painelItem = { colecao, item };
+  const r = resumoLinha(colecao, item);
+  $("#painel-colecao").textContent = NOMES[colecao];
+  $("#painel-titulo").textContent = r.titulo ?? "(sem título)";
+  const url = urlSegura(urlPrincipal(colecao, item));
+  $("#painel-link").hidden = !url;
+  if (url) $("#painel-link").href = url;
+  const abas = [["resumo", "Resumo"], ["evidencias", "Evidências"], ["dados", "Todos os dados"], ["auditoria", "Auditoria"]];
+  const escolher = (aba) => {
+    segmentadoAbas(abas, aba, escolher);
+    const corpo = $("#painel-corpo");
+    corpo.scrollTop = 0;
+    if (aba === "resumo") corpo.replaceChildren(...painelResumo(colecao, item).filter(Boolean));
+    if (aba === "evidencias") corpo.replaceChildren(...painelEvidencias(colecao, item).filter(Boolean));
+    if (aba === "dados") corpo.replaceChildren(visualizadorJSON(item, { nome: r.titulo ?? "item", abrirNivel: 1 }));
+    if (aba === "auditoria") painelAuditoria(colecao, item, corpo);
+  };
+  escolher("resumo");
+  $("#painel").hidden = false;
+  $("#painel-fundo").hidden = false;
+  $("#painel-fechar").focus();
+}
+
+function segmentadoAbas(abas, atual, escolher) {
+  $("#painel-abas").replaceChildren(...abas.map(([valor, rotulo]) => {
+    const b = el("button", { type: "button", role: "tab", "aria-selected": String(valor === atual), text: rotulo });
+    b.addEventListener("click", () => escolher(valor));
+    return b;
+  }));
+}
+
+function painelResumo(colecao, i) {
+  const d = i.data ?? {};
+  if (colecao === "noticias") {
+    const a = i.analise;
+    return [
+      imagem(d.imagem, "capa"),
+      el("div", { class: "acoes" }, selo(i.status), d.abrangencia && el("span", { class: "selo contorno", text: ABRANGENCIA[d.abrangencia] }), d.idioma === "en" && el("span", { class: "selo contorno", text: "em inglês" })),
+      a?.justificativa && el("p", { class: "chamada" }, el("strong", { text: "Por que (IA): " }), a.justificativa),
+      a?.motivo_revisao && el("p", { class: "chamada aviso", text: `Revisar: ${a.motivo_revisao}` }),
+      bloco("Resumo", el("p", { text: a?.resumo || d.resumo_feed })),
+      campos([["Veículo", d.veiculo], ["Publicado", dataHora(d.publicado_em)], ["Tipo", a?.tipo], ["Temas", unicos(a?.temas).join(", ")], ["Locais citados", unicos(a?.territorios).join(", ")],
+        ["Abrangência", ABRANGENCIA[d.abrangencia]], ["Pontuação no filtro", d.pontuacao_filtro], ["Termos do filtro", unicos(d.termos).join(", ")], ["Modelo", a?.modelo],
+        ["Duração da análise", a?.duracao_s && duracao(a.duracao_s)], ["Primeira coleta", dataHora(i.first_seen_at)], ["Última verificação", dataHora(i.last_verified_at)]]),
+      !a && el("p", { class: "chamada aviso", text: "Ainda não analisada pela IA (limite da execução ou IA desligada)." }),
+    ];
+  }
+  if (colecao === "eventos") {
+    const r = i.relevancia ?? {};
+    return [
+      imagem(d.image, "capa"),
+      el("div", { class: "acoes" }, selo(i.status), i.abrangencia && el("span", { class: "selo contorno", text: ABRANGENCIA[i.abrangencia] }), r.e_tecnologia === false && selo("fora", "sem sinal de tecnologia")),
+      r.justificativa && el("p", { class: "chamada" }, el("strong", { text: `Por que (${r.metodo ?? "?"}): ` }), r.justificativa),
+      d.short_description_pt && bloco("Descrição", el("p", { text: d.short_description_pt })),
+      campos([["Início", [dataBr(d.start_date), d.start_time].filter(Boolean).join(" · ")], ["Fim", [dataBr(d.end_date), d.end_time].filter(Boolean).join(" · ")],
+        ["Local", [d.venue_name, d.city, d.state_abbreviation, d.country].filter(Boolean).join(", ")], ["Formato", d.format], ["Preço", d.pricing_status && `${d.pricing_status}${d.price_min ? ` · a partir de ${moeda(d.price_min)}` : ""}`],
+        ["Organização", d.organizer_name], ["Prazo de submissão", dataBr(d.submission_deadline)], ["Chamada de trabalhos", d.cfp_url && link(d.cfp_url, "abrir")], ["Idiomas", d.idiomas],
+        ["Inscrição", d.registration_url && link(d.registration_url, "abrir")], ["Primeira coleta", dataHora(i.first_seen_at)], ["Última verificação", dataHora(i.last_verified_at)]]),
+    ];
+  }
+  const c = i.classificacao ?? {};
   return [
-    auditoria,
-    el("details", { class: "auditoria" }, el("summary", { text: "Todos os dados do item" }), renderValor(item)),
+    el("div", { class: "acoes" }, selo(c.resultado), selo(i.status), c.metodo && el("span", { class: "selo contorno", text: c.metodo === "ia" ? "decidido pela IA" : "decidido por regras" })),
+    (c.justificativa || c.termos?.length) && el("p", { class: "chamada" }, el("strong", { text: c.metodo === "ia" ? "Por que (IA): " : "Por que (regras): " }), c.justificativa ?? `termos encontrados: ${c.termos.join(", ")}`),
+    c.revisar && el("p", { class: "chamada aviso", text: `Revisar: ${c.revisar}` }),
+    c.resumo && bloco("Em linguagem simples", el("p", { text: c.resumo })),
+    bloco("Objeto", el("p", { text: d.objeto })),
+    campos([["Órgão", d.orgao], ["CNPJ do órgão", d.orgao_cnpj], ["Unidade", d.unidade], ["Município", `${d.municipio ?? ""}/${d.uf ?? ""}`], ["Modalidade", d.modalidade], ["Modo de disputa", d.modo_disputa],
+      ["Valor estimado", moeda(d.valor_estimado)], ["Abertura das propostas", dataHora(d.abertura_propostas)], ["Encerramento", dataHora(d.encerramento_propostas)], ["Situação", d.situacao],
+      ["Processo", d.processo], ["Registro de preços", d.srp === undefined ? null : d.srp ? "sim" : "não"], ["Nº de controle PNCP", d.numero_controle_pncp], ["Fonte", i.fonte], ["Tema", c.tema]]),
+    i.anexos?.length && bloco(`Anexos do edital (${i.anexos.length})`, el("ul", {}, ...i.anexos.map((a) => el("li", {}, link(a.url, `${a.tipo ?? "arquivo"} · ${a.titulo ?? ""}`), a.publicado_em ? ` · ${dataBr(a.publicado_em)}` : "")))),
   ];
 }
 
-function cabecalho(titulo, url, ...selos) {
-  return el("div", { class: "item-topo" }, el("h3", {}, linkSeguro(url, titulo)), el("div", { class: "selos" }, ...selos));
+function painelEvidencias(colecao, i) {
+  if (colecao === "noticias") {
+    const a = i.analise ?? {};
+    return [
+      bloco("Trecho que comprova o assunto de tecnologia", citacao(a.evidencia_tecnologia, a.evidencia_tecnologia_origem ? `origem: ${a.evidencia_tecnologia_origem}` : a.evidencia_tecnologia_verificada ? "encontrado literalmente no texto" : null)),
+      bloco(`Entidades citadas (${a.entidades?.length ?? 0})`, ...(a.entidades ?? []).map((e) => citacao(e.evidencia, `${e.nome} · ${e.tipo}`)), a.entidades_sem_evidencia ? el("p", { class: "ajuda", text: `${a.entidades_sem_evidencia} entidade(s) descartada(s) por não terem trecho literal no texto.` }) : null),
+      bloco("Passou no filtro por", el("div", { class: "entidades" }, ...unicos(i.data?.termos).map((t) => el("span", { class: "selo contorno", text: t })))),
+      !a.evidencia_tecnologia && !a.entidades?.length && el("div", { class: "vazio", text: "Sem evidências registradas." }),
+    ];
+  }
+  if (colecao === "eventos") {
+    return (i.sources ?? []).map((f) => bloco(`Fonte · ${f.metodo ?? ""}`,
+      el("p", {}, link(f.url, f.pagina_titulo || f.url)),
+      el("p", { class: "ajuda", text: `${f.source_type} · acessada em ${dataBr(f.accessed_at)} · ${f.discovered_by ?? ""}` }),
+      Object.keys(f.facts ?? {}).length ? el("div", { class: "rolagem-x" }, el("table", { class: "tabela" },
+        el("thead", {}, el("tr", {}, el("th", { text: "Campo" }), el("th", { text: "Evidência" }))),
+        el("tbody", {}, ...Object.entries(f.facts).map(([campo, trecho]) => el("tr", {}, el("td", {}, el("code", { text: campo })), el("td", { text: trecho })))))) : null));
+  }
+  const c = i.classificacao ?? {};
+  return [
+    bloco("Trecho do objeto citado pela IA", citacao(c.evidencia, c.evidencia_verificada === undefined ? null : c.evidencia_verificada ? "encontrado literalmente no objeto" : "NÃO encontrado no objeto")),
+    bloco("Termos encontrados pelas regras", el("div", { class: "entidades" }, ...(c.termos ?? []).map((t) => el("span", { class: "selo contorno", text: t })))),
+    c.resultado_regra && el("p", { class: "ajuda", text: `As regras haviam classificado como “${c.resultado_regra}”.` }),
+  ];
 }
 
-function cartaoLicitacao(i) {
-  const d = i.data, c = i.classificacao ?? {};
-  return el("article", { class: "item" },
-    cabecalho(d.objeto?.slice(0, 240) ?? i.title, i.sources?.[0]?.url,
-      el("span", { class: `selo ${c.resultado}`, text: `${c.resultado ?? "?"} · ${c.metodo === "ia" ? "IA" : "regra"}` }),
-      el("span", { class: `selo ${i.status}`, text: i.status })),
-    el("div", { class: "meta" },
-      el("span", { text: d.orgao }), el("span", { text: `${d.municipio ?? ""}/${d.uf ?? ""}` }), el("span", { text: d.modalidade }),
-      moeda(d.valor_estimado) && el("span", { text: `Estimado ${moeda(d.valor_estimado)}` }),
-      d.encerramento_propostas && el("span", { text: `Propostas até ${dataHora(d.encerramento_propostas)}` }),
-      i.fonte && el("span", { text: `fonte: ${i.fonte}` })),
-    c.resumo && el("p", { class: "texto", text: c.resumo }),
-    linhaPorque(c.metodo === "ia" ? "Por que (IA)" : "Por que (regra)", c.justificativa ?? (c.termos?.length ? `termos encontrados: ${c.termos.join(", ")}` : "nenhum termo de tecnologia no objeto")),
-    c.metodo === "ia" && c.resultado_regra && el("p", { class: "evid", text: `Regras haviam classificado como: ${c.resultado_regra} (${(c.termos ?? []).join(", ") || "sem termos"})` }),
-    evidencia("Evidência", c.evidencia, c.evidencia_verificada),
-    c.revisar && el("p", { class: "aviso", text: `Revisar: ${c.revisar}` }),
-    i.anexos?.length ? el("details", {}, el("summary", { text: `${i.anexos.length} anexo(s) do edital` }),
-      el("ul", {}, ...i.anexos.map((a) => el("li", {}, linkSeguro(a.url, `${a.tipo ?? ""} · ${a.titulo ?? "arquivo"}`), a.publicado_em ? ` (${dataBr(a.publicado_em)})` : "")))) : null,
-    ...blocoDetalhes("licitacoes", i));
+async function painelAuditoria(colecao, item, corpo) {
+  corpo.replaceChildren(el("div", { class: "vazio", text: "Carregando…" }));
+  try {
+    const d = await api(`/api/itens/${colecao}/detalhes?item_id=${encodeURIComponent(item.item_id)}`);
+    if (painelItem?.item !== item) return;
+    corpo.replaceChildren(
+      bloco(`Mudanças entre execuções (${d.historico.length})`, d.historico.length
+        ? d.historico.map((h) => el("div", {}, el("p", { class: "ajuda", text: dataHora(h.em) }), ...Object.entries(h.mudancas).map(([campo, m]) =>
+          el("div", { class: "mudanca" }, el("code", { text: campo }), el("div", {}, el("span", { class: "antes", text: JSON.stringify(m.antes) }), " → ", el("span", { class: "depois", text: JSON.stringify(m.depois) }))))))
+        : el("p", { class: "ajuda", text: "Nenhuma mudança desde a primeira coleta." })),
+      bloco(`Chamadas de IA (${d.chamadas_ia.length})`, d.chamadas_ia.length
+        ? el("div", { class: "rolagem-x" }, el("table", { class: "tabela" },
+          el("thead", {}, el("tr", {}, ...["Quando", "Tarefa", "Modelo", "Tentativa", "Tokens (entrada/saída)", "Tempo", "Resultado"].map((t) => el("th", { text: t })))),
+          el("tbody", {}, ...d.chamadas_ia.map((c) => el("tr", {}, el("td", { text: dataHora(c.em) }), el("td", { text: c.task }), el("td", { text: c.model }), el("td", { text: c.tentativa ?? 1 }),
+            el("td", { text: `${c.input_tokens ?? "?"} / ${c.output_tokens ?? "?"}` }), el("td", { text: duracao((c.latency_ms ?? 0) / 1000) }),
+            el("td", {}, c.ok ? selo("concluida", "ok") : el("span", { class: "selo erro", title: c.erro ?? "", text: "falhou" })))))))
+        : el("p", { class: "ajuda", text: "Nenhuma chamada de IA para este item." })),
+      bloco(`Passadas geradas (${d.tarefas_geradas.length})`, d.tarefas_geradas.length
+        ? el("ul", {}, ...d.tarefas_geradas.map((t) => el("li", {}, el("strong", { text: `${t.tipo} · ${t.alvo}` }), ` — ${t.motivo ?? ""} `, selo(t.status))))
+        : el("p", { class: "ajuda", text: "Nenhuma." })),
+    );
+  } catch (erro) {
+    corpo.replaceChildren(el("p", { class: "mensagem erro", text: erro.message }));
+  }
 }
 
-function cartaoNoticia(i) {
-  const d = i.data, a = i.analise;
-  const imagem = imagemSegura(d.imagem, d.titulo);
-  return el("article", { class: imagem ? "item com-imagem" : "item" },
-    imagem,
-    el("div", { class: "item-corpo" },
-      cabecalho(d.titulo, d.url, el("span", { class: `selo ${i.status}`, text: i.status })),
-      el("div", { class: "meta" }, el("span", { text: d.veiculo }), d.publicado_em && el("span", { text: dataHora(d.publicado_em) }),
-        a && el("span", { text: `tipo: ${a.tipo}` }), unicos(a?.temas).length ? el("span", { text: `temas: ${unicos(a.temas).join(", ")}` }) : null,
-        unicos(a?.territorios).length ? el("span", { text: `locais: ${unicos(a.territorios).join(", ")}` }) : null,
-        d.pontuacao_filtro !== undefined && el("span", { text: `pontuação no filtro: ${d.pontuacao_filtro}` })),
-      el("p", { class: "texto", text: a?.resumo ?? d.resumo_feed }),
-      linhaPorque("Por que (IA)", a?.justificativa),
-      evidencia("Trecho de tecnologia", a?.evidencia_tecnologia, a?.evidencia_tecnologia_verificada),
-      a?.motivo_revisao && el("p", { class: "aviso", text: `Revisar: ${a.motivo_revisao}` }),
-      d.termos?.length ? el("p", { class: "evid", text: `Passou no filtro por: ${unicos(d.termos).join(", ")}` }) : null,
-      !a && el("p", { class: "evid", text: "Ainda não analisada pela IA (limite da execução ou IA desligada)." }),
-      a?.entidades?.length ? el("details", {}, el("summary", { text: `${a.entidades.length} entidade(s) com evidência${a.entidades_sem_evidencia ? ` · ${a.entidades_sem_evidencia} descartada(s)` : ""}` }),
-        el("ul", {}, ...a.entidades.map((e) => el("li", {}, `${e.nome} (${e.tipo}): `, el("q", { text: e.evidencia }))))) : null,
-      ...blocoDetalhes("noticias", i)));
-}
-
-function cartaoEvento(i) {
-  const d = i.data, r = i.relevancia ?? {};
-  const quando = [d.start_date, d.end_date && d.end_date !== d.start_date ? d.end_date : null].filter(Boolean).join(" a ");
-  const imagem = imagemSegura(d.image, d.event_name);
-  return el("article", { class: imagem ? "item com-imagem" : "item" },
-    imagem,
-    el("div", { class: "item-corpo" },
-      cabecalho(d.event_name, d.registration_url ?? i.sources?.at(-1)?.url,
-        el("span", { class: `selo ${i.status}`, text: i.status }),
-        r.e_tecnologia !== undefined && el("span", { class: `selo ${r.e_tecnologia ? "relevante" : "fora"}`, text: r.e_tecnologia ? "tecnologia" : "sem sinal de tecnologia" })),
-      el("div", { class: "meta" },
-        quando && el("span", { text: quando }), d.start_time && el("span", { text: `${d.start_time}${d.end_time ? `–${d.end_time}` : ""}` }),
-        (d.city || d.state_abbreviation) && el("span", { text: [d.city, d.state_abbreviation].filter(Boolean).join("/") }),
-        d.venue_name && el("span", { text: d.venue_name }), d.format && el("span", { text: d.format }),
-        d.pricing_status && el("span", { text: `${d.pricing_status}${d.price_min ? ` a partir de ${moeda(d.price_min)}` : ""}` }),
-        d.organizer_name && el("span", { text: `organização: ${d.organizer_name}` }),
-        d.submission_deadline && el("span", { text: `prazo de submissão ${d.submission_deadline}` })),
-      d.short_description_pt && el("p", { class: "texto", text: d.short_description_pt }),
-      linhaPorque(`Por que (${r.metodo ?? "não avaliado"})`, r.justificativa),
-      el("details", {}, el("summary", { text: `${i.sources.length} fonte(s) e evidências por campo` }),
-        el("ul", {}, ...i.sources.map((f) => el("li", {}, linkSeguro(f.url, f.pagina_titulo || f.url), ` · ${f.metodo} · ${f.source_type} · ${f.discovered_by ?? ""}`,
-          el("ul", {}, ...Object.entries(f.facts ?? {}).map(([campo, trecho]) => el("li", {}, `${campo}: `, el("q", { text: trecho })))))))),
-      ...blocoDetalhes("eventos", i)));
+async function abrirItemPorId(colecao, itemId) {
+  try {
+    const item = await api(`/api/itens/${colecao}/item?item_id=${encodeURIComponent(itemId)}`);
+    abrirPainel(colecao, item);
+  } catch (erro) {
+    aviso(`Item não encontrado: ${erro.message}`, "erro");
+  }
 }
 
 // ---------- Fontes e critérios ----------
+let colecaoConfig = "noticias";
 const EXPLICACAO = {
   noticias: [
-    "1. Filtro por regras: título e resumo do RSS precisam conter um termo de temas.yaml ou dos termos extras abaixo (feeds com o filtro desligado passam tudo).",
-    "2. As notícias com mais termos distintos e menção a territórios prioritários vão primeiro para a IA, até o limite da execução.",
-    "3. A IA lê o texto, escreve a justificativa aplicando os critérios abaixo e decide relevante ou irrelevante.",
-    "4. Só vira “relevante” se a IA citar um trecho de tecnologia que exista literalmente no texto; senão vai para “revisar”. Sem IA, a notícia fica “candidata”.",
+    "Filtro por regras: título e resumo do RSS precisam conter um termo de temas.yaml ou dos termos extras (veículos só de tecnologia passam tudo).",
+    "As notícias com mais termos, menção a territórios prioritários e abrangência mais local vão primeiro para a IA, até o limite da execução.",
+    "A IA lê o texto, escreve a justificativa aplicando os critérios abaixo e decide relevante ou irrelevante (resumo sempre em português).",
+    "Só vira “relevante” com um trecho de tecnologia literal no texto (citado pela IA ou, se ela não citar, a frase com o termo do filtro); senão vai para “revisar”.",
   ],
   licitacoes: [
-    "1. Regras sobre o objeto: termos fortes de TI (lista interna + termos_licitacao de temas.yaml + termos extras) → tecnologia; termos fracos (sistema, plataforma, câmeras…) → ambígua; nenhum → fora.",
-    "2. A IA analisa primeiro as ambíguas e depois confirma as de tecnologia (até o limite), aplicando os critérios abaixo e escrevendo a justificativa.",
-    "3. Para marcar como tecnologia a IA precisa citar um trecho literal do objeto; se não citar, fica com a classificação das regras e vai para “revisar”.",
+    "Regras sobre o objeto: termos fortes de TI → tecnologia; termos fracos (sistema, plataforma, câmeras…) → ambígua; nenhum → fora.",
+    "A IA analisa primeiro as ambíguas e depois confirma as de tecnologia (até o limite), aplicando os critérios e justificando.",
+    "Para marcar como tecnologia a IA precisa citar um trecho literal do objeto; senão fica com a classificação das regras e vai para “revisar”.",
   ],
   eventos: [
-    "1. Páginas com JSON-LD de evento: os campos vêm direto da página, sem IA; a relevância é indicada pelos termos de tecnologia no nome e na descrição (temas.yaml + termos extras).",
-    "2. Sem JSON-LD, a IA decide se a página é de eventos de tecnologia aplicando os critérios abaixo e justifica; páginas fora do tema não geram itens.",
-    "3. Cada campo extraído pela IA só é mantido se houver um trecho literal da página que o comprove.",
+    "Fontes já filtradas por tecnologia (Meetup, confs.tech) entram como tecnologia; nas demais, o JSON-LD é usado sem IA e a relevância vem dos termos.",
+    "Sem JSON-LD, a IA decide se a página é de eventos de tecnologia pelos critérios abaixo e justifica; páginas fora do tema não geram itens.",
+    "Cada campo extraído pela IA só é mantido com um trecho literal da página que o comprove.",
   ],
 };
 const AJUDA_FONTES = {
-  noticias: "Feeds RSS/Atom. Ao adicionar, o feed é baixado e validado (robots.txt respeitado).",
-  eventos: "Páginas visitadas em toda execução: agendas de universidades, comunidades e associações, ou páginas de eventos a acompanhar.",
-  licitacoes: "Municípios (código IBGE de 7 dígitos, conferido no IBGE) ou UFs inteiras consultadas no PNCP. Ative só o necessário: cada fonte custa páginas de consulta.",
+  noticias: "Feeds RSS/Atom. Ao adicionar, o feed é baixado e validado (o robots.txt é respeitado).",
+  eventos: "Páginas visitadas em toda execução (Meetup, agendas de universidades e associações) e conjuntos de dados abertos (confs.tech).",
+  licitacoes: "Municípios (código IBGE, conferido no IBGE) ou UFs inteiras consultadas no PNCP. Cada fonte ativa custa páginas de consulta.",
 };
+const ORDEM_ABRANGENCIA = ["local", "parana", "brasil", "online", "mundo"];
 
-$("#cfg-colecao").addEventListener("change", carregarConfiguracao);
+function carregarConfiguracao() {
+  segmentado($("#cfg-colecoes"), [["noticias", "Notícias"], ["eventos", "Eventos"], ["licitacoes", "Licitações"]], colecaoConfig, (c) => { colecaoConfig = c; carregarConfiguracao(); });
+  $("#fontes-ajuda").textContent = AJUDA_FONTES[colecaoConfig];
+  $("#fonte-mensagem").textContent = "";
+  $("#criterio-mensagem").textContent = "";
+  formularioFonte(colecaoConfig);
+  carregarFontes();
+  carregarCriterios();
+}
+
+function seletorAbrangencia() {
+  return el("label", { class: "campo" }, "Abrangência", el("select", { name: "abrangencia" }, ...ORDEM_ABRANGENCIA.map((a) => el("option", { value: a, text: ABRANGENCIA[a] }))));
+}
 
 function formularioFonte(colecao) {
-  const form = $("#fonte-form");
   const campos = colecao === "licitacoes"
-    ? [el("label", {}, "Tipo", el("select", { name: "tipo" }, el("option", { value: "municipio", text: "Município (código IBGE)" }), el("option", { value: "uf", text: "UF inteira" }))),
-      el("label", {}, "Código IBGE ou sigla da UF", el("input", { name: "codigo", required: "", placeholder: "ex.: 4109401 ou SC" }))]
-    : [el("label", {}, colecao === "noticias" ? "URL do feed RSS/Atom" : "URL da página", el("input", { name: "url", type: "url", required: "", placeholder: "https://…" }))];
-  form.replaceChildren(
+    ? [el("label", { class: "campo" }, "Tipo", el("select", { name: "tipo" }, el("option", { value: "municipio", text: "Município (código IBGE)" }), el("option", { value: "uf", text: "UF inteira" }))),
+      el("label", { class: "campo" }, "Código IBGE ou sigla da UF", el("input", { name: "codigo", required: true, placeholder: "ex.: 4109401 ou SC" }))]
+    : [el("label", { class: "campo" }, colecao === "noticias" ? "URL do feed RSS/Atom" : "URL da página", el("input", { name: "url", type: "url", required: true, placeholder: "https://…" })), seletorAbrangencia()];
+  $("#fonte-form").replaceChildren(
     ...campos,
-    el("label", {}, "Nome (opcional)", el("input", { name: "nome", placeholder: "detectado automaticamente" })),
-    colecao === "noticias" ? el("label", { class: "linha" }, el("input", { type: "checkbox", name: "filtrar_por_termos", checked: "" }), "Aplicar filtro por termos (desligue para feeds só de tecnologia)") : null,
-    el("button", { type: "submit", text: "Validar e adicionar" }),
+    el("label", { class: "campo" }, "Nome (opcional)", el("input", { name: "nome", placeholder: "detectado automaticamente" })),
+    colecao === "noticias" ? el("label", { class: "campo" }, "Idioma", el("select", { name: "idioma" }, el("option", { value: "pt", text: "Português" }), el("option", { value: "en", text: "Inglês" }))) : null,
+    colecao === "noticias" ? el("label", { class: "interruptor" }, el("input", { type: "checkbox", name: "filtrar_por_termos", checked: true }), el("span"), "Filtrar por termos (desligue para veículos só de tecnologia)") : null,
+    el("div", { class: "acoes" }, el("button", { type: "submit", class: "botao primario", text: "Validar e adicionar" })),
   );
 }
 
 $("#fonte-form").addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const colecao = $("#cfg-colecao").value;
   const form = evento.target;
   const corpo = {};
   for (const campo of form.elements) if (campo.name) corpo[campo.name] = campo.type === "checkbox" ? campo.checked : campo.value;
-  const botao = form.querySelector("button");
+  const botao = form.querySelector("button[type=submit]");
   botao.disabled = true;
   $("#fonte-mensagem").className = "mensagem";
   $("#fonte-mensagem").textContent = "Validando…";
   try {
-    const fonte = await api(`/api/fontes/${colecao}`, { method: "POST", body: JSON.stringify(corpo) });
+    const fonte = await api(`/api/fontes/${colecaoConfig}`, { method: "POST", body: JSON.stringify(corpo) });
     $("#fonte-mensagem").className = "mensagem ok";
     $("#fonte-mensagem").textContent = `Adicionada: ${fonte.nome} (${fonte.validacao ?? "ok"})`;
     form.reset();
@@ -474,62 +663,69 @@ $("#fonte-form").addEventListener("submit", async (evento) => {
   }
 });
 
-async function carregarFontes() {
-  const colecao = $("#cfg-colecao").value;
-  const fontes = await api(`/api/fontes/${colecao}`);
-  $("#fontes-lista").replaceChildren(...(fontes.length ? fontes.map((f) => {
-    const ativo = el("input", { type: "checkbox", checked: f.ativo ? "" : null });
-    ativo.addEventListener("change", async () => {
-      try {
-        await api(`/api/fontes/${colecao}/${encodeURIComponent(f.id)}`, { method: "PATCH", body: JSON.stringify({ ativo: ativo.checked }) });
-        carregarStatus();
-      } catch (erro) {
-        alert(erro.message);
-        ativo.checked = !ativo.checked;
-      }
-    });
-    const remover = f.origem === "adicionada" ? el("button", { type: "button", class: "secundario pequeno", text: "Remover" }) : null;
-    remover?.addEventListener("click", async () => {
-      if (!confirm(`Remover a fonte "${f.nome}"?`)) return;
-      await api(`/api/fontes/${colecao}/${encodeURIComponent(f.id)}`, { method: "DELETE" });
+function itemFonte(f) {
+  const interruptor = el("input", { type: "checkbox", checked: f.ativo, "aria-label": `Ativar ${f.nome}` });
+  interruptor.addEventListener("change", async () => {
+    try {
+      await api(`/api/fontes/${colecaoConfig}/${encodeURIComponent(f.id)}`, { method: "PATCH", body: JSON.stringify({ ativo: interruptor.checked }) });
       carregarFontes();
       carregarStatus();
-    });
-    return el("div", { class: `fonte-item${f.ativo ? "" : " inativa"}` },
-      el("label", { class: "linha" }, ativo, el("strong", { text: f.nome })),
-      el("span", { class: "fonte", text: f.origem === "padrao" ? "padrão" : "adicionada" }),
-      el("div", { class: "meta" },
-        f.url ? linkSeguro(f.url) : el("span", { text: `${f.tipo === "uf" ? "UF" : "IBGE"} ${f.codigo}` }),
-        f.filtrar_por_termos === false && el("span", { text: "sem filtro por termos" }),
-        f.descricao && el("span", { text: f.descricao }), f.validacao && el("span", { text: f.validacao }),
-        f.adicionada_em && el("span", { text: `adicionada ${dataHora(f.adicionada_em)}` })),
-      remover);
-  }) : [el("p", { class: "vazio", text: "Nenhuma fonte. Adicione acima." })]));
+    } catch (erro) {
+      aviso(erro.message, "erro");
+      interruptor.checked = !interruptor.checked;
+    }
+  });
+  const remover = f.origem === "adicionada" ? el("button", { type: "button", class: "botao perigo pequeno", text: "Remover" }) : null;
+  remover?.addEventListener("click", async () => {
+    if (!confirm(`Remover a fonte "${f.nome}"?`)) return;
+    await api(`/api/fontes/${colecaoConfig}/${encodeURIComponent(f.id)}`, { method: "DELETE" });
+    carregarFontes();
+    carregarStatus();
+  });
+  return el("div", { class: `fonte-item${f.ativo ? "" : " inativa"}` },
+    el("label", { class: "interruptor" }, interruptor, el("span")),
+    el("div", { class: "fonte-nome", text: f.nome }),
+    el("div", { class: "acoes" }, el("span", { class: "selo contorno", text: f.origem === "padrao" ? "padrão" : "adicionada" }), remover),
+    el("div", { class: "metas" },
+      f.url ? link(f.url, new URL(f.url).hostname.replace(/^www\./, "")) : el("span", { text: `${f.tipo === "uf" ? "UF" : "IBGE"} ${f.codigo}` }),
+      f.tipo === "confs-tech" && el("span", { text: `dados abertos · ${f.temas?.length ?? 0} temas${f.paises?.length ? ` · ${f.paises.join(", ")}${f.incluir_online ? " + online" : ""}` : " · todos os países"}` }),
+      f.tema_garantido && el("span", { text: "já filtrada por tecnologia" }),
+      f.idioma === "en" && el("span", { text: "em inglês" }),
+      f.filtrar_por_termos === false && el("span", { text: "sem filtro por termos" }),
+      f.descricao && el("span", { text: f.descricao }), f.validacao && el("span", { text: f.validacao })));
+}
+
+async function carregarFontes() {
+  const fontes = await api(`/api/fontes/${colecaoConfig}`);
+  $("#fontes-contagem").textContent = `${fontes.filter((f) => f.ativo).length} de ${fontes.length} ativas`;
+  if (colecaoConfig === "licitacoes") {
+    $("#fontes-lista").replaceChildren(...fontes.map(itemFonte));
+    return;
+  }
+  const grupos = ORDEM_ABRANGENCIA.map((a) => [a, fontes.filter((f) => (f.abrangencia ?? "local") === a)]).filter(([, l]) => l.length);
+  $("#fontes-lista").replaceChildren(...grupos.map(([a, lista]) => el("div", { class: "grupo-fontes" }, el("h3", { text: `${ABRANGENCIA[a]} · ${lista.length}` }), el("div", { class: "fontes" }, ...lista.map(itemFonte)))));
 }
 
 async function carregarCriterios() {
-  const colecao = $("#cfg-colecao").value;
-  const { atuais } = await api(`/api/criterios/${colecao}`);
+  const { atuais } = await api(`/api/criterios/${colecaoConfig}`);
   const form = $("#criterio-form");
   for (const campo of ["relevante_se", "nao_relevante_se", "termos_extras"]) form.elements[campo].value = (atuais[campo] ?? []).join("\n");
   form.elements.observacoes.value = atuais.observacoes ?? "";
-  $("#criterio-versao").textContent = `versão ${atuais.versao}${atuais.personalizado ? " · personalizado" : " · padrão"}`;
+  $("#criterio-versao").textContent = `versão ${atuais.versao} · ${atuais.personalizado ? "personalizado" : "padrão"}`;
   $("#criterio-explicacao").replaceChildren(
     el("p", { class: "ajuda", text: "Como o status é decidido:" }),
-    el("ul", {}, ...EXPLICACAO[colecao].map((t) => el("li", { text: t }))),
-    el("p", { class: "ajuda", text: "Os critérios abaixo entram no prompt da IA. Cada análise guarda a versão dos critérios usada; para aplicar novos critérios a itens antigos, execute com “Reanalisar”." }),
+    el("ol", {}, ...EXPLICACAO[colecaoConfig].map((t) => el("li", { text: t }))),
+    el("p", { class: "ajuda", text: "Cada análise guarda a versão dos critérios usada; para aplicar novos critérios a itens antigos, execute com “Reanalisar”." }),
   );
 }
 
 $("#criterio-form").addEventListener("submit", async (evento) => {
   evento.preventDefault();
-  const colecao = $("#cfg-colecao").value;
   const form = evento.target;
   const linhas = (nome) => form.elements[nome].value.split("\n").map((l) => l.trim()).filter(Boolean);
   try {
-    const salvo = await api(`/api/criterios/${colecao}`, { method: "PUT", body: JSON.stringify({
-      relevante_se: linhas("relevante_se"), nao_relevante_se: linhas("nao_relevante_se"),
-      termos_extras: linhas("termos_extras"), observacoes: form.elements.observacoes.value,
+    const salvo = await api(`/api/criterios/${colecaoConfig}`, { method: "PUT", body: JSON.stringify({
+      relevante_se: linhas("relevante_se"), nao_relevante_se: linhas("nao_relevante_se"), termos_extras: linhas("termos_extras"), observacoes: form.elements.observacoes.value,
     }) });
     $("#criterio-mensagem").className = "mensagem ok";
     $("#criterio-mensagem").textContent = `Salvo (versão ${salvo.versao}). Vale para as próximas execuções.`;
@@ -541,200 +737,161 @@ $("#criterio-form").addEventListener("submit", async (evento) => {
 });
 
 $("#criterio-restaurar").addEventListener("click", async () => {
-  const colecao = $("#cfg-colecao").value;
   if (!confirm("Descartar os critérios personalizados e voltar ao padrão (exemplos/criterios.yaml)?")) return;
-  await api(`/api/criterios/${colecao}`, { method: "DELETE" });
+  await api(`/api/criterios/${colecaoConfig}`, { method: "DELETE" });
   $("#criterio-mensagem").className = "mensagem ok";
   $("#criterio-mensagem").textContent = "Critérios padrão restaurados.";
   carregarCriterios();
 });
 
-function carregarConfiguracao() {
-  const colecao = $("#cfg-colecao").value;
-  $("#fontes-ajuda").textContent = AJUDA_FONTES[colecao];
-  $("#fonte-mensagem").textContent = "";
-  $("#criterio-mensagem").textContent = "";
-  formularioFonte(colecao);
-  carregarFontes();
-  carregarCriterios();
-}
-
-// ---------- Modelos e hardware ----------
+// ---------- Modelos ----------
 let modelosTimer = null;
-
 $("#redetectar").addEventListener("click", () => carregarModelos(true));
-
-function barraDownload(d) {
-  if (!d) return null;
-  const pct = d.total ? Math.round((100 * d.completo) / d.total) : 0;
-  return el("div", { class: "download" },
-    el("div", { class: "barra" }, el("div", { style: `width:${d.status === "concluído" ? 100 : pct}%` })),
-    el("span", { class: d.status === "erro" ? "mensagem erro" : "meta", text: d.status === "erro" ? `Erro: ${d.erro}` : `${d.status}${d.total ? ` · ${pct}% de ${(d.total / 1024 ** 3).toFixed(1)} GB` : ""}` }));
-}
 
 async function definirPadrao(tag, botao) {
   botao.disabled = true;
   try {
     await api("/api/modelos/padrao", { method: "PUT", body: JSON.stringify({ tag }) });
+    aviso(`Modelo padrão: ${tag}`);
     carregarModelos();
     carregarStatus();
   } catch (erro) {
-    alert(erro.message);
+    aviso(erro.message, "erro");
     botao.disabled = false;
   }
+}
+
+function medidor(c, hw) {
+  const memoria = hw.vram_gb || hw.ram_gb * 0.7;
+  const pct = Math.min(100, (100 * c.necessidade_gb) / Math.max(memoria, 1));
+  const classe = c.encaixe === "gpu" ? "" : c.encaixe === "nao" ? " nao" : " parcial";
+  return el("div", { class: `medidor${classe}` },
+    el("div", { class: "barra" }, el("div", { style: `width:${pct}%` })),
+    el("span", { text: `precisa de ~${c.necessidade_gb} GB · ${hw.vram_gb ? `${hw.vram_gb} GB de VRAM` : `${hw.ram_gb} GB de RAM (sem GPU)`}` }));
 }
 
 async function carregarModelos(redetectar = false) {
   const m = await api(`/api/modelos${redetectar ? "?redetectar=true" : ""}`);
   const hw = m.hardware;
-  $("#hardware").replaceChildren(el("dl", { class: "arvore" },
-    el("dt", { text: "Sistema" }), el("dd", { text: hw.sistema }),
-    el("dt", { text: "CPU" }), el("dd", { text: `${hw.cpu} · ${hw.nucleos} núcleos lógicos` }),
-    el("dt", { text: "RAM" }), el("dd", { text: `${hw.ram_gb} GB` }),
-    el("dt", { text: "GPUs" }), el("dd", {}, hw.gpus.length
-      ? el("ul", {}, ...hw.gpus.map((g) => el("li", { text: `${g.nome} · ${g.vram_gb} GB · ${g.fabricante} (${g.metodo})` })))
-      : "nenhuma GPU dedicada detectada"),
-    el("dt", { text: "VRAM utilizável" }), el("dd", { text: hw.memoria_unificada ? `${hw.vram_gb} GB (memória unificada)` : hw.vram_gb ? `${hw.vram_gb} GB` : "0 (IA roda na CPU)" })));
-
+  const caixa = (rotulo, valor) => el("div", {}, el("span", { text: rotulo }), el("strong", { text: valor }));
+  $("#hardware").replaceChildren(el("div", { class: "hardware" },
+    caixa("Sistema", hw.sistema), caixa("Núcleos", hw.nucleos), caixa("RAM", `${hw.ram_gb} GB`),
+    caixa("GPU", hw.gpus.length ? hw.gpus.map((g) => `${g.nome} (${g.vram_gb} GB)`).join(" · ") : "nenhuma dedicada"),
+    caixa("VRAM utilizável", hw.memoria_unificada ? `${hw.vram_gb} GB (unificada)` : hw.vram_gb ? `${hw.vram_gb} GB` : "0 · IA na CPU")),
+    el("p", { class: "ajuda", text: `CPU: ${hw.cpu}. Detecção: ${hw.gpus.map((g) => g.metodo).join(", ") || "nvidia-smi, registro do Windows e sysfs (Linux)"}.` }));
   const rec = m.catalogo.find((c) => c.recomendado);
   const motivo = hw.vram_gb
     ? `É o de melhor qualidade que cabe inteiro na GPU de ${hw.vram_gb} GB.`
     : hw.ram_gb >= 24
-      ? "Sem GPU dedicada: em CPU o gpt-oss (MoE, 3,6B ativos) mediu a mesma velocidade do qwen3.5:4b (~1,5–2,5 min por notícia) com mais qualidade, desde que haja RAM. Para acelerar de verdade, só uma GPU."
+      ? "Sem GPU: em CPU o gpt-oss (MoE, 3,6B ativos) mediu a mesma velocidade do qwen3.5:4b (~1,5–2,5 min por notícia) com mais qualidade. Para acelerar de verdade, só uma GPU."
       : "Sem GPU dedicada e com pouca RAM: um modelo pequeno é o que cabe.";
   $("#recomendacao").replaceChildren(
-    rec ? el("p", {}, el("strong", { text: rec.nome }), ` (${rec.tag})`) : el("p", { text: m.recomendado }),
+    el("p", { class: "recomendado-nome" }, rec?.nome ?? m.recomendado, " ", el("code", { text: m.recomendado })),
     el("p", { class: "ajuda", text: motivo }),
-    el("p", { class: "porque" }, el("strong", { text: "Padrão atual: " }), m.padrao, m.padrao === m.recomendado ? " ✓" : ""),
-    el("p", { class: "ajuda", text: "Faixas: 24 GB de VRAM → Qwen3.8 27B · 16 GB → gpt-oss 20B · 8 GB (notebooks) → Qwen3.5 9B · 6 GB → Qwen3.5 4B · só CPU com ≥ 24 GB de RAM → gpt-oss 20B · pouca RAM → Qwen3.5 4B/2B." }));
+    el("p", {}, "Padrão atual: ", el("strong", { text: m.padrao }), m.padrao === m.recomendado ? " ✓" : ""),
+    el("p", { class: "ajuda", text: "24 GB de VRAM → Qwen3.8 27B · 16 GB → gpt-oss 20B · 8 GB → Qwen3.5 9B · 6 GB → Qwen3.5 4B · só CPU com ≥ 24 GB de RAM → gpt-oss 20B." }));
 
   $("#catalogo").replaceChildren(...m.catalogo.map((c) => {
     const d = m.downloads[c.tag];
     const baixando = d && !d.fim;
-    const baixar = !c.instalado && !baixando ? el("button", { type: "button", class: "secundario", text: `Baixar (${c.tamanho_gb} GB)` }) : null;
+    const baixar = !c.instalado && !baixando ? el("button", { type: "button", class: "botao secundario pequeno", text: `Baixar · ${c.tamanho_gb} GB` }) : null;
     baixar?.addEventListener("click", async () => {
       if (c.encaixe === "nao" && !confirm(`${c.tag} provavelmente não cabe nesta máquina. Baixar mesmo assim?`)) return;
       await api("/api/modelos/baixar", { method: "POST", body: JSON.stringify({ tag: c.tag }) });
       carregarModelos();
     });
-    const padrao = c.instalado && c.tag !== m.padrao ? el("button", { type: "button", class: "secundario", text: "Usar como padrão" }) : null;
+    const padrao = c.instalado && c.tag !== m.padrao ? el("button", { type: "button", class: "botao primario pequeno", text: "Usar como padrão" }) : null;
     padrao?.addEventListener("click", () => definirPadrao(c.tag, padrao));
-    return el("article", { class: `item modelo-${c.encaixe}` },
-      el("div", { class: "item-topo" }, el("h3", {}, `${c.nome} `, el("code", { text: c.tag })),
-        el("div", { class: "selos" },
-          c.recomendado && el("span", { class: "selo relevante", text: "recomendado" }),
-          c.tag === m.padrao && el("span", { class: "selo concluida", text: "padrão" }),
-          el("span", { class: `selo ${c.instalado ? "aberta" : "candidata"}`, text: c.instalado ? "instalado" : "não instalado" }))),
-      el("div", { class: "meta" }, el("span", { text: c.parametros }), el("span", { text: `${c.tamanho_gb} GB em disco` }),
-        el("span", { text: `precisa de ~${c.necessidade_gb} GB de VRAM/RAM` }), c.quantizacao && el("span", { text: c.quantizacao })),
-      el("p", { class: "porque" }, el("strong", { text: `${c.rotulo}: ` }), c.velocidade),
+    const pct = d?.total ? Math.round((100 * d.completo) / d.total) : 0;
+    return el("article", { class: `cartao modelo${c.encaixe === "nao" ? " nao-cabe" : ""}` },
+      el("div", { class: "cartao-topo" }, el("div", {}, el("h3", { text: c.nome }), el("code", { text: c.tag })),
+        el("div", { class: "acoes" }, c.recomendado && selo("concluida", "recomendado"), c.tag === m.padrao && selo("aberta", "padrão"), c.instalado ? selo("relevante", "instalado") : selo("candidata", "não instalado"))),
+      el("div", { class: "metas" }, el("span", { text: c.parametros }), el("span", { text: `${c.tamanho_gb} GB em disco` }), c.quantizacao && el("span", { text: c.quantizacao })),
+      medidor(c, hw),
+      el("p", { class: "ajuda" }, el("strong", { text: `${c.rotulo}: ` }), c.velocidade),
       el("p", { class: "ajuda", text: c.nota }),
-      barraDownload(d),
+      d && el("div", { class: "medidor" }, el("div", { class: "barra" }, el("div", { style: `width:${d.status === "concluído" ? 100 : pct}%` })),
+        el("span", { class: d.status === "erro" ? "mensagem erro" : "", text: d.status === "erro" ? `Erro: ${d.erro}` : `${d.status}${d.total ? ` · ${pct}%` : ""}` })),
       el("div", { class: "acoes" }, baixar, padrao));
   }));
-
   $("#outros-modelos").replaceChildren(...(m.outros_instalados.length ? m.outros_instalados.map((o) => {
-    const padrao = o.tag !== m.padrao ? el("button", { type: "button", class: "secundario pequeno", text: "Usar como padrão" }) : null;
+    const padrao = o.tag !== m.padrao ? el("button", { type: "button", class: "botao secundario pequeno", text: "Usar como padrão" }) : null;
     padrao?.addEventListener("click", () => definirPadrao(o.tag, padrao));
-    return el("div", { class: "fonte-item" }, el("strong", { text: o.tag }),
-      o.tag === m.padrao ? el("span", { class: "selo concluida", text: "padrão" }) : el("span"),
-      el("div", { class: "meta" }, el("span", { text: `${o.tamanho_gb} GB` }), o.parametros && el("span", { text: o.parametros }), o.quantizacao && el("span", { text: o.quantizacao })),
-      padrao);
-  }) : [el("p", { class: "nulo", text: "Nenhum fora do catálogo." })]));
-
+    return el("div", { class: "fonte-item" }, el("span"), el("div", { class: "fonte-nome", text: o.tag }), el("div", { class: "acoes" }, o.tag === m.padrao && selo("aberta", "padrão"), padrao),
+      el("div", { class: "metas" }, el("span", { text: `${o.tamanho_gb} GB` }), o.parametros && el("span", { text: o.parametros }), o.quantizacao && el("span", { text: o.quantizacao })));
+  }) : [el("p", { class: "ajuda", text: "Nenhum fora do catálogo." })]));
   clearTimeout(modelosTimer);
-  if (Object.values(m.downloads).some((d) => !d.fim) && !$("#aba-modelos").hidden) modelosTimer = setTimeout(carregarModelos, 2000);
+  if (Object.values(m.downloads).some((x) => !x.fim) && !$("#pagina-modelos").hidden) modelosTimer = setTimeout(carregarModelos, 2000);
 }
 
 // ---------- Novas passadas ----------
-$("#filtro-tarefas").addEventListener("change", carregarTarefas);
+let filtroTarefas = "pendente";
 
 async function alterarTarefa(chave, acao, botao) {
   botao.disabled = true;
   try {
     await api(`/api/tarefas/${encodeURIComponent(chave)}/${acao}`, { method: "POST" });
+    aviso(acao === "descartar" ? "Removida da fila." : "Restaurada.");
     await carregarTarefas();
     carregarStatus();
   } catch (erro) {
-    alert(`Não foi possível alterar a tarefa: ${erro.message}`);
+    aviso(erro.message, "erro");
     botao.disabled = false;
   }
 }
 
-function origemTarefa(t) {
-  const item = t.origem_item;
-  const colecao = NOMES[t.origem_colecao] ?? t.origem_colecao ?? "origem";
-  const titulo = item?.titulo ?? t.origem_titulo ?? t.origem;
-  const url = item?.url ?? t.origem_url ?? (urlSegura(t.origem) ? t.origem : null);
-  const ver = item ? el("button", { type: "button", class: "secundario pequeno", text: "Ver item de origem" }) : null;
-  ver?.addEventListener("click", () => mostrarItem(item.colecao, item.item_id));
-  return el("div", { class: "origem" },
-    el("span", { class: "fonte", text: colecao }), " ",
-    url ? linkSeguro(url, titulo) : el("span", { text: titulo }),
-    item?.status && el("span", { class: `selo ${item.status}`, text: item.status }),
-    ver);
-}
-
 async function carregarTarefas() {
   const todas = await api("/api/tarefas");
-  const filtro = $("#filtro-tarefas").value;
-  const tarefas = todas.filter((t) => !filtro || t.status === filtro);
-  $("#contagem-tarefas").textContent = `${tarefas.length} de ${todas.length}`;
+  const n = (s) => todas.filter((t) => t.status === s).length;
+  segmentado($("#filtro-tarefas"), [["pendente", "Na fila", n("pendente")], ["descartada", "Removidas", n("descartada")], ["", "Todas", todas.length]], filtroTarefas, (v) => { filtroTarefas = v; carregarTarefas(); });
+  const tarefas = todas.filter((t) => !filtroTarefas || t.status === filtroTarefas);
+  $("#contagem-tarefas").textContent = `${tarefas.length} tarefa(s)`;
   $("#tarefas").replaceChildren(...(tarefas.length ? tarefas.map((t) => {
     const acao = t.status === "pendente" ? ["descartar", "Remover da fila"] : t.status === "descartada" ? ["restaurar", "Restaurar"] : null;
-    const botao = acao ? el("button", { type: "button", class: "secundario", text: acao[1] }) : null;
+    const botao = acao ? el("button", { type: "button", class: "botao secundario pequeno", text: acao[1] }) : null;
     botao?.addEventListener("click", () => alterarTarefa(t.chave, acao[0], botao));
-    return el("article", { class: "item" },
-      el("div", { class: "item-topo" }, el("h3", { text: `${t.tipo} · ${t.alvo}` }), el("span", { class: `selo ${t.status}`, text: t.status })),
-      el("p", { class: "porque" }, el("strong", { text: "Gerada a partir de: " }), origemTarefa(t)),
-      linhaPorque("Por quê", t.motivo),
-      evidencia("Trecho que justifica", t.evidencia),
-      el("div", { class: "meta" },
-        el("span", { text: GERADORES[t.gerador] ?? t.gerador }), el("span", { text: `coleção destino: ${NOMES[t.colecao] ?? t.colecao ?? "?"}` }),
-        el("span", { text: `geração ${t.geracao}` }), el("span", { text: `criada ${dataHora(t.criada_em)}` }),
-        t.agenda && el("span", { text: `agenda: ${t.agenda.join(", ")}` }),
-        t.status_alterado_em && el("span", { text: `status alterado ${dataHora(t.status_alterado_em)}` })),
-      el("details", { class: "auditoria" }, el("summary", { text: "Todos os dados da tarefa" }), renderValor(t)),
-      botao && el("div", { class: "acoes" }, botao));
-  }) : [el("p", { class: "vazio", text: filtro === "pendente" ? "Nenhuma passada na fila." : "Nada por aqui." })]));
+    const item = t.origem_item;
+    const ver = item ? el("button", { type: "button", class: "botao fantasma pequeno", text: "Ver item de origem" }) : null;
+    ver?.addEventListener("click", () => abrirItemPorId(item.colecao, item.item_id));
+    const titulo = item?.titulo ?? t.origem_titulo ?? t.origem;
+    const url = item?.url ?? t.origem_url ?? (urlSegura(t.origem) ? t.origem : null);
+    return el("div", { class: "linha-item", style: "cursor:default" },
+      el("span", { class: "sem-imagem" }, icone("tarefas")),
+      el("div", {},
+        el("div", { class: "linha-titulo" }, el("code", { text: t.tipo }), " ", t.alvo),
+        el("div", { class: "linha-porque" }, el("strong", { text: "Por quê: " }), t.motivo ?? "—"),
+        t.evidencia && el("blockquote", { class: "citacao", style: "margin-top:.35rem" }, `“${t.evidencia}”`),
+        el("div", { class: "linha-meta" },
+          el("span", {}, "Origem: ", el("span", { class: "selo contorno", text: NOMES[t.origem_colecao] ?? t.origem_colecao ?? "?" }), " ", url ? link(url, titulo) : titulo),
+          el("span", { text: GERADORES[t.gerador] ?? t.gerador }), el("span", { text: `destino: ${NOMES[t.colecao] ?? t.colecao ?? "?"}` }),
+          el("span", { text: `geração ${t.geracao}` }), el("span", { text: dataHora(t.criada_em) }), t.agenda && el("span", { text: `agenda ${t.agenda.join(", ")}` }))),
+      el("div", { class: "linha-selos" }, selo(t.status), ver, botao));
+  }) : [el("div", { class: "vazio" }, el("strong", { text: "Nenhuma tarefa aqui" }), "As passadas aparecem quando regras ou a IA sugerem novas coletas.")]));
 }
 
 // ---------- Histórico ----------
 async function carregarHistorico() {
   const execucoes = await api("/api/execucoes");
   $("#historico").replaceChildren(...(execucoes.length ? execucoes.map((e) => {
-    const verLog = el("button", { type: "button", class: "secundario", text: ["rodando", "na_fila"].includes(e.status) ? "Acompanhar ao vivo" : "Ver log" });
-    verLog.addEventListener("click", () => {
-      mostrarAba("executar");
-      acompanhar(e.id);
-      $("#execucao").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
     const ativa = ["rodando", "na_fila"].includes(e.status);
-    const cancelar = ativa ? el("button", { type: "button", class: "secundario", text: e.status === "na_fila" ? "Remover da fila" : "Cancelar" }) : null;
-    cancelar?.addEventListener("click", async () => {
-      cancelar.disabled = true;
-      await api(`/api/execucoes/${e.id}/cancelar`, { method: "POST" });
-      setTimeout(carregarHistorico, 800);
-    });
+    const ver = el("button", { type: "button", class: "botao secundario pequeno", text: ativa ? "Acompanhar" : "Ver log" });
+    ver.addEventListener("click", () => { mostrarPagina("executar"); acompanhar(e.id); setTimeout(() => $("#execucao").scrollIntoView({ behavior: "smooth" }), 50); });
+    const cancelar = ativa ? el("button", { type: "button", class: "botao perigo pequeno", text: e.status === "na_fila" ? "Remover da fila" : "Cancelar" }) : null;
+    cancelar?.addEventListener("click", async () => { cancelar.disabled = true; await api(`/api/execucoes/${e.id}/cancelar`, { method: "POST" }); setTimeout(carregarHistorico, 800); });
+    const tempo = e.inicio && e.fim ? duracao((new Date(e.fim) - new Date(e.inicio)) / 1000) : null;
     const p = e.progresso ?? {};
-    const tempoTotal = e.inicio && e.fim ? (new Date(e.fim) - new Date(e.inicio)) / 1000 : null;
-    return el("article", { class: "item" },
-      el("div", { class: "item-topo" }, el("h3", { text: `${NOMES[e.coleta] ?? e.coleta} · ${e.id}` }), el("span", { class: `selo ${e.status}`, text: e.status.replace("_", " ") })),
-      el("div", { class: "meta" }, el("span", { text: `criada ${dataHora(e.criada_em)}` }),
-        el("span", { text: `início ${dataHora(e.inicio)}` }), el("span", { text: `fim ${dataHora(e.fim)}` }),
-        tempoTotal !== null && el("span", { text: `duração ${duracao(tempoTotal)}` }),
-        p.etapa && el("span", { text: `${ativa ? "etapa atual" : "última etapa"}: ${p.etapa} ${p.atual ?? 0}/${p.total ?? "?"}` }),
-        ativa && p.eta_s !== undefined && el("span", { class: "eta", text: `termina em ~${duracao(p.eta_s)}` })),
-      el("p", { class: "evid", text: Object.entries(e.resumo).map(([k, v]) => `${ROTULOS[k] ?? k}: ${v}`).join(" · ") || "sem resumo" }),
-      el("details", { class: "auditoria" }, el("summary", { text: "Parâmetros" }), renderValor(e.parametros)),
-      el("div", { class: "acoes" }, verLog, cancelar));
-  }) : [el("p", { class: "vazio", text: "Nenhuma execução ainda." })]));
+    return el("div", { class: "historico-linha" },
+      el("div", { class: "quando" }, dataHora(e.criada_em), tempo && el("div", { text: `duração ${tempo}` })),
+      el("div", {},
+        el("div", {}, el("strong", { text: NOMES[e.coleta] ?? e.coleta }), " ", selo(e.status), " ", el("code", { class: "mono", text: e.id })),
+        el("div", { class: "metas" }, ...Object.entries(e.resumo).map(([k, v]) => el("span", { text: `${v} ${ROTULOS[k] ?? k}` })),
+          ativa && p.etapa && el("span", { class: "eta", text: `${p.etapa} ${p.atual ?? 0}/${p.total ?? "?"}${p.eta_s !== undefined ? ` · ~${duracao(p.eta_s)}` : ""}` }))),
+      el("div", { class: "acoes" }, ver, cancelar));
+  }) : [el("div", { class: "vazio" }, el("strong", { text: "Nenhuma execução ainda" }), "Comece pela página Executar.")]));
 }
 
 // ---------- Início ----------
-prepararFiltro();
-carregarStatus();
+await carregarStatus();
 setInterval(carregarStatus, 15000);
-const abaInicial = location.hash.slice(1);
-mostrarAba(document.querySelector(`.abas button[data-aba="${abaInicial}"]`) ? abaInicial : "executar");
+mostrarPagina(location.hash.slice(1));
 retomarExecucao();
